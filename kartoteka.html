@@ -1,0 +1,746 @@
+<title>Картотека сохранёнок</title>
+
+<style>
+  :root {
+    color-scheme: light;
+    --paper:        #f4f4f0;
+    --surface:      #fbfbf8;
+    --surface-2:    #f0f0ea;
+    --ink:          #14161a;
+    --ink-2:        #565c65;
+    --ink-3:        #888e97;
+    --rule:         #dedcd2;
+    --rule-strong:  #c6c4b8;
+    --accent:       #24507e;
+    --accent-soft:  #e3ebf5;
+
+    --st-good:      #0ca30c;
+    --st-warn:      #fab219;
+    --st-crit:      #d03b3b;
+    --st-good-ink:  #0a6b0a;
+    --st-warn-ink:  #7a4f00;
+    --st-crit-ink:  #a32020;
+
+    --bar:          #2a78d6;
+    --bar-soft:     #9ec5f4;
+
+    --f-serif: ui-serif, "Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+    --f-sans:  system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --f-mono:  ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+    --step: 0.5rem;
+    --maxw: 1060px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --paper:        #0e1013;
+      --surface:      #191c21;
+      --surface-2:    #22262c;
+      --ink:          #f2f3f0;
+      --ink-2:        #b7bcc3;
+      --ink-3:        #848b94;
+      --rule:         #2b3037;
+      --rule-strong:  #3c424a;
+      --accent:       #7ba9dd;
+      --accent-soft:  #1d2833;
+
+      --st-good-ink:  #35b935;
+      --st-warn-ink:  #fab219;
+      --st-crit-ink:  #e46a6a;
+
+      --bar:          #3987e5;
+      --bar-soft:     #1c5cab;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper:        #0e1013;
+    --surface:      #191c21;
+    --surface-2:    #22262c;
+    --ink:          #f2f3f0;
+    --ink-2:        #b7bcc3;
+    --ink-3:        #848b94;
+    --rule:         #2b3037;
+    --rule-strong:  #3c424a;
+    --accent:       #7ba9dd;
+    --accent-soft:  #1d2833;
+
+    --st-good-ink:  #35b935;
+    --st-warn-ink:  #fab219;
+    --st-crit-ink:  #e46a6a;
+
+    --bar:          #3987e5;
+    --bar-soft:     #1c5cab;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem) 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0;
+  }
+
+  /* ---------- шапка ---------- */
+  .masthead { display: flex; flex-direction: column; gap: 0.65rem; }
+  .masthead h1 {
+    font-family: var(--f-serif);
+    font-weight: 600;
+    font-size: clamp(2rem, 5.2vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .masthead p {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--ink-2);
+    font-size: 0.97rem;
+  }
+  .masthead .rule {
+    height: 3px;
+    background: var(--ink);
+    width: 100%;
+    margin-top: 0.35rem;
+  }
+
+  /* ---------- KPI ---------- */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .kpi {
+    background: var(--surface);
+    padding: 1rem 1.1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .kpi .v {
+    font-size: clamp(1.85rem, 4.4vw, 2.5rem);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .kpi .l {
+    font-family: var(--f-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .kpi .sub { font-size: 0.78rem; color: var(--ink-2); }
+  .kpi.good .v { color: var(--st-good-ink); }
+  .kpi.warn .v { color: var(--st-warn-ink); }
+  .kpi.crit .v { color: var(--st-crit-ink); }
+
+  /* ---------- графики ---------- */
+  .charts { display: flex; flex-direction: column; gap: 2rem; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1.15rem 1.2rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  .panel h2 {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 500;
+    margin: 0;
+  }
+  .panel .note { margin: 0; font-size: 0.78rem; color: var(--ink-3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* стопка вердиктов */
+  .stack { display: flex; gap: 2px; height: 46px; }
+  .stack .seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #14161a;
+    min-width: 2px;
+    cursor: default;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+  .legend .item {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.8rem; color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .swatch { width: 11px; height: 11px; flex: 0 0 auto; }
+  .glyph {
+    font-family: var(--f-mono);
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+
+  /* дневные столбики */
+  .days { display: flex; align-items: flex-end; gap: 3px; height: 128px; }
+  .day { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-width: 0; height: 100%; }
+  .day .col { display: flex; flex-direction: column; gap: 2px; }
+  .day .col span { display: block; }
+  .day.empty::after {
+    content: "";
+    display: block;
+    height: 2px;
+    background: var(--rule-strong);
+  }
+  .dayaxis { display: flex; gap: 3px; }
+  .dayaxis span {
+    flex: 1;
+    text-align: center;
+    font-family: var(--f-mono);
+    font-size: 0.6rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* теги */
+  .tags { display: flex; flex-direction: column; gap: 0.5rem; }
+  .tagrow { display: grid; grid-template-columns: 88px 1fr 28px; align-items: center; gap: 0.6rem; }
+  .tagrow .name { font-family: var(--f-mono); font-size: 0.72rem; color: var(--ink-2); }
+  .tagrow .track { height: 13px; background: var(--surface-2); }
+  .tagrow .fill { height: 100%; background: var(--bar); border-radius: 0 3px 3px 0; }
+  .tagrow .num {
+    font-family: var(--f-mono); font-size: 0.75rem; text-align: right;
+    font-variant-numeric: tabular-nums; color: var(--ink-2);
+  }
+
+  /* ---------- панель управления ---------- */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1rem;
+    align-items: center;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .segmented { display: flex; border: 1px solid var(--rule-strong); }
+  .segmented button {
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.45rem 0.7rem;
+    background: transparent;
+    color: var(--ink-2);
+    border: 0;
+    border-right: 1px solid var(--rule-strong);
+    cursor: pointer;
+  }
+  .segmented button:last-child { border-right: 0; }
+  .segmented button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  input[type="search"], select {
+    font-family: var(--f-sans);
+    font-size: 0.85rem;
+    padding: 0.44rem 0.6rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: 0;
+    min-width: 0;
+  }
+  input[type="search"] { flex: 1 1 190px; }
+  .count { font-family: var(--f-mono); font-size: 0.72rem; color: var(--ink-3); margin-left: auto; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- карточки ---------- */
+  .cards { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .card {
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 4px 1fr;
+    gap: 0;
+  }
+  .card .stripe { background: var(--rule-strong); }
+  .card.v-good .stripe { background: var(--st-good); }
+  .card.v-warn .stripe { background: var(--st-warn); }
+  .card.v-crit .stripe { background: var(--st-crit); }
+  .card .body {
+    padding: 1.15rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--f-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid currentColor;
+    align-self: flex-start;
+  }
+  .v-good .stamp { color: var(--st-good-ink); }
+  .v-warn .stamp { color: var(--st-warn-ink); }
+  .v-crit .stamp { color: var(--st-crit-ink); }
+  .card h3 {
+    font-family: var(--f-serif);
+    font-size: 1.16rem;
+    line-height: 1.3;
+    font-weight: 600;
+    margin: 0;
+    max-width: 64ch;
+    text-wrap: balance;
+  }
+  .card .action, .card .why { margin: 0; max-width: 68ch; font-size: 0.9rem; }
+  .card .action { color: var(--ink); }
+  .card .action b {
+    font-family: var(--f-mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 500;
+    display: block;
+  }
+  .card .why { color: var(--ink-2); font-size: 0.85rem; }
+  .card .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; padding-top: 0.15rem; }
+  .card .meta a { color: var(--accent); font-size: 0.82rem; text-underline-offset: 2px; }
+  .chip {
+    font-family: var(--f-mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.06em;
+    padding: 0.14rem 0.4rem;
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+
+  /* ---------- таблица ---------- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-3); font-weight: 500; white-space: nowrap;
+  }
+  td.verdict { white-space: nowrap; font-family: var(--f-mono); font-size: 0.7rem; font-weight: 700; }
+  tr.v-good td.verdict { color: var(--st-good-ink); }
+  tr.v-warn td.verdict { color: var(--st-warn-ink); }
+  tr.v-crit td.verdict { color: var(--st-crit-ink); }
+  .hidden { display: none !important; }
+
+  .empty-msg { padding: 2rem 1.25rem; color: var(--ink-2); font-size: 0.9rem; background: var(--surface); }
+
+  /* ---------- тултип ---------- */
+  #tip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    padding: 0.3rem 0.5rem;
+    opacity: 0;
+    transition: opacity 0.1s linear;
+    white-space: nowrap;
+  }
+  #tip.on { opacity: 1; }
+
+  footer { color: var(--ink-3); font-size: 0.78rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Разбор сохранённого · Instagram и Threads</p>
+    <h1>Картотека сохранёнок</h1>
+    <p>Каждая идея из рилса проверена до того, как попала сюда: фичи Claude Code — по официальной документации, сторонние репозитории — веб-поиском. Вердикт стоит на карточке, ссылка на источник проверки — под ней.</p>
+    <div class="rule"></div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="charts">
+    <div class="panel">
+      <h2>Распределение вердиктов</h2>
+      <div class="stack" id="stack"></div>
+      <div class="legend" id="stack-legend"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Разобрано по дням · последние 14</h2>
+        <div class="days" id="days"></div>
+        <div class="dayaxis" id="dayaxis"></div>
+        <p class="note" id="days-note"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Темы</h2>
+        <div class="tags" id="tags"></div>
+        <p class="note">Одна идея может попасть в несколько тем.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="controls">
+      <div class="segmented" id="f-verdict" role="group" aria-label="Фильтр по вердикту"></div>
+      <select id="f-tag" aria-label="Фильтр по теме"></select>
+      <input type="search" id="f-search" placeholder="Поиск по заголовку и тексту" aria-label="Поиск">
+      <div class="segmented" id="f-view" role="group" aria-label="Вид">
+        <button type="button" data-view="cards" aria-pressed="true">Карточки</button>
+        <button type="button" data-view="table" aria-pressed="false">Таблица</button>
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="cards" id="cards"></div>
+    <div class="tablewrap hidden" id="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Вердикт</th><th>Суть</th><th>Что сделать</th><th>Темы</th><th>Источник</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script id="ideas-data" type="application/json">{"ideas": [{"shortcode": "DalaUaasv-G", "url": "https://www.instagram.com/p/DalaUaasv-G/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "Claude не смотрит видео — он читает только транскрипт и теряет всё, что происходит в кадре", "action": "Не жди от Claude анализа видео. Режь ролик на кадры (ffmpeg -vf fps=1) и подавай кадры как изображения — Claude принимает JPEG, PNG, GIF, WebP; у анимации читается только первый кадр.", "doc_url": "https://platform.claude.com/docs/en/vision", "why": "Документация Vision прямо ограничивает вход четырьмя форматами изображений и указывает, что анимация не поддерживается. Утверждение поста подтверждается официальным источником.", "tags": ["tooling", "prompting"]}, {"shortcode": "DanxVtlJc7C", "url": "https://www.instagram.com/p/DanxVtlJc7C/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "claude-seo — open-source SEO-аудит внутри Claude Code: 25 суб-скиллов и 18 суб-агентов", "action": "/plugin marketplace add AgriciDaniel/claude-seo → /plugin install claude-seo@agricidaniel-claude-seo → /seo audit https://сайт. Ставить только с AgriciDaniel — клонов много.", "doc_url": "https://github.com/AgriciDaniel/claude-seo", "why": "Проверено по GitHub API: 12 883 звезды, MIT, 24 подпапки скиллов + родительский = 25, ровно 18 файлов агентов. Заявленное «18 параллельно» слегка завышено — README обещает до 15 одновременно.", "tags": ["skills", "subagents"]}, {"shortcode": "Dac62rpsu_m", "url": "https://www.instagram.com/p/Dac62rpsu_m/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "SEO-аудит на Claude Code покрывает технику, schema, E-E-A-T, GEO, локальный и e-commerce SEO", "action": "Ставить вручную надёжнее: git clone --depth 1 https://github.com/AgriciDaniel/claude-seo && bash claude-seo/install.sh. Часть функций (бэклинки) требует платных API — DataForSEO, Firecrawl.", "doc_url": "https://github.com/AgriciDaniel/claude-seo/tree/main/skills", "why": "Все перечисленные направления есть отдельными скиллами: seo-technical, seo-schema, seo-content, seo-geo, seo-local, seo-ecommerce, seo-hreflang. Живой баг-трекер подтверждает реальное использование.", "tags": ["skills", "tooling"]}, {"shortcode": "Da8ey0fscUF", "url": "https://www.instagram.com/p/Da8ey0fscUF/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "scroll-world — скилл, собирающий анимированный 3D-скролл-сайт из описания бренда", "action": "/plugin marketplace add oso95/scroll-world → /plugin install scroll-world@scroll-world. Нужны ffmpeg, Python+Pillow и аккаунт Higgsfield/Monid. Бюджет: ~$27 за сайт из 6 сцен в 1080p.", "doc_url": "https://github.com/oso95/scroll-world", "why": "6 114 звёзд, создан 06.07.2026, активно обновляется. Скилл бесплатный, но генерация кадров и видео-пролётов платная — в рилсе про это молчат.", "tags": ["skills", "tooling"]}, {"shortcode": "Damt6IeM2lQ", "url": "https://www.instagram.com/p/Damt6IeM2lQ/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "Apple Design как скилл существует — но рекламируют обычно репозиторий с нулём звёзд", "action": "Для iOS: npx skills add rshankras/claude-code-apple-skills (574 звезды, обновлён 24.07.2026). Для «эппловского вида» веба ставить ничего не надо — хватает уже установленного liquid-glass-design.", "doc_url": "https://github.com/rshankras/claude-code-apple-skills", "why": "Единого «того самого» скилла нет, их несколько. Самый продаваемый в рилсах tristan-mcinnis/apple-hig-designer-skill-2026 имеет 0 звёзд, живой — rshankras.", "tags": ["skills"]}, {"shortcode": "DaXeUK_grmJ", "url": "https://www.instagram.com/p/DaXeUK_grmJ/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "Готовый DESIGN.md чужого сайта в контексте Claude Code — рабочий способ задать стилистику", "action": "Скачать DESIGN.md на styles.refero.design (правильное имя — Refero, не Referral) или бесплатно из VoltAgent/awesome-design-md, положить в корень проекта и сослаться из CLAUDE.md.", "doc_url": "https://code.claude.com/docs/en/memory", "why": "Подача дизайн-контекста через CLAUDE.md и импорт файлов через @path — официально поддерживаемый механизм. Сервис реален, но в посте переврано название.", "tags": ["prompting", "skills"]}, {"shortcode": "DZ-OhkPvrcD", "url": "https://www.instagram.com/p/DZ-OhkPvrcD/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "mapcn — карты для Next.js и shadcn/ui без API-ключа и аккаунта у тайл-провайдера", "action": "pnpm dlx shadcn@latest add @mapcn/map, затем import { Map, MapControls } from \"@/components/ui/map\". Движок MapLibre GL, тайлы CARTO, тема сама следует light/dark.", "doc_url": "https://mapcn.dev/docs/installation", "why": "11 064 звезды, MIT, последний коммит 25.07.2026. Компоненты копируются в код как в shadcn, а не тянутся как зависимость. «Самый простой» — маркетинг, но zero-config действительно только у него.", "tags": ["tooling"]}, {"shortcode": "DaAwJalgheB", "url": "https://www.instagram.com/p/DaAwJalgheB/", "date": "2026-07-31", "verdict": "РАБОТАЕТ", "title": "Свежий VPS и вайб-кодовое приложение ломают за часы — это не пугалка, а статистика", "action": "Минимум: вход только по SSH-ключу, PermitRootLogin no, ufw deny by default, fail2ban, БД и Redis только на 127.0.0.1. В приложении: RLS на каждой таблице, service_role только на сервере, прогнать gitleaks по истории git.", "doc_url": "https://unit42.paloaltonetworks.com/large-scale-cloud-extortion-operation/", "why": "Подтверждено инцидентами: Tea (открытый Firebase, 72к изображений), Lovable CVE-2025-48757 (CVSS 9.3, 170+ приложений), Moltbook (1,5 млн ключей в клиентском JS). 29 млн новых захардкоженных секретов за 2025 год.", "tags": ["deploy", "tooling"]}, {"shortcode": "DbRA_przNZS", "url": "https://www.instagram.com/p/DbRA_przNZS/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "ego lite даёт агенту залогиненный браузер — но «zero config» и безопасность сильно приукрашены", "action": "Не мигрировать основной профиль Chrome. Завести отдельный профиль, залогинить только то, что нужно агенту, одна задача = один Space. Нужен просто агент в браузере — начни с playwright-mcp на чистом профиле.", "doc_url": "https://github.com/citrolabs/ego-lite", "why": "Проект реален: 6 845 звёзд, MIT, активен. Но «без настройки» — неправда (скачать .app, мигрировать профиль, только macOS), а цена удобства — боевые сессии в руках агента при нерешённой проблеме prompt injection.", "tags": ["browser", "tooling"]}, {"shortcode": "DZ65ZVYM80o", "url": "https://www.instagram.com/p/DZ65ZVYM80o/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "Браузерные агенты, которые «сами лазят по сайтам», живы — но не автономны", "action": "Брать browser-use (107k звёзд, MIT) или playwright-mcp для повторяемых внутренних сценариев: админки, формы, отчёты. Не рассчитывать на публичные сайты с Cloudflare и капчами.", "doc_url": "https://github.com/browser-use/browser-use", "why": "Бенчмарки красивые (WebVoyager 89.1%), но это отфильтрованные задачи. Независимые работы (WAREX, «An Illusion of Progress?») показывают заметно меньший успех на живых сайтах.", "tags": ["browser", "subagents"]}, {"shortcode": "Da5jnu9E_0n", "url": "https://www.instagram.com/p/Da5jnu9E_0n/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "«Лучшие анимационные скиллы для Claude Code» — набора не существует, компоненты реальны", "action": "Единственное, что стоит доставить, — официальный /plugin marketplace add greensock/gsap-skills (12 737 звёзд, обновлён 29.07.2026). GSAP теперь полностью бесплатен, включая SplitText и MorphSVG.", "doc_url": "https://github.com/greensock/gsap-skills", "why": "Вирусного «пака» нет — это упаковка рилсера. Половина перечисленного уже стоит локально: gsap-scrolltrigger, lottie-animations, motion-framer, threejs-webgl, animejs.", "tags": ["skills"]}, {"shortcode": "Da7y0g3DLWT", "url": "https://www.instagram.com/p/Da7y0g3DLWT/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "«6 анимационных скиллов, которые нельзя иметь бесплатно» — бесплатны, но их не шесть", "action": "Text-to-Lottie бесплатно и без платных API: npx skills add diffusionstudio/lottie (5 009 звёзд, MIT). Сборник freshtechbro/claudedesignskills не трогать — не обновлялся с ноября 2025.", "doc_url": "https://github.com/diffusionstudio/lottie", "why": "Каждый отдельный скилл существует и бесплатен, но «пак из 6» и слово illegal — чистая упаковка для охвата.", "tags": ["skills"]}, {"shortcode": "DZ5R87lTGMS", "url": "https://www.instagram.com/p/DZ5R87lTGMS/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "«Не деплой ИИ-агента на Vercel, невозможно масштабироваться» — тейк устарел на два года", "action": "Проверить, что включён fluid compute, и задать maxDuration явно для каждой функции. Долгие цепочки переводить на Vercel Workflows, а не растягивать один хендлер. На VPS уходить только при GPU, CPU-bound инференсе или состоянии в памяти.", "doc_url": "https://vercel.com/docs/functions/limitations", "why": "С fluid compute на Pro доступно 800s (до 1800s в бете), а ожидание ответа LLM не тарифицируется вовсе. Верная часть тейка: Hobby жёстко упёрт в 300s, а постоянно живущий процесс на функциях не построить.", "tags": ["deploy"]}, {"shortcode": "DaiqiddiePN", "url": "https://www.instagram.com/p/DaiqiddiePN/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "Конкурс приложений Higgsfield на $100 000 реален, но окно подачи, похоже, закрылось 21–22 июля", "action": "Сначала проверить статус на higgsfield.ai/contests под своим аккаунтом. Если открыт новый раунд: create_website → website_repo_access → deploy_website → participate_in_contest со ссылкой на промо-ролик (соцсеть-ссылка обязательна).", "doc_url": "https://higgsfield.ai/contests", "why": "Пул и распределение призов совпадают с анонсом от 08.07.2026 один в один. Дедлайн — 21–22 июля, победители — 28–29 июля, но карточка конкурса до сих пор помечена активной.", "tags": ["mcp", "deploy"]}, {"shortcode": "DaTZxm-J5mZ", "url": "https://www.instagram.com/p/DaTZxm-J5mZ/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "«Claude для соцсетей» — такого продукта нет, это Fastlane, и имя Claude ему приписали блогеры", "action": "Не искать «Claude for Social Media» — выдача приведёт на клоны. Если пробовать Fastlane, то только генерацию видео на своих настоящих аккаунтах; сервис «прогретых аккаунтов» за $80/мес не покупать.", "doc_url": "https://www.anthropic.com/legal/trademark-guidelines", "why": "Фраза родилась как аналогия в твите сооснователя Fastlane 18.06.2026; на самом сайте слово Claude не встречается. Покупка и передача аккаунтов прямо запрещены правилами TikTok и Instagram.", "tags": ["tooling"]}, {"shortcode": "DZctQddRkqv", "url": "https://www.instagram.com/p/DZctQddRkqv/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "NVIDIA LocateAnything-3B: механика из рилса верна, но 10x — против одного бейзлайна, и лицензия некоммерческая", "action": "Потыкать демо на HF Spaces. Для коммерческого продукта не брать — лицензия NVIDIA только для некоммерческого использования; смотреть Rex-Omni или Grounding DINO.", "doc_url": "https://huggingface.co/nvidia/LocateAnything-3B", "why": "Parallel Box Decoding действительно предсказывает бокс за один шаг. Но 10x — это против Qwen3-VL, а карточка самой модели заявляет скромные «до 2.5×». Открыты веса, а не лицензия.", "tags": ["tooling"]}, {"shortcode": "DaBZ5VYu9vV", "url": "https://www.instagram.com/p/DaBZ5VYu9vV/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "«Open-source убийца Higgsfield» — это BYOK-обёртка над платным агрегатором, а 25k звёзд чужие", "action": "Клонировать есть смысл, только если нужен свой UI: Anil-matcha/Open-Generative-AI, npm run setup. Перед привязкой сравнить цены muapi на нужные модели с fal.ai напрямую.", "doc_url": "https://github.com/Anil-matcha/Open-Generative-AI", "why": "Репозиторий переименован из ChatPDF 2023 года (тот же ID 638513786) — звёзды заработал другой продукт. Моделей внутри нет: это фронтенд к платному muapi.ai, генерация ~$0.30 за штуку.", "tags": ["tooling"]}, {"shortcode": "DaASQykpPjA", "url": "https://www.instagram.com/p/DaASQykpPjA/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "Twenty CRM: 50k звёзд — правда (53 947), «замена Salesforce один в один» — нет", "action": "Быстрый тест — managed на twenty.com, self-host — Docker Compose из репозитория. Годится для команд 10–50 человек: контакты, пайплайн, базовые автоматизации.", "doc_url": "https://github.com/twentyhq/twenty", "why": "Проект живой: релиз v2.24.0 от 24.07.2026, 300+ контрибьюторов. Но нет CPQ, territory management, мультивалютности с автокурсами, продвинутого форкастинга и экосистемы уровня AppExchange.", "tags": ["tooling"]}, {"shortcode": "DZ3PUfYlK6z", "url": "https://www.instagram.com/p/DZ3PUfYlK6z/", "date": "2026-07-31", "verdict": "ЧАСТИЧНО", "title": "OpenWA поднимает WhatsApp-шлюз локально — ценой почти гарантированного бана номера", "action": "Только на отдельной SIM, которую не жалко: docker compose -f docker-compose.dev.yml up -d, дашборд на localhost:2785, движок whatsapp-web.js (безопаснее Baileys). Основной номер компании не подключать. Комплаенс-путь один — официальный WhatsApp Business Cloud API.", "doc_url": "https://github.com/rmyndharis/OpenWA", "why": "12 239 звёзд, MIT, технически работает. Но это реверс-инжиниринг протокола: детект автоматический, на сетевом уровне; типичный срок жизни связки — 2–8 недель до блокировки.", "tags": ["tooling", "deploy"]}, {"shortcode": "DbQgCpqEfHE", "url": "https://www.instagram.com/p/DbQgCpqEfHE/", "date": "2026-07-31", "verdict": "МИФ", "title": "«Одно описание → готовая отправка в App Store за минуты» — минуты только до симулятора", "action": "Закладывать дни, а не минуты: Developer Program $99/год (для юрлица — D-U-N-S заранее), сертификаты и профили, скриншоты всех размеров, Privacy Nutrition Labels, публичный URL политики конфиденциальности. И минимум один цикл отклонения в плане запуска.", "doc_url": "https://developer.apple.com/app-store/review/guidelines/", "why": "Apple заявляет ревью менее 24 ч для 90% сабмитов, но для первого приложения нового аккаунта это 1–3 дня, а любое отклонение обнуляет цикл. Guideline 4.3 — самая частая причина отказа, под неё массово попадают generic-обёртки над AI-чатом.", "tags": ["deploy", "tooling"]}, {"shortcode": "DZXWW-MyPNw", "url": "https://www.instagram.com/p/DZXWW-MyPNw/", "date": "2026-07-31", "verdict": "МИФ", "title": "«От идеи до работающего iOS-приложения за минуты» — работает до момента, когда его надо выпустить", "action": "Отдельно держать в голове guideline 4.2.6: приложения из коммерческих шаблонов и генераторов отклоняются, если подаёт не владелец контента. Своя ниша и реальная функциональность обязательны.", "doc_url": "https://developer.apple.com/app-store/review/guidelines/", "why": "Генерация кода — действительно минуты, сборка на симуляторе — минуты-часы. Но аккаунт, сертификаты, метаданные и ревью превращают путь до живого листинга в дни.", "tags": ["deploy", "tooling"]}, {"shortcode": "DYr7xBVud07", "verdict": "офтоп"}, {"shortcode": "DbIUuxAsP5r", "verdict": "офтоп"}, {"shortcode": "DadNwl5uCIY", "verdict": "офтоп"}, {"shortcode": "DbLuwUVlE9Z", "verdict": "офтоп"}, {"shortcode": "DbDcyy7sC07", "verdict": "офтоп"}, {"shortcode": "DbEkUtHlc-D", "verdict": "офтоп"}, {"shortcode": "Da0XYfFM66j", "verdict": "офтоп"}, {"shortcode": "DaYtkeQleK6", "verdict": "офтоп"}, {"shortcode": "DXhWxF2DeGJ", "verdict": "офтоп"}, {"shortcode": "DVC7_mHkQgE", "verdict": "офтоп"}, {"shortcode": "Da05QgdBcTh", "verdict": "офтоп"}, {"shortcode": "DYPi670RiET", "verdict": "офтоп"}, {"shortcode": "DaxYGvht0K7", "verdict": "офтоп"}, {"shortcode": "DaoJT97gmlw", "verdict": "офтоп"}, {"shortcode": "DYaATgGTVS5", "verdict": "офтоп"}, {"shortcode": "DakwVRrp3tb", "verdict": "офтоп"}, {"shortcode": "DZ9KLEVtH4Z", "verdict": "офтоп"}, {"shortcode": "DaZkiREkkjd", "verdict": "офтоп"}, {"shortcode": "DZmo4N3s6Ms", "verdict": "офтоп"}]}</script>
+<script id="queue-data" type="application/json">{"remaining": 72, "last_due": "2026-08-05", "last_due_human": "5 августа", "today": "2026-07-31", "first_day_human": "31 июля", "updated_human": "31 июля 2026"}</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var IDEAS = JSON.parse(document.getElementById("ideas-data").textContent).ideas;
+  var QUEUE = JSON.parse(document.getElementById("queue-data").textContent);
+
+  var V = {
+    "РАБОТАЕТ":  { key: "good", cls: "v-good", fill: "var(--st-good)", glyph: "✓" },
+    "ЧАСТИЧНО":  { key: "warn", cls: "v-warn", fill: "var(--st-warn)", glyph: "±" },
+    "МИФ":       { key: "crit", cls: "v-crit", fill: "var(--st-crit)", glyph: "✕" }
+  };
+  var ORDER = ["РАБОТАЕТ", "ЧАСТИЧНО", "МИФ"];
+
+  var real = IDEAS.filter(function (i) { return i.verdict !== "офтоп"; });
+  var offtopic = IDEAS.length - real.length;
+
+  function countBy(v) { return real.filter(function (i) { return i.verdict === v; }).length; }
+  var nGood = countBy("РАБОТАЕТ"), nWarn = countBy("ЧАСТИЧНО"), nCrit = countBy("МИФ");
+  var share = IDEAS.length ? Math.round((real.length / IDEAS.length) * 100) : 0;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  /* ---------- тултип ---------- */
+  var tip = document.getElementById("tip");
+  function bindTip(node, text) {
+    node.setAttribute("data-tip", text);
+    node.addEventListener("mouseenter", function () { tip.textContent = text; tip.classList.add("on"); });
+    node.addEventListener("mousemove", function (e) {
+      tip.style.left = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + "px";
+      tip.style.top = (e.clientY - 30) + "px";
+    });
+    node.addEventListener("mouseleave", function () { tip.classList.remove("on"); });
+  }
+
+  /* ---------- KPI ---------- */
+  var kpis = [
+    { v: real.length, l: "Проверенных идей", sub: "разобрано постов: " + IDEAS.length, cls: "" },
+    { v: nGood, l: "Работает", sub: "со ссылкой на доку", cls: "good" },
+    { v: nWarn, l: "Частично", sub: "правда с оговоркой", cls: "warn" },
+    { v: nCrit, l: "Миф", sub: "не подтвердилось", cls: "crit" },
+    { v: share + "%", l: "По теме", sub: "офтоп: " + offtopic, cls: "" },
+    { v: QUEUE.remaining, l: "Ждут в очереди", sub: "расписаны по " + QUEUE.last_due_human, cls: "" }
+  ];
+  var kbox = document.getElementById("kpis");
+  kpis.forEach(function (k) {
+    var d = el("div", "kpi " + k.cls);
+    d.appendChild(el("div", "v", String(k.v)));
+    d.appendChild(el("div", "l", k.l));
+    d.appendChild(el("div", "sub", k.sub));
+    kbox.appendChild(d);
+  });
+
+  /* ---------- стопка вердиктов ---------- */
+  var stack = document.getElementById("stack");
+  var legend = document.getElementById("stack-legend");
+  ORDER.forEach(function (name) {
+    var n = countBy(name);
+    if (!n) return;
+    var pct = Math.round((n / real.length) * 100);
+    var seg = el("div", "seg", pct >= 12 ? pct + "%" : "");
+    seg.style.flex = n;
+    seg.style.background = V[name].fill;
+    bindTip(seg, name + " · " + n + " из " + real.length + " · " + pct + "%");
+    stack.appendChild(seg);
+
+    var item = el("div", "item");
+    var sw = el("span", "swatch");
+    sw.style.background = V[name].fill;
+    item.appendChild(sw);
+    item.appendChild(el("span", "glyph", V[name].glyph));
+    item.appendChild(el("span", null, name + " — " + n + " (" + pct + "%)"));
+    legend.appendChild(item);
+  });
+
+  /* ---------- по дням ---------- */
+  var today = QUEUE.today;
+  function shift(iso, d) {
+    var p = iso.split("-").map(Number);
+    var t = Date.UTC(p[0], p[1] - 1, p[2]) + d * 86400000;
+    var x = new Date(t);
+    return x.toISOString().slice(0, 10);
+  }
+  var days = [];
+  for (var i = 13; i >= 0; i--) days.push(shift(today, -i));
+
+  var byDay = {};
+  real.forEach(function (idea) {
+    if (!byDay[idea.date]) byDay[idea.date] = { "РАБОТАЕТ": 0, "ЧАСТИЧНО": 0, "МИФ": 0, total: 0 };
+    byDay[idea.date][idea.verdict]++;
+    byDay[idea.date].total++;
+  });
+  var peak = days.reduce(function (m, d) { return Math.max(m, byDay[d] ? byDay[d].total : 0); }, 0) || 1;
+
+  var daysBox = document.getElementById("days");
+  var axis = document.getElementById("dayaxis");
+  days.forEach(function (d, idx) {
+    var rec = byDay[d];
+    var col = el("div", "day" + (rec ? "" : " empty"));
+    if (rec) {
+      var inner = el("div", "col");
+      inner.style.height = ((rec.total / peak) * 100) + "%";
+      ORDER.forEach(function (name) {
+        if (!rec[name]) return;
+        var s = el("span");
+        s.style.flex = rec[name];
+        s.style.background = V[name].fill;
+        inner.appendChild(s);
+      });
+      inner.style.display = "flex";
+      inner.style.flexDirection = "column";
+      col.appendChild(inner);
+      bindTip(col, d.slice(8) + "." + d.slice(5, 7) + " · всего " + rec.total +
+        " · ✓" + rec["РАБОТАЕТ"] + " ±" + rec["ЧАСТИЧНО"] + " ✕" + rec["МИФ"]);
+    }
+    daysBox.appendChild(col);
+    axis.appendChild(el("span", null, (idx % 2 === 0 || idx === 13) ? d.slice(8) : ""));
+  });
+  document.getElementById("days-note").textContent =
+    "Картотека ведётся с " + QUEUE.first_day_human + ". Пустые дни — разбора не было.";
+
+  /* ---------- темы ---------- */
+  var tagCount = {};
+  real.forEach(function (i) {
+    (i.tags || []).forEach(function (t) { tagCount[t] = (tagCount[t] || 0) + 1; });
+  });
+  var tagList = Object.keys(tagCount).sort(function (a, b) { return tagCount[b] - tagCount[a]; });
+  var tagMax = tagList.length ? tagCount[tagList[0]] : 1;
+  var tagsBox = document.getElementById("tags");
+  tagList.forEach(function (t) {
+    var row = el("div", "tagrow");
+    row.appendChild(el("div", "name", t));
+    var track = el("div", "track");
+    var fill = el("div", "fill");
+    fill.style.width = ((tagCount[t] / tagMax) * 100) + "%";
+    track.appendChild(fill);
+    bindTip(track, t + " · " + tagCount[t] + " идей");
+    row.appendChild(track);
+    row.appendChild(el("div", "num", String(tagCount[t])));
+    tagsBox.appendChild(row);
+  });
+
+  /* ---------- фильтры ---------- */
+  var state = { verdict: "все", tag: "все", q: "", view: "cards" };
+
+  var fv = document.getElementById("f-verdict");
+  ["все"].concat(ORDER).forEach(function (name) {
+    var b = el("button", null, name === "все" ? "Все" : name);
+    b.type = "button";
+    b.setAttribute("aria-pressed", name === "все" ? "true" : "false");
+    b.addEventListener("click", function () {
+      state.verdict = name;
+      Array.prototype.forEach.call(fv.children, function (c) {
+        c.setAttribute("aria-pressed", c === b ? "true" : "false");
+      });
+      render();
+    });
+    fv.appendChild(b);
+  });
+
+  var ft = document.getElementById("f-tag");
+  var optAll = el("option", null, "Все темы");
+  optAll.value = "все";
+  ft.appendChild(optAll);
+  tagList.forEach(function (t) {
+    var o = el("option", null, t + " (" + tagCount[t] + ")");
+    o.value = t;
+    ft.appendChild(o);
+  });
+  ft.addEventListener("change", function () { state.tag = ft.value; render(); });
+
+  document.getElementById("f-search").addEventListener("input", function (e) {
+    state.q = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  var fview = document.getElementById("f-view");
+  Array.prototype.forEach.call(fview.children, function (b) {
+    b.addEventListener("click", function () {
+      state.view = b.getAttribute("data-view");
+      Array.prototype.forEach.call(fview.children, function (c) {
+        c.setAttribute("aria-pressed", c === b ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  /* ---------- отрисовка ---------- */
+  var cardsBox = document.getElementById("cards");
+  var tablewrap = document.getElementById("tablewrap");
+  var tbody = document.getElementById("tbody");
+  var countEl = document.getElementById("count");
+
+  function matches(i) {
+    if (state.verdict !== "все" && i.verdict !== state.verdict) return false;
+    if (state.tag !== "все" && (i.tags || []).indexOf(state.tag) === -1) return false;
+    if (state.q) {
+      var hay = [i.title, i.action, i.why, (i.tags || []).join(" ")].join(" ").toLowerCase();
+      if (hay.indexOf(state.q) === -1) return false;
+    }
+    return true;
+  }
+
+  function render() {
+    var list = real.filter(matches);
+    countEl.textContent = list.length + " из " + real.length;
+
+    cardsBox.textContent = "";
+    tbody.textContent = "";
+
+    if (!list.length) {
+      cardsBox.appendChild(el("div", "empty-msg", "Ничего не нашлось. Сбросьте фильтры или измените запрос."));
+    }
+
+    list.forEach(function (i) {
+      var meta = V[i.verdict];
+
+      var card = el("article", "card " + meta.cls);
+      card.appendChild(el("div", "stripe"));
+      var body = el("div", "body");
+
+      var stamp = el("span", "stamp");
+      stamp.appendChild(el("span", "glyph", meta.glyph));
+      stamp.appendChild(el("span", null, i.verdict));
+      body.appendChild(stamp);
+
+      body.appendChild(el("h3", null, i.title));
+
+      var act = el("p", "action");
+      act.appendChild(el("b", null, "Что сделать"));
+      act.appendChild(document.createTextNode(i.action));
+      body.appendChild(act);
+
+      body.appendChild(el("p", "why", i.why));
+
+      var m = el("div", "meta");
+      (i.tags || []).forEach(function (t) { m.appendChild(el("span", "chip", t)); });
+      if (i.doc_url) {
+        var a = el("a", null, "Источник проверки");
+        a.href = i.doc_url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        m.appendChild(a);
+      }
+      var p = el("a", null, "Исходный пост");
+      p.href = i.url;
+      p.target = "_blank";
+      p.rel = "noopener noreferrer";
+      m.appendChild(p);
+      body.appendChild(m);
+
+      card.appendChild(body);
+      cardsBox.appendChild(card);
+
+      var tr = el("tr", meta.cls);
+      tr.appendChild(el("td", "verdict", meta.glyph + " " + i.verdict));
+      tr.appendChild(el("td", null, i.title));
+      tr.appendChild(el("td", null, i.action));
+      tr.appendChild(el("td", null, (i.tags || []).join(", ")));
+      var tdl = el("td");
+      if (i.doc_url) {
+        var la = el("a", null, "док");
+        la.href = i.doc_url; la.target = "_blank"; la.rel = "noopener noreferrer";
+        tdl.appendChild(la);
+        tdl.appendChild(document.createTextNode(" · "));
+      }
+      var lp = el("a", null, "пост");
+      lp.href = i.url; lp.target = "_blank"; lp.rel = "noopener noreferrer";
+      tdl.appendChild(lp);
+      tr.appendChild(tdl);
+      tbody.appendChild(tr);
+    });
+
+    cardsBox.classList.toggle("hidden", state.view !== "cards");
+    tablewrap.classList.toggle("hidden", state.view !== "table");
+  }
+
+  render();
+
+  document.getElementById("foot").textContent =
+    "Обновлено " + QUEUE.updated_human + " · офтоп-записи в карточках не показываются, они учтены только в счётчике «по теме» · источник правды — ideas.json в репозитории saved-queue";
+})();
+</script>
