@@ -88,7 +88,10 @@
     tl.fromTo(h, { scale: 1.04, opacity: 0.92 }, { scale: 0.94, opacity: 1, duration: 0.3, ease: 'power2.in' }, 0);
     tl.to(h, { scale: 1, duration: 0.9, ease: 'expo.out' }, 0.3);
     tl.to(h, { y: -430, scale: 0.7, duration: 0.7, ease: 'power3.inOut' }, wt('hook', 1) - 0.25);
-    const q = mk(`<div class="abs center-x h-l" style="top:1290px;padding:0 50px;font-size:74px">Что, если одна нейросеть<br>заменит вам <span class="grad">целую команду?</span></div>`, sc);
+    // what this is, readable on the very first frame (the feed thumbnail); rides up with the headline
+    const tag = mk(`<div class="abs center-x" style="top:850px"><span class="chip" style="font-size:34px;padding:16px 30px"><span class="dot"></span>Научу работать с&nbsp;Claude · офлайн, Бишкек</span></div>`, sc);
+    tl.to(tag, { y: -480, scale: 0.85, duration: 0.7, ease: 'power3.inOut' }, wt('hook', 1) - 0.25);
+    const q = mk(`<div class="abs center-x h-l" style="top:1290px;padding:0 50px;font-size:74px">Что, если одна нейросеть<br>заменит вам<br><span class="grad">целую команду?</span></div>`, sc);
     const vw = SEG.hook.words; // Что, если одна нейросеть заменит вам целую команду?
     wordsIn(q, 0, { times: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => vw[i].s - 0.05), y: 80 });
     // team roles
@@ -111,7 +114,7 @@
       const r = e.getBoundingClientRect();
       tl.to(e, { x: 540 - (r.left + r.width / 2), y: 900 - (r.top + r.height / 2) - 120, scale: 0.1, opacity: 0, rotate: 0, duration: 0.5, ease: 'power3.in' }, tc + i * 0.025);
     });
-    tl.to([h, q], { opacity: 0, y: '-=60', duration: 0.35, ease: 'power2.in' }, tc + 0.1);
+    tl.to([h, q, tag], { opacity: 0, y: '-=60', duration: 0.35, ease: 'power2.in' }, tc + 0.1);
     const burst = mk(`<div class="abs" style="left:540px;top:900px;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle,#ffd2b8,#ef7f57 40%,transparent 70%)"></div>`, sc);
     sfx('suck', tc, 0.8); sfx('impact', tc + 0.42, 0.9);
     tl.fromTo(burst, { scale: 0, opacity: 0 }, { scale: 70, opacity: 0.9, duration: 0.45, ease: 'expo.out' }, tc + 0.42);
@@ -129,7 +132,7 @@
     const chat = mk(`<div class="chat" style="top:640px"><div class="prompt"><span class="txt"></span><span class="caret"></span></div>
       <div class="row"><div class="model">${SPARK}<span>Claude</span></div><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="#1a0e08" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></div></div></div>`, sc);
     tl.fromTo(chat, { opacity: 0, scale: 0.85, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: 'back.out(1.4)' }, t0 + 0.05);
-    const prompt = 'Сделай сайт для кофейни с онлайн-оплатой и меню';
+    const prompt = 'Сделай презентацию, сайт с оплатой и приложение';
     const txt = chat.querySelector('.txt');
     const ty0 = t0 + 0.45, ty1 = SEG.intro.speech_end - 0.35;
     const st = { n: 0 };
@@ -152,8 +155,8 @@
   }
   // flash on the drop
   const flash = mk(`<div class="flash"></div>`);
-  tl.fromTo(flash, { opacity: 0.0 }, { opacity: 0.85, duration: 0.05, ease: 'none' }, CUT.pres - 0.02);
-  tl.to(flash, { opacity: 0, duration: 0.35, ease: 'power2.out' }, CUT.pres + 0.03);
+  tl.fromTo(flash, { opacity: 0.0 }, { opacity: 0.42, duration: 0.05, ease: 'none' }, CUT.pres - 0.02);
+  tl.to(flash, { opacity: 0, duration: 0.3, ease: 'power2.out' }, CUT.pres + 0.03);
 
   // =====================================================================
   // category scaffolding
@@ -178,9 +181,9 @@
   function captions(foot, list) { // list: [{t, title, sub}]
     list.forEach((c, i) => {
       const e = mk(`<div class="cap"><div class="t-m">${c.title}</div><div class="made">${SPARK}<span>${c.sub || 'сделано в <b>Claude</b>'}</span></div></div>`, foot);
-      tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, c.t);
+      tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, c.t + (i ? 0.03 : 0));
       const tEnd = i + 1 < list.length ? list[i + 1].t : null;
-      if (tEnd) tl.to(e, { opacity: 0, y: -18, duration: 0.18, ease: 'power2.in' }, tEnd - 0.12);
+      if (tEnd) tl.to(e, { opacity: 0, y: -18, duration: 0.15, ease: 'power2.in' }, tEnd - 0.15); // fully out before the next one fades in
     });
   }
   // device builders
@@ -192,7 +195,7 @@
   }
   // put an image into a viewport and scroll it between t0..t1. img = {src, w, h} (natural px); fits width.
   function scrollImg(view, img, vw, vh, t0, t1, from = 0, to = null, ease = 'power1.inOut') {
-    const e = mk(`<img src="${img.src}">`, view);
+    const e = mk(`<img src="${img.src}" style="position:absolute;left:0;top:0;width:${vw}px;display:block">`, view);
     const scale = vw / img.w, ih = img.h * scale;
     const maxY = Math.max(0, ih - vh);
     const a = Math.min(from * scale, maxY), b = Math.min(to == null ? maxY : to * scale, maxY);

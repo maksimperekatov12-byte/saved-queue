@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 END=$(python3 -c "import json;print(json.load(open('build/events.json'))['end'])")
 FADE_ST=$(python3 -c "print(round($END-2.4,2))")
-ffmpeg -hide_banner -loglevel error -y -i build/vo.wav -i audio/music_2.mp3 -i build/sfx.wav -filter_complex "
+ffmpeg -hide_banner -loglevel error -y -i build/vo.wav -i build/music.wav -i build/sfx.wav -filter_complex "
 [0:a]aformat=sample_rates=48000:channel_layouts=stereo,highpass=f=70,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=150,volume=12dB,apad=whole_dur=${END}[vo];
 [vo]asplit=2[vo1][vokey];
 [1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume='if(lt(t,7.95),2.5,1)':eval=frame,adelay=927|927,volume=-9dB,apad=whole_dur=${END},atrim=0:${END}[mus];

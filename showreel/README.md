@@ -1,13 +1,14 @@
 # Showreel: «Научу работать с Claude»
 
-Vertical 1080×1920 promo video (≈55 s, 30 fps) for entrepreneurs in Bishkek: voice-over, music and an animated showreel of real works made in Claude.
+Vertical 1080×1920 promo video (≈57 s, 30 fps) for entrepreneurs in Bishkek: voice-over, music and an animated showreel of real works made in Claude.
 
 ## Pipeline
 
 | Step | Command | Output |
 |---|---|---|
 | Capture works (screenshots of artifacts) | `node tools/capture.js <siteDir> captures/<id>` | `captures/<id>/*.png` |
-| Cut the voice-over, word timings | `python3 tools/assemble_vo.py` | `build/vo.wav`, `build/timing.json` |
+| Cut the voice-over, word timings (take B + re-recorded apps/video/meta lines, take C) | `python3 tools/assemble_vo.py` | `build/vo.wav`, `build/timing.json` |
+| Lengthen the music by one bar, beat grid | `python3 tools/extend_music.py` | `build/music.wav`, `build/beats.json` |
 | Series clips → vertical 9:16 frames (from the downloaded ElevenLabs renders) | `python3 tools/clips_vertical.py <dir of mp4s>` | `video/assets/clips/<slug>/f*.jpg` |
 | Prepare images + data manifest | `python3 tools/build_data.py` | `video/assets/w/`, `video/data.js` |
 | Scene cuts + sound-effect events | `node tools/events.js` | `build/events.json` |

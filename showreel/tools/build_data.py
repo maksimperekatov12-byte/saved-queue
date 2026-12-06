@@ -22,6 +22,15 @@ def prep(src, dst, width, max_h=None):
     im.save(dst, 'JPEG', quality=88, optimize=True, progressive=False)
     return im.size
 
+def edges(path):  # median colour of the top and bottom rows: fills a phone screen around a screenshot that does not cover it
+    im = Image.open(path).convert('RGB')
+    w, h = im.size
+    out = []
+    for box in ((0, 0, w, min(8, h)), (0, max(0, h - 8), w, h)):
+        px = sorted(im.crop(box).resize((64, 1)).getdata(), key=sum)
+        out.append('#%02x%02x%02x' % px[len(px) // 2])
+    return out
+
 works = {}
 for d in sorted(glob.glob(os.path.join(CAP, '*'))):
     if not os.path.isdir(d):
@@ -46,7 +55,9 @@ for d in sorted(glob.glob(os.path.join(CAP, '*'))):
             im = Image.open(f); w, h = im.size
             width = 1000 if w >= 1000 else w
             size = prep(f, os.path.join(OUT, f'{wid}__{stem}.jpg'), width, 7000)
-        entry['img'][stem] = {'src': f'assets/w/{wid}__{stem}.jpg', 'w': size[0], 'h': size[1]}
+        dst = os.path.join(OUT, f'{wid}__{stem}.jpg')
+        tc, bc = edges(dst)
+        entry['img'][stem] = {'src': f'assets/w/{wid}__{stem}.jpg', 'w': size[0], 'h': size[1], 'tc': tc, 'bc': bc}
     works[wid] = entry
 
 timing = json.load(open(os.path.join(ROOT, 'build', 'timing.json')))

@@ -23,6 +23,14 @@
   const PLAN = window.PLAN || {};
   // generic list resolver: [{id, key|keys, title, ...}] -> only those with an image
   const resolve = (list) => list.map((it) => ({ ...it, img: firstImg(it.id, it.keys || [it.key]) })).filter((it) => it.img);
+  // a web screenshot on a phone screen: below a status-bar inset (clear of the notch), the screen filled with the shot's own edge colours
+  const INSET = 44;
+  function phoneShot(box, img, w, h, t0, t1, from, to, ease) {
+    box.style.background = `linear-gradient(180deg, ${img.tc || '#0b0b0d'} 0 50%, ${img.bc || '#0b0b0d'} 50% 100%)`;
+    const inner = mk(`<div class="abs" style="left:0;top:${INSET}px;width:${w}px;height:${h - INSET}px;overflow:hidden"></div>`, box);
+    scrollImg(inner, img, w, h - INSET, t0, t1, from, to, ease);
+    return inner;
+  }
   const beatSlots = (t0, t1, n) => { // n start times on beats within [t0, t1)
     const bs = [t0, ...beatsIn(t0 + 0.25, t1)]; // first item right at the cut, then on beats
     if (bs.length >= n) { const step = bs.length / n; return Array.from({ length: n }, (_, i) => bs[Math.floor(i * step)]); }
@@ -43,7 +51,8 @@
       scrollImg(fr, s.img, SW, SH, starts[i], c.t1, s.from || 0, s.to ?? (s.from || 0) + 140, 'none');
       tl.set(fr, { zIndex: 10 + i, transformPerspective: 1600 }, 0);
       if (i > 0) sfx('swish', starts[i], 0.45);
-      tl.fromTo(fr, { opacity: 0, x: 520, rotateY: -38, scale: 0.86 }, { opacity: 1, x: 0, rotateY: 0, scale: 1, duration: 0.5, ease: 'expo.out' }, starts[i]);
+      tl.set(fr, { opacity: 0 }, 0); tl.set(fr, { opacity: 1 }, starts[i]); // enters opaque from off-screen: never see-through
+      tl.fromTo(fr, { x: 1100, rotateY: -38, scale: 0.86 }, { x: 0, rotateY: 0, scale: 1, duration: 0.5, ease: 'expo.out' }, starts[i]);
       for (let j = i + 1; j < n; j++) { // push back when later slides arrive
         const depth = j - i;
         tl.to(fr, { y: -46 * depth, scale: 1 - 0.06 * depth, opacity: depth > 2 ? 0 : 1 - 0.28 * depth, duration: 0.45, ease: 'expo.out' }, starts[j]);
@@ -69,7 +78,7 @@
     items.forEach((it, i) => {
       const t0 = i === 0 ? 0 : starts[i];
       const t1 = i + 1 < n ? starts[i + 1] : c.t1;
-      const layer = mk(`<div class="abs" style="left:0;top:0;width:${BW}px;height:${BH - 58}px;overflow:hidden;background:#fff"></div>`, view);
+      const layer = mk(`<div class="abs" style="left:0;top:0;width:${BW}px;height:${BH - 58}px;overflow:hidden;background:${it.img.bc || '#fff'}"></div>`, view);
       scrollImg(layer, it.img, BW, BH - 58, Math.max(starts[i], c.t0) + 0.15, t1, it.from || 0, it.to ?? null, 'power1.inOut');
       tl.set(layer, { zIndex: i + 1 }, 0);
       if (i > 0) tl.fromTo(layer, { xPercent: it.sameSite ? 0 : 100, opacity: it.sameSite ? 0 : 1 }, { xPercent: 0, opacity: 1, duration: it.sameSite ? 0.2 : 0.4, ease: 'expo.out' }, starts[i]);
@@ -86,13 +95,17 @@
     const ph = (PLAN.sitesPhone ? resolve(PLAN.sitesPhone) : []);
     if (ph.length) {
       const P = phone(c.stage, 730, 880, 290, 600);
-      tl.fromTo(P, { opacity: 0, x: 200, rotate: 10 }, { opacity: 1, x: 0, rotate: 4, duration: 0.7, ease: 'expo.out' }, c.t0 + 0.35);
+      const pi = Math.max(0, items.findIndex((it) => it.phone)); // the phone joins with the payment item it belongs to
+      const p0 = pi ? starts[pi] : c.t0 + 0.35;
+      tl.set(P, { opacity: 0 }, 0);
+      tl.fromTo(P, { opacity: 0, x: 200, rotate: 10 }, { opacity: 1, x: 0, rotate: 4, duration: 0.6, ease: 'expo.out' }, p0);
       const scr = P.querySelector('.screen');
-      const pst = beatSlots(c.t0 + 0.35, c.t1 - 0.3, ph.length);
+      const pst = PLAN.sitesPhoneAt ? PLAN.sitesPhoneAt.map((a) => beatNear(c.t0 + a)) : beatSlots(p0, c.t1 - 0.3, ph.length);
+      pst[0] = p0;
       ph.forEach((it, i) => {
-        const layer = mk(`<div class="abs" style="left:0;top:0;width:258px;height:568px;overflow:hidden;background:#fff"></div>`, scr);
+        const layer = mk(`<div class="abs" style="left:0;top:0;width:258px;height:568px;overflow:hidden"></div>`, scr);
         const t1 = i + 1 < ph.length ? pst[i + 1] : c.t1;
-        scrollImg(layer, it.img, 258, 568, pst[i] + 0.1, t1, it.from || 0, it.to ?? null, 'power1.inOut');
+        phoneShot(layer, it.img, 258, 568, pst[i] + 0.1, t1, it.from || 0, it.to ?? null, 'power1.inOut');
         tl.set(layer, { zIndex: i + 1 }, 0);
         if (i > 0) tl.fromTo(layer, { yPercent: 100 }, { yPercent: 0, duration: 0.4, ease: 'expo.out' }, pst[i]);
         if (it.toast) { // small confirmation badge over the phone
@@ -122,7 +135,7 @@
       tl.set(grp, { opacity: 0 }, 0); tl.set(grp, { opacity: 1 }, t0);
       if (gi + 1 < n) tl.to(grp, { opacity: 0, y: -60, scale: 0.94, duration: 0.25, ease: 'power2.in' }, t1 - 0.12);
       if (g.web) {
-        const b = browser(grp, 70, 660, 940, 640, '');
+        const b = browser(grp, 70, 660, 940, 640, g.web.url || '');
         scrollImg(b.querySelector('.view'), g.web.img, 940, 582, t0 + 0.2, t1, g.web.from || 0, g.web.to ?? null);
         tl.fromTo(b, { opacity: 0, y: 160, rotateX: 18, transformPerspective: 1400 }, { opacity: 1, y: 0, rotateX: 0, duration: 0.6, ease: 'expo.out' }, t0);
       } else {
@@ -131,10 +144,11 @@
           const P = phone(grp, p.x, p.y, PW, PH);
           tl.set(P, { zIndex: p.z }, 0);
           const scr = P.querySelector('.screen');
-          scrollImg(scr, s.img, PW - 32, PH - 32, t0 + 0.3, t1, s.from || 0, s.to ?? (s.scroll ? null : 0), 'power1.inOut');
+          phoneShot(scr, s.img, PW - 32, PH - 32, t0 + 0.3, t1, s.from || 0, s.to ?? (s.scroll ? null : 0), 'power1.inOut');
           const nx = s.then ? firstImg(s.then.id, [s.then.key]) : null;
           if (nx) { // the screen changes state mid-shot (e.g. QR -> redeemed)
-            const ov = mk(`<img src="${nx.src}" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0">`, scr);
+            const ov = mk(`<div class="abs" style="left:0;top:0;width:${PW - 32}px;height:${PH - 32}px;z-index:2;opacity:0"></div>`, scr);
+            phoneShot(ov, nx, PW - 32, PH - 32, 0, 0, 0, 0);
             const ts = t0 + Math.min(0.7, (t1 - t0) * 0.55);
             tl.fromTo(ov, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out' }, ts);
             sfx('ding', ts + 0.05, 0.7);
@@ -150,7 +164,7 @@
   // 04 VIDEO
   // =====================================================================
   {
-    const c = category('video', '04', 'Видео', 'Монтаж и&nbsp;анимация', '30 мин – 1,5 ч', { until: CUT.meta });
+    const c = category('video', '04', 'Видео', 'Монтаж и<br>генерация видео', '30 мин – 1,5 ч', { until: CUT.meta });
     const CT = PLAN.clipText || {};
     const clipsAll = (window.DATA.clips ? Object.values(window.DATA.clips) : []).map((x) => ({ ...x, ...(CT[x.slug] || {}) }));
     const wanted = (PLAN.clips || []).map((slug) => clipsAll.find((x) => x.slug === slug)).filter(Boolean);
@@ -159,7 +173,7 @@
       // a vertical player in the middle, clips cut on beats, an edit timeline underneath
       const n = clips.length;
       const st = beatSlots(c.t0 + 0.05, c.t1 - 0.15, n);
-      const PW = 450, PH = 800, PX = (1080 - PW) / 2, PY = 712;
+      const PW = 440, PH = 780, PX = (1080 - PW) / 2, PY = 690;
       const player = mk(`<div class="slide" style="left:${PX}px;top:${PY}px;width:${PW}px;height:${PH}px;border-radius:44px;background:#000;border:3px solid rgba(255,255,255,.12)"></div>`, c.stage);
       tl.fromTo(player, { opacity: 0, scale: 0.85, y: 90, rotate: -3 }, { opacity: 1, scale: 1, y: 0, rotate: 0, duration: 0.55, ease: 'expo.out' }, c.t0 + 0.02);
       clips.forEach((cl, i) => {
@@ -177,6 +191,9 @@
         if (i > 0) { tl.fromTo(layer, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.22, ease: 'power3.out' }, t0); sfx('swish', t0, 0.35); }
         if (i + 1 < n) tl.set(layer, { opacity: 0 }, t1 + 0.25);
       });
+      // the clips are realistic AI-generated video: say so on the player
+      const ai = mk(`<div class="abs" style="left:22px;top:22px;z-index:22;display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:rgba(12,11,16,.62);border:1.5px solid rgba(255,255,255,.22);font:700 24px IDisp;color:#fff;backdrop-filter:blur(6px)">${SPARK}<span>ИИ-генерация</span></div>`, player);
+      tl.fromTo(ai, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, c.t0 + 0.35);
       // player chrome: progress + series label
       const ui = mk(`<div class="abs" style="left:0;right:0;bottom:0;height:200px;z-index:20;background:linear-gradient(transparent,rgba(0,0,0,.8))"></div>`, player);
       const lab = mk(`<div class="abs" style="left:30px;right:30px;bottom:52px;z-index:21;font:700 30px IDisp;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)"></div>`, player);
@@ -234,7 +251,7 @@
     const pre = mk(`<div class="code abs" style="top:62px;left:0;right:0"></div>`, ed);
     code.forEach((line, i) => {
       const ln = mk(`<div>${line}</div>`, pre);
-      tl.fromTo(ln, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.25 }, t0 + 0.35 + i * 0.22);
+      tl.fromTo(ln, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.25 }, t0 + 0.15 + i * 0.2);
     });
     // timeline tracks
     const trY = 470;
@@ -249,7 +266,7 @@
     });
     const t2 = mk(`<div class="track" style="top:${trY + 140}px"><img src="assets/wave_vo.png"></div>`, ed);
     const t3 = mk(`<div class="track" style="top:${trY + 250}px"><img src="assets/wave_music.png"></div>`, ed);
-    [scTrack, t2, t3].forEach((t, i) => tl.fromTo(t, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power2.out' }, t0 + 0.4 + i * 0.12));
+    [scTrack, t2, t3].forEach((t, i) => tl.fromTo(t, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power2.out' }, t0 + 0.2 + i * 0.12));
     const ph = mk(`<div class="playhead" style="top:${trY + 20}px;height:320px;left:30px"></div>`, ed);
     const trackW = 960 - 60 - 4; // editor width = 1080-120
     tl.fromTo(ph, { x: (t0 / END) * trackW }, { x: (t1 / END) * trackW, duration: t1 - t0, ease: 'none' }, t0);
@@ -260,21 +277,23 @@
   // 05 ADS — creatives + texts
   // =====================================================================
   {
-    const c = category('ads', '05', 'Таргет', 'Креативы и&nbsp;тексты', 'за 1 час');
+    const c = category('ads', '05', 'Таргет', 'Таргет: креативы<br>и&nbsp;тексты', 'за 1 час');
     const items = resolve(PLAN.ads || []);
     const st = beatSlots(c.t0 + 0.05, c.t1 - 0.25, Math.max(1, items.length));
     items.forEach((it, i) => {
       const t0 = st[i], t1 = i + 1 < items.length ? st[i + 1] : c.t1;
       // social post card
-      const card = mk(`<div class="abs" style="left:150px;top:690px;width:780px;border-radius:30px;background:#fff;color:#111;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.6)"></div>`, c.stage);
-      const top = mk(`<div style="display:flex;align-items:center;gap:16px;padding:20px 24px"><div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ef7f57,#ffb25c)"></div><div style="font:700 26px IDisp">${it.account || 'Ваш бренд'}<div style="font:500 20px IDisp;color:#888">Реклама</div></div></div>`, card);
+      const CW = it.cw || 780, CX = (1080 - CW) / 2;
+      const card = mk(`<div class="abs" style="left:${CX}px;top:690px;width:${CW}px;border-radius:30px;background:#fff;color:#111;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.6)"></div>`, c.stage);
+      const top = mk(`<div style="display:flex;align-items:center;gap:16px;padding:20px 24px"><div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ef7f57,#ffb25c)"></div><div style="font:700 26px IDisp">${it.account || 'Ваш бренд'}<div style="font:500 20px IDisp;color:#888">${it.tag || 'Реклама'}</div></div></div>`, card);
       const MH = Math.min(it.h || 660, 660);
-      const media = mk(`<div style="position:relative;width:780px;height:${MH}px;overflow:hidden;background:#eee"></div>`, card);
-      scrollImg(media, it.img, 780, MH, t0 + 0.1, t1, it.from || 0, it.to ?? (it.from || 0), 'none');
+      const media = mk(`<div style="position:relative;width:${CW}px;height:${MH}px;overflow:hidden;background:${it.img.bc || '#eee'}"></div>`, card);
+      scrollImg(media, it.img, CW, MH, t0 + 0.1, t1, it.from || 0, it.to ?? (it.from || 0), 'power1.inOut');
       const cta = mk(`<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:#f4f4f6;font:700 26px IDisp"><span>${it.cta || 'Подробнее'}</span><span style="font-size:30px">›</span></div>`, card);
       tl.set(card, { opacity: 0 }, 0);
-      tl.fromTo(card, { opacity: 0, y: 160, rotate: i % 2 ? 4 : -4, scale: 0.9 }, { opacity: 1, y: 0, rotate: i % 2 ? 1.5 : -1.5, scale: 1, duration: 0.5, ease: 'back.out(1.3)' }, t0);
-      if (i + 1 < items.length) { tl.to(card, { x: -900, rotate: -14, duration: 0.32, ease: 'power2.in' }, t1 - 0.12); sfx('swish', t1 - 0.12, 0.6); }
+      const tin = i ? t0 + 0.06 : t0; // the previous card is already on its way out
+      tl.fromTo(card, { opacity: 0, y: 160, rotate: i % 2 ? 4 : -4, scale: 0.9 }, { opacity: 1, y: 0, rotate: i % 2 ? 1.5 : -1.5, scale: 1, duration: 0.45, ease: 'back.out(1.3)' }, tin);
+      if (i + 1 < items.length) { tl.to(card, { x: -1250, rotate: -14, opacity: 0, duration: 0.3, ease: 'power2.in' }, t1 - 0.2); sfx('swish', t1 - 0.2, 0.6); }
     });
     captions(c.foot, items.map((it, i) => ({ t: st[i], title: it.title })));
   }
@@ -298,7 +317,7 @@
       tl.fromTo(chk, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.35, ease: 'back.out(3)' }, st[i] + 0.3);
     });
     const names = items.map((it) => it.short || it.title);
-    const capEl = mk(`<div class="cap"><div class="t-m">${names.slice(0, 3).join(' · ')}</div><div class="made">${SPARK}<span>отчёты, сверки, расчёты — сделано в <b>Claude</b></span></div></div>`, c.foot);
+    const capEl = mk(`<div class="cap"><div class="t-m">${names.slice(0, 3).join(' · ')}</div><div class="made">${SPARK}<span>отчёты, реестры, расчёты — сделано в <b>Claude</b></span></div></div>`, c.foot);
     tl.fromTo(capEl, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, c.t0 + 0.5);
   }
 
