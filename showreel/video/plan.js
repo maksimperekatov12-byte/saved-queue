@@ -36,15 +36,14 @@ window.PLAN = {
       { id: 'ratinov', keys: ['screen-03*'] }, { id: 'ratinov', keys: ['screen-05*'] }, { id: 'ratinov', keys: ['screen-07*'] }] },
     { title: 'Lime Pass — веб-кабинет партнёра', web: { id: 'coupons', key: 'partner-overview-dashboard', from: 0, to: 120 } },
   ],
-  // the TikTok series and a music video: Claude drove ElevenLabs (voices + lipsync) over Kling footage (video/assets/clips/index.json)
-  clips: ['andrey-shock', 'lev-angel', 'nevr-rap', 'nevr-wave'],
+  // the TikTok series «Однажды в жизни Андрея»: Claude drove ElevenLabs (voices + lipsync) over Kling footage (video/assets/clips/index.json)
+  clips: ['andrey-room', 'andrey-shock', 'lev-angel', 'andrey-talk'],
   clipText: {
-    'andrey-talk': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'andrey-room': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
     'andrey-shock': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
-    'andrey-wakes': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
     'lev-angel': { label: 'Лев-ангел · сцена 12', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
-    'nevr-rap': { label: 'Клип «Не верь»', caption: 'Клип «Не верь»: липсинк под вокал', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
-    'nevr-wave': { label: 'Клип «Не верь»', caption: 'Клип «Не верь»: липсинк под вокал', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'andrey-talk': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'andrey-wakes': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
   },
   video: [
     { id: 'montage', key: 'desktop', title: 'Монтаж: таймлайн и рецепты ffmpeg', vertical: false, from: 0, to: 500 },
