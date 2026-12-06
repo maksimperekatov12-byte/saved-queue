@@ -1,0 +1,9 @@
+# regenerable or private working data
+node_modules/
+captures/
+works/
+build/
+video/assets/w/
+video/data.js
+.npmcache/
+out/draft*.mp4

@@ -1,0 +1,20 @@
+# Showreel: «Научу работать с Claude»
+
+Vertical 1080×1920 promo video (≈55 s, 30 fps) for entrepreneurs in Bishkek: voice-over, music and an animated showreel of real works made in Claude.
+
+## Pipeline
+
+| Step | Command | Output |
+|---|---|---|
+| Capture works (screenshots of artifacts) | `node tools/capture.js <siteDir> captures/<id>` | `captures/<id>/*.png` |
+| Cut the voice-over, word timings | `python3 tools/assemble_vo.py` | `build/vo.wav`, `build/timing.json` |
+| Prepare images + data manifest | `python3 tools/build_data.py` | `video/assets/w/`, `video/data.js` |
+| Scene cuts + sound-effect events | `node tools/events.js` | `build/events.json` |
+| Synthesize sound effects | `python3 tools/sfx.py` | `build/sfx.wav` |
+| Mix voice + music + SFX, −14 LUFS | `tools/mix.sh` | `build/mix.wav` |
+| Render frames (GSAP timeline, Playwright) | `node tools/render.js --workers 4` | `build/frames/` |
+| Encode | `tools/encode.sh out/showreel.mp4` | `out/showreel.mp4` |
+
+`video/index.html` is the whole animation: one paused GSAP timeline (`main.js` = engine, hook and intro; `scenes.js` = categories; `finale.js` = quality → CTA) driven by `window.seek(t)`. `video/plan.js` says which work appears in which scene; `exclude` lists works that must never be shown.
+
+Voice-over and music: ElevenLabs (voice «Fil», eleven_v4; music eleven_music_v2_5).
