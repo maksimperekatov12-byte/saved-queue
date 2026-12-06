@@ -127,7 +127,7 @@
   // =====================================================================
   {
     const t0 = CUT.intro - 0.05, t1 = nextCut('intro');
-    const sc = scene(t0, t1 + 0.05);
+    const sc = scene(t0, t1);
     const h = mk(`<div class="abs center-x h-xl" style="top:330px">Это <span class="grad nosplit">Claude.</span></div>`, sc);
     wordsIn(h, 0, { times: [wt('intro', 0) - 0.05, wt('intro', 1) - 0.05], y: 80 });
     const chat = mk(`<div class="chat" style="top:640px"><div class="prompt"><span class="txt"></span><span class="caret"></span></div>
@@ -142,17 +142,17 @@
     for (let i = 0; i < prompt.length; i++) if (prompt[i] !== ' ') sfx('type', ty0 + ((i + 0.5) / prompt.length) * (ty1 - ty0), 0.5 + 0.3 * ((i * 7) % 5) / 5);
     const caret = chat.querySelector('.caret');
     for (let t = t0; t < t1; t += 0.5) { tl.set(caret, { opacity: 1 }, t); tl.set(caret, { opacity: 0 }, t + 0.25); }
-    const sub = mk(`<div class="abs center-x t-l" style="top:1000px;padding:0 90px;color:var(--cream)">Смотрите, что вы научитесь создавать</div>`, sc);
+    const sub = mk(`<div class="abs center-x t-l" style="top:1000px;padding:0 90px;color:var(--cream)">Смотрите, что вы научитесь в&nbsp;нём создавать</div>`, sc);
     const iw = SEG.intro.words; // Это Клод. Смотрите, что вы научитесь в нём создавать.
-    wordsIn(sub, 0, { times: [iw[2].s, iw[3].s, iw[4].s, iw[5].s, iw[8].s].map((x) => x - 0.05) });
+    wordsIn(sub, 0, { times: [iw[2].s, iw[3].s, iw[4].s, iw[5].s, iw[6].s, iw[8].s].map((x) => x - 0.05) }); // Смотрите, / что / вы / научитесь / в нём / создавать
     const chip = mk(`<div class="abs center-x" style="top:1200px"><span class="chip"><span class="dot"></span>Дальше — реальные проекты, сделанные в Claude</span></div>`, sc);
     tl.fromTo(chip, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 }, SEG.intro.speech_end - 0.55);
     const send = chat.querySelector('.send');
     tl.to(send, { scale: 0.82, duration: 0.12, ease: 'power2.in' }, t1 - 0.42);
     sfx('click', t1 - 0.34, 1);
     tl.to(send, { scale: 1, duration: 0.2, ease: 'back.out(3)' }, t1 - 0.3);
-    tl.to([h, sub, chip], { opacity: 0, y: -50, duration: 0.3, ease: 'power2.in' }, t1 - 0.3);
-    tl.to(chat, { scale: 1.6, opacity: 0, duration: 0.35, ease: 'power3.in' }, t1 - 0.3);
+    tl.to([h, sub, chip], { opacity: 0, y: -50, duration: 0.28, ease: 'power2.in' }, t1 - 0.32);
+    tl.to(chat, { scale: 1.6, opacity: 0, duration: 0.3, ease: 'power3.in' }, t1 - 0.36);
   }
   // flash on the drop (the cut after the intro)
   const DROP = nextCut('intro');
@@ -220,11 +220,13 @@
     const c = (D.clips || {})[slug];
     if (!c) return null;
     const fit = opts.fit || 'cover';
-    const img = mk(`<img data-seq="1" src="assets/clips/${slug}/f001.jpg" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:${fit};display:block">`, parent);
-    const st = { f: 0 };
+    // native 30 fps: play a window of the slot's length (never squeeze the whole clip into a short slot), centred on the poster frame
     const last = c.frames - 1;
-    const dur = Math.max(0.05, Math.min(t1 - t0, last / 30));
-    tl.fromTo(st, { f: 0 }, { f: last, duration: dur, ease: 'none', onUpdate: () => {
+    const n = Math.max(1, Math.min(last, Math.round((t1 - t0) * 30)));
+    const f0 = Math.max(0, Math.min(last - n, Math.round((c.poster_frame || 1) - 1 - n / 2)));
+    const img = mk(`<img data-seq="1" src="assets/clips/${slug}/f${String(f0 + 1).padStart(3, '0')}.jpg" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:${fit};display:block">`, parent);
+    const st = { f: f0 };
+    tl.fromTo(st, { f: f0 }, { f: f0 + n, duration: n / 30, ease: 'none', onUpdate: () => {
       const src = `assets/clips/${slug}/f${String(Math.round(st.f) + 1).padStart(3, '0')}.jpg`;
       if (img.getAttribute('src') !== src) img.setAttribute('src', src);
     } }, t0);

@@ -164,7 +164,7 @@
   // 04 VIDEO
   // =====================================================================
   {
-    const c = category('video', '04', 'Видео', 'Монтаж и<br>генерация видео', '30 мин – 1,5 ч', { until: CUT.meta });
+    const c = category('video', '04', 'Видео', '<span style="font-size:100px">Монтаж<br>и&nbsp;генерация видео</span>', '30 мин – 1,5 ч', { until: CUT.meta });
     const CT = PLAN.clipText || {};
     const clipsAll = (window.DATA.clips ? Object.values(window.DATA.clips) : []).map((x) => ({ ...x, ...(CT[x.slug] || {}) }));
     const wanted = (PLAN.clips || []).map((slug) => clipsAll.find((x) => x.slug === slug)).filter(Boolean);
@@ -292,7 +292,7 @@
       const cta = mk(`<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:#f4f4f6;font:700 26px IDisp"><span>${it.cta || 'Подробнее'}</span><span style="font-size:30px">›</span></div>`, card);
       tl.set(card, { opacity: 0 }, 0);
       const tin = i ? t0 + 0.06 : t0; // the previous card is already on its way out
-      tl.fromTo(card, { opacity: 0, y: 160, rotate: i % 2 ? 4 : -4, scale: 0.9 }, { opacity: 1, y: 0, rotate: i % 2 ? 1.5 : -1.5, scale: 1, duration: 0.45, ease: 'back.out(1.3)' }, tin);
+      tl.fromTo(card, { opacity: 0, y: 70, rotate: i % 2 ? 4 : -4, scale: 0.9 }, { opacity: 1, y: 0, rotate: i % 2 ? 1.5 : -1.5, scale: 1, duration: 0.45, ease: 'back.out(1.3)' }, tin);
       if (i + 1 < items.length) { tl.to(card, { x: -1250, rotate: -14, opacity: 0, duration: 0.3, ease: 'power2.in' }, t1 - 0.2); sfx('swish', t1 - 0.2, 0.6); }
     });
     captions(c.foot, items.map((it, i) => ({ t: st[i], title: it.title })));

@@ -97,13 +97,13 @@
     roles.forEach((r, i) => {
       const c = mk(`<span class="chip strike" style="font-size:36px;padding:18px 32px;color:var(--muted)">${r}</span>`, box);
       tl.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, t0 + 0.05 + i * 0.07);
-      const ts = w('cost', 13) + 0.1 + i * 0.12;
+      const ts = w('cost', 5) + 0.1 + i * 0.12; // struck out on «только подписка»
       sfx('tick', ts, 0.45);
       tl.fromTo(c, { '--s': 0 }, { '--s': 1, duration: 0.22, ease: 'power2.out' }, ts);
       tl.to(c, { opacity: 0.45, duration: 0.2 }, ts + 0.1);
     });
     const foot = mk(`<div class="cat-foot"><div class="cap"><div class="t-m">Вы экономите на&nbsp;специалистах</div><div class="made">${SPARK}<span>работу делаете сами — вместе с <b>Claude</b></span></div></div></div>`, sc);
-    tl.fromTo(foot, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, w('cost', 13) + 0.1);
+    tl.fromTo(foot, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, w('cost', 5) + 0.3);
     exit([hd.e, foot, plan, pr, sub, fit, box], t1);
   }
 

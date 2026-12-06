@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Lengthen the music bed by one 4-bar phrase so it still covers the (longer) voice-over, and write its beat grid.
 
-The track (audio/music_2.mp3, 117.75 BPM, first downbeat at 8.153 s) repeats a 4-bar harmonic period (D D G G). The phrase in
-DUP is played twice: bars 8-11 (24.46 s), the period whose first bar is closest to the bar that follows it (bar 12), so the one new
+The track (audio/music_2.mp3, 118.0 BPM, first downbeat at 8.151 s) repeats a 4-bar harmonic period (D D G G). The phrase in
+DUP is played twice: bars 8-11 (24.42 s), the period whose first bar is closest to the bar that follows it (bar 12), so the one new
 join (bar 11 -> bar 8) sounds like the original bar 11 -> bar 12. 20 ms crossfade; whole bars keep every later beat on the grid.
 Writes build/music.wav (48 kHz stereo) and build/beats.json (music time; the video adds MUSIC_OFFSET).
 """
@@ -10,7 +10,7 @@ import json, os, subprocess
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SR, BPM, FIRST, N_BEATS = 48000, 117.75, 8.153, 85  # grid measured on the original track (85 beats up to the outro)
+SR, BPM, FIRST, N_BEATS = 48000, 118.0, 8.151, 85  # grid fitted to the original track's onsets (118.0 BPM; 85 beats up to the outro)
 P = 60 / BPM
 DUP = [(8, 4)]  # (first bar, number of bars) to play twice; 0-based bar indices from FIRST
 INSERT = sum(n for _, n in DUP)  # bars added
