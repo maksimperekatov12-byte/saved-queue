@@ -17,7 +17,7 @@
   const beatsIn = (a, b) => BEATS.filter((x) => x >= a - 1e-3 && x < b - 1e-3);
   const wt = (key, i, edge = 's') => SEG[key].words[Math.min(i, SEG[key].words.length - 1)][edge];
   const CUT = {};
-  const ORDER = ['hook', 'intro', 'pres', 'sites', 'apps', 'video', 'meta', 'ads', 'auto', 'quality', 'cost', 'offer', 'result', 'cred', 'cta'];
+  const ORDER = ['hook', 'intro', 'result', 'pres', 'sites', 'apps', 'video', 'meta', 'ads', 'auto', 'quality', 'cost', 'offer', 'cred', 'cta']; // the course's key point (result) comes right after the intro, on the music drop
   ORDER.forEach((k) => { CUT[k] = k === 'hook' ? 0 : beatNear(SEG[k].speech_start - 0.08); });
   const nextCut = (k) => { const i = ORDER.indexOf(k); return i + 1 < ORDER.length ? CUT[ORDER[i + 1]] : END; };
   window.CUTS = CUT;
@@ -126,7 +126,7 @@
   // 2. INTRO — "Это Claude" + chat prompt
   // =====================================================================
   {
-    const t0 = CUT.intro - 0.05, t1 = CUT.pres;
+    const t0 = CUT.intro - 0.05, t1 = nextCut('intro');
     const sc = scene(t0, t1 + 0.05);
     const h = mk(`<div class="abs center-x h-xl" style="top:330px">Это <span class="grad nosplit">Claude.</span></div>`, sc);
     wordsIn(h, 0, { times: [wt('intro', 0) - 0.05, wt('intro', 1) - 0.05], y: 80 });
@@ -154,10 +154,11 @@
     tl.to([h, sub, chip], { opacity: 0, y: -50, duration: 0.3, ease: 'power2.in' }, t1 - 0.3);
     tl.to(chat, { scale: 1.6, opacity: 0, duration: 0.35, ease: 'power3.in' }, t1 - 0.3);
   }
-  // flash on the drop
+  // flash on the drop (the cut after the intro)
+  const DROP = nextCut('intro');
   const flash = mk(`<div class="flash"></div>`);
-  tl.fromTo(flash, { opacity: 0.0 }, { opacity: 0.42, duration: 0.05, ease: 'none' }, CUT.pres - 0.02);
-  tl.to(flash, { opacity: 0, duration: 0.3, ease: 'power2.out' }, CUT.pres + 0.03);
+  tl.fromTo(flash, { opacity: 0.0 }, { opacity: 0.42, duration: 0.05, ease: 'none' }, DROP - 0.02);
+  tl.to(flash, { opacity: 0, duration: 0.3, ease: 'power2.out' }, DROP + 0.03);
 
   // =====================================================================
   // category scaffolding

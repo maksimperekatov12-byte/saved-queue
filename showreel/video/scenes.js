@@ -258,7 +258,7 @@
     const lab = (txt, y) => mk(`<div class="track-label" style="top:${y}px">${txt}</div>`, ed);
     lab('СЦЕНЫ', trY); lab('ГОЛОС · voice.wav', trY + 110); lab('МУЗЫКА · music.mp3', trY + 220);
     const scTrack = mk(`<div class="track" style="top:${trY + 30}px;display:flex;gap:4px;background:transparent"></div>`, ed);
-    const order = ['hook', 'intro', 'pres', 'sites', 'apps', 'video', 'meta', 'ads', 'auto', 'quality', 'cost', 'offer', 'result', 'cred', 'cta'];
+    const order = ['hook', 'intro', 'result', 'pres', 'sites', 'apps', 'video', 'meta', 'ads', 'auto', 'quality', 'cost', 'offer', 'cred', 'cta'];
     const cols = ['#3a3346', '#4a3a5c', '#ef7f57', '#e8925e', '#ffb25c', '#c98bff', '#ff7aa8', '#7fb8ff', '#7fe0b5', '#9fe0e8', '#ffd27a', '#ef7f57', '#e8925e', '#c8a8ff', '#ffb25c'];
     order.forEach((k, i) => {
       const a = CUT[k], b2 = i + 1 < order.length ? CUT[order[i + 1]] : END;

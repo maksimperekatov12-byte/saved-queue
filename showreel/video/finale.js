@@ -111,7 +111,7 @@
   // OFFER — individual · offline · Bishkek
   // =====================================================================
   {
-    const t0 = CUT.offer, t1 = CUT.result;
+    const t0 = CUT.offer, t1 = nextCut('offer');
     const sc = scene(t0, t1);
     // radar rings around the pin
     const rings = mk(`<div class="abs" style="left:155px;top:1275px;width:0;height:0"></div>`, sc);
@@ -143,15 +143,17 @@
   // RESULT — the point of the course: a finished result from ONE prompt
   // =====================================================================
   {
-    const t0 = CUT.result, t1 = CUT.cred;
+    const t0 = CUT.result, t1 = nextCut('result');
     const sc = scene(t0, t1);
-    // voice: «Главная особенность — вы научитесь получать готовый результат с одного промта.»
+    // right after the intro, on the music drop: the prompt typed in the intro was sent, here are the finished results
+    // voice: «Главная особенность обучения — готовый результат с одного промта.»
     const hd = mk(`<div class="cat-head"><div class="kicker">Каждый урок</div>
-      <div class="h-l lineA" style="font-size:66px;color:var(--muted);margin-bottom:10px">Главная особенность —</div>
+      <div class="h-l lineA" style="font-size:56px;color:var(--muted);margin-bottom:10px;white-space:nowrap">Главная особенность обучения&nbsp;—</div>
       <div class="h-xl lineB" style="font-size:96px">готовый результат<br><span class="grad">с&nbsp;одного промта</span></div></div>`, sc);
     tl.fromTo(hd.querySelector('.kicker'), { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
-    wordsIn(hd.querySelector('.lineA'), 0, { times: [w('result', 0), w('result', 1), w('result', 2)].map((x) => x - 0.05), y: 90 });
-    wordsIn(hd.querySelector('.lineB'), 0, { times: [6, 7, 8, 10].map((i) => w('result', i) - 0.05), y: 100 }); // готовый / результат / с одного / промта
+    wordsIn(hd.querySelector('.lineA'), 0, { times: [0, 1, 2].map((i) => w('result', i) - 0.05), y: 90 }); // Главная / особенность / обучения —
+    wordsIn(hd.querySelector('.lineB'), 0, { times: [4, 5, 6, 8].map((i) => w('result', i) - 0.05), y: 100 }); // готовый / результат / с одного / промта
+    const bs = beatsIn(t0, t1);
     // four real works, each with the one prompt that produced it
     const lessons = [
       { name: 'Презентация', prompt: 'Сделай питч-дек для инвесторов', img: firstImg('deck-loop', ['slide-01']) || firstImg('rw-pitch', ['desktop-fold']) },
@@ -160,15 +162,16 @@
       { name: 'Отчёт и расчёты', prompt: 'Посчитай смету по проекту', img: firstImg('smeta', ['desktop-fold']) },
     ].filter((l) => l.img);
     lessons.forEach((l, i) => {
-      const y = 610 + i * 184;
+      const y = 640 + i * 184;
       const card = mk(`<div class="abs" style="left:80px;right:80px;top:${y}px;height:168px;border-radius:26px;background:#1b1922;border:2px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:24px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)">
         <div style="position:relative;width:210px;height:132px;flex:none;border-radius:14px;overflow:hidden;background:${l.img.tc || '#fff'}"><img src="${l.img.src}" style="width:100%;display:block${l.cover ? ';height:100%;object-fit:cover' : ''}"></div>
         <div style="flex:1;min-width:0"><div class="h-m" style="font-size:44px">${l.name}</div><div class="t-s" style="color:var(--muted);margin-top:6px;white-space:nowrap">«${l.prompt}»</div></div>
         <span class="chip one" style="flex:none;font-size:24px;padding:10px 18px;gap:10px;border-color:rgba(127,224,181,.55);background:rgba(127,224,181,.12)"><span class="check" style="width:30px;height:30px;font-size:18px">✓</span>1 промт</span></div>`, sc);
-      const at = t0 + 0.15 + i * 0.4;
+      const at = Math.max(t0 + 0.02, (bs[i] ?? t0 + i * 0.5) - 0.06); // one card per beat from the drop
       tl.fromTo(card, { opacity: 0, x: i % 2 ? 300 : -300, rotate: i % 2 ? 3 : -3 }, { opacity: 1, x: 0, rotate: 0, duration: 0.45, ease: 'expo.out' }, at);
-      sfx('tick', at + 0.3, 0.7);
-      tl.fromTo(card.querySelector('.one'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.4)' }, at + 0.3);
+      const one = w('result', 6) + i * 0.1; // the «1 промт» chips light up on «с одного промта»
+      sfx('tick', one, 0.7);
+      tl.fromTo(card.querySelector('.one'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.4)' }, one);
       exit([card], t1);
     });
     const foot = mk(`<div class="cat-foot"><div class="cap"><div class="t-m">Не черновик, а&nbsp;готовый результат</div><div class="made">${SPARK}<span>с одного промта в <b>Claude</b></span></div></div></div>`, sc);

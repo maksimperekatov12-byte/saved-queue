@@ -118,12 +118,13 @@ def place(sig, t, gain, pan=0.0):
 LEVEL = {'whoosh': 0.55, 'swish': 0.32, 'pop': 0.42, 'tick': 0.22, 'type': 0.16, 'click': 0.4, 'ding': 0.38, 'shimmer': 0.22, 'suck': 0.5, 'impact': 0.7}
 
 # whooshes into every scene change (peak lands on the cut)
-order = ['intro', 'pres', 'sites', 'apps', 'video', 'meta', 'ads', 'auto', 'quality', 'cost', 'offer', 'result', 'cred', 'cta']
+order = sorted((k for k in ev['cuts'] if k != 'hook'), key=lambda k: ev['cuts'][k])  # scene order as the video cut it
+drop = order[1]  # the cut after the intro lands on the music drop: a bigger whoosh
 for k, key in enumerate(order):
     c = ev['cuts'][key]
-    w = whoosh(0.6 if key != 'pres' else 0.9, lo1=700 + 60 * (k % 4), hi1=4200 + 400 * (k % 3))
-    peak = 0.62 * (0.6 if key != 'pres' else 0.9)
-    place(w, c - peak, LEVEL['whoosh'] * (1.25 if key == 'pres' else 1), pan=(-0.25 if k % 2 else 0.25))
+    w = whoosh(0.6 if key != drop else 0.9, lo1=700 + 60 * (k % 4), hi1=4200 + 400 * (k % 3))
+    peak = 0.62 * (0.6 if key != drop else 0.9)
+    place(w, c - peak, LEVEL['whoosh'] * (1.25 if key == drop else 1), pan=(-0.25 if k % 2 else 0.25))
 
 for e in ev['sfx']:
     ty, t, g = e['type'], e['t'], e.get('gain', 1)

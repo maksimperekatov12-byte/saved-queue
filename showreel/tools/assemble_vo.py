@@ -2,7 +2,8 @@
 # Take B carries everything except apps/video/meta, which come from take C (re-recorded line: "Монтаж видео и генерация реалистичных роликов"),
 # auto/quality/cost, which come from take D (re-recorded line: "Качество — на уровне конкурентов и лучше"),
 # offer/result/cred, which come from take E (new line: "Главная особенность — … готовый результат с одного промта"),
-# and cost, which comes from take F (new line: "Начинаем с самой простой — за двадцать долларов в месяц. Она подходит для первых задач.").
+# cost, which comes from take F (new line: "Начинаем с самой простой — за двадцать долларов в месяц. Она подходит для первых задач."),
+# and result, which comes from take G and now follows the intro (line: "Главная особенность обучения — готовый результат с одного промта.").
 import subprocess, json, numpy as np
 SR = 48000
 W = [  # take B forced-alignment words (text, start, end)
@@ -43,33 +44,38 @@ WF = [  # take F (audio/vo_F.mp3): same voice and model, quality (read for conte
 ("Начинаем",5.2,5.68),("с",5.72,5.76),("самой",5.84,6.08),("простой",6.12,6.56),("—",6.88,6.92),("за",6.96,7.04),("двадцать",7.12,7.467),("долларов",7.52,7.92),("в",7.96,8),("месяц.",8.08,8.64),
 ("Она",8.8,8.96),("подходит",9.04,9.36),("для",9.44,9.52),("первых",9.6,9.92),("задач.",10,10.64),
 ]
-FROM = {"apps": "C", "video": "C", "meta": "C", "auto": "D", "quality": "D", "cost": "F", "offer": "E", "result": "E", "cred": "E"}
+WG = [  # take G (audio/vo_G.mp3): same voice and model, intro (read for context and level only) + the result line
+("Это",0,0.24),("Клод.",0.32,0.88),("Смотрите,",1.04,1.64),("что",1.68,1.84),("вы",1.92,2),("научитесь",2.08,2.56),("в",2.6,2.64),("нём",2.68,2.8),("создавать.",2.88,3.64),
+("Главная",3.84,4.24),("особенность",4.32,4.88),("обучения",4.96,5.44),("—",5.68,5.72),("готовый",5.76,6.16),("результат",6.32,6.64),("с",6.72,6.8),("одного",6.84,7.12),("промта.",7.2,7.84),
+]
+FROM = {"apps": "C", "video": "C", "meta": "C", "auto": "D", "quality": "D", "cost": "F", "offer": "E", "result": "G", "cred": "E"}
 # segment = (key, first word index, last word index (inclusive), gap after)
-SEG_FIRST = ["Предприниматели!","Это","Презентации","Многостраничные","Приложения","Монтаж","Кстати,","Запуск","А","Качество","А","Индивидуальное","Главная","Преподаватель","Пишите"]
-KEYS = ["hook","intro","pres","sites","apps","video","meta","ads","auto","quality","cost","offer","result","cred","cta"]
-GAPS = [0.30,0.40,0.40,0.30,0.20,0.05,0.50,0.40,0.25,0.15,0.45,0.15,0.35,0.30,0.0]
+SEG_FIRST = ["Предприниматели!","Это","Главная","Презентации","Многостраничные","Приложения","Монтаж","Кстати,","Запуск","А","Качество","А","Индивидуальное","Преподаватель","Пишите"]
+SEG_LAST = ["команду?","создавать.","промта.","часа.","дня.","дня.","минут.","Клода.","час.","Клоду.","лучше.","задач.","Бишкеке.","Клода.","сообщения!"]
+KEYS = ["hook","intro","result","pres","sites","apps","video","meta","ads","auto","quality","cost","offer","cred","cta"]
+GAPS = [0.30,0.40,0.42,0.40,0.30,0.20,0.05,0.50,0.40,0.25,0.15,0.45,0.15,0.30,0.0]  # pause after each segment, same order as KEYS
 LEAD = 0.30
 def load(f):
     raw = subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(raw,np.float32).copy()
-SRC = {'B': (load('audio/vo_B.mp3'), W), 'C': (load('audio/vo_C.mp3'), WC), 'D': (load('audio/vo_D.mp3'), WD), 'E': (load('audio/vo_E.mp3'), WE), 'F': (load('audio/vo_F.mp3'), WF)}
-xb, xc, xd, xe, xf = SRC['B'][0], SRC['C'][0], SRC['D'][0], SRC['E'][0], SRC['F'][0]
+SRC = {'B': (load('audio/vo_B.mp3'), W), 'C': (load('audio/vo_C.mp3'), WC), 'D': (load('audio/vo_D.mp3'), WD), 'E': (load('audio/vo_E.mp3'), WE), 'F': (load('audio/vo_F.mp3'), WF), 'G': (load('audio/vo_G.mp3'), WG)}
+xb, xc, xd, xe, xf, xg = SRC['B'][0], SRC['C'][0], SRC['D'][0], SRC['E'][0], SRC['F'][0], SRC['G'][0]
 def rms(v): return float(np.sqrt(np.mean(v**2)))
 # level-match take C to take B over the same three sentences (B 12.6-22.9 s)
 SRC['C'] = (xc * (rms(xb[int(12.6*SR):int(22.9*SR)]) / rms(xc)), WC)
 SRC['D'] = (xd * (rms(xb[int(25.9*SR):int(34.9*SR)]) / rms(xd)), WD)  # B 25.9-34.9 s: the same three sentences
 SRC['E'] = (xe * (rms(xb[int(34.8*SR):int(43.2*SR)]) / rms(xe)), WE)  # B 34.8-43.2 s: offer, result, credentials
 SRC['F'] = (xf * (rms(SRC['D'][0][int(3.2*SR):int(6.0*SR)]) / rms(xf[:int(2.8*SR)])), WF)  # the quality sentence both takes read, D already matched to B
-segs=[]; pos={'B':0,'C':0,'D':0,'E':0,'F':0}
+SRC['G'] = (xg * (rms(xb[int(4.8*SR):int(7.92*SR)]) / rms(xg[:int(3.64*SR)])), WG)  # the intro sentence both takes read
+segs=[]; pos={'B':0,'C':0,'D':0,'E':0,'F':0,'G':0}
 for fw,key in zip(SEG_FIRST,KEYS):
     src = FROM.get(key, 'B'); words = SRC[src][1]; i = pos[src]
     while words[i][0]!=fw: i+=1
     segs.append(dict(key=key, src=src, a=i)); pos[src]=i+1
-for k,s in enumerate(segs):  # last word: the one before the next segment's first word in this segment's own take, else the take's last word
-    words = SRC[s['src']][1]; j = s['a']+1
-    nf = SEG_FIRST[k+1] if k+1 < len(segs) else None
-    while j < len(words) and words[j][0] != nf: j += 1
-    s['b'] = j-1
+for k,s in enumerate(segs):  # last word: the first SEG_LAST[k] at or after the segment's first word, in this segment's own take
+    words = SRC[s['src']][1]; j = s['a']
+    while words[j][0] != SEG_LAST[k]: j += 1
+    s['b'] = j
 def quietest(x,t0,t1):
     a,b=max(0,int(t0*SR)),min(len(x),int(t1*SR)); win=int(0.01*SR)
     if b-a<=win: return (t0+t1)/2
