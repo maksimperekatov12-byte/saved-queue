@@ -34,11 +34,11 @@
     const walk = (node, parent) => {
       for (const ch of Array.from(node.childNodes)) {
         if (ch.nodeType === 3) {
-          const parts = ch.textContent.split(/(\s+)/);
+          const parts = ch.textContent.split(/([^\S\u00a0]+)/); // U+00A0 stays inside the word: &nbsp; keeps its glue
           const frag = document.createDocumentFragment();
           for (const p of parts) {
             if (!p) continue;
-            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); continue; }
+            if (/^[^\S\u00a0]+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); continue; }
             const s = document.createElement('span'); s.className = 'word'; s.textContent = p; frag.appendChild(s); out.push(s);
           }
           node.replaceChild(frag, ch);
@@ -56,7 +56,8 @@
   // reveal words of el so word i lands at times[i] (or evenly from t over dur)
   function wordsIn(el, t, opts = {}) {
     const ws = split(el);
-    const times = opts.times || ws.map((_, i) => t + i * (opts.stagger ?? 0.07));
+    const times = (opts.times || ws.map((_, i) => t + i * (opts.stagger ?? 0.07))).slice();
+    for (let i = times.length; i < ws.length; i++) times[i] = times[times.length - 1] + 0.07; // never leave a word unanimated (invisible)
     ws.forEach((w, i) => tl.fromTo(w, { yPercent: opts.y ?? 70, opacity: 0, rotate: opts.rot ?? 0, filter: 'blur(8px)' },
       { yPercent: 0, opacity: 1, rotate: 0, filter: 'blur(0px)', duration: opts.dur ?? 0.45, ease: 'power3.out' }, times[i]));
     return ws;
@@ -87,16 +88,16 @@
     // visible from frame 0 (the feed thumbnail), punches in as the voice starts
     tl.fromTo(h, { scale: 1.04, opacity: 0.92 }, { scale: 0.94, opacity: 1, duration: 0.3, ease: 'power2.in' }, 0);
     tl.to(h, { scale: 1, duration: 0.9, ease: 'expo.out' }, 0.3);
-    tl.to(h, { y: -430, scale: 0.7, duration: 0.7, ease: 'power3.inOut' }, wt('hook', 1) - 0.25);
+    tl.to(h, { y: -430, scale: 0.7, duration: 0.7, ease: 'power3.inOut' }, wt('hook', 1) - 0.45); // clear of the first role chip
     // what this is, readable on the very first frame (the feed thumbnail); rides up with the headline
     const tag = mk(`<div class="abs center-x" style="top:850px"><span class="chip" style="font-size:34px;padding:16px 30px"><span class="dot"></span>Научу работать с&nbsp;Claude · офлайн, Бишкек</span></div>`, sc);
-    tl.to(tag, { y: -480, scale: 0.85, duration: 0.7, ease: 'power3.inOut' }, wt('hook', 1) - 0.25);
+    tl.to(tag, { y: -480, scale: 0.85, duration: 0.7, ease: 'power3.inOut' }, wt('hook', 1) - 0.45);
     const q = mk(`<div class="abs center-x h-l" style="top:1290px;padding:0 50px;font-size:74px">Что, если одна нейросеть<br>заменит вам<br><span class="grad">целую команду?</span></div>`, sc);
     const vw = SEG.hook.words; // Что, если одна нейросеть заменит вам целую команду?
     wordsIn(q, 0, { times: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => vw[i].s - 0.05), y: 80 });
     // team roles
     const roles = [
-      ['Дизайнер', '#ff8fb1', '✎', 120, 520, -6], ['Веб-разработчик', '#7fb8ff', '</>', 470, 470, 4], ['Монтажёр', '#ffcf7a', '▶', 640, 640, -3],
+      ['Дизайнер', '#ff8fb1', '✎', 120, 520, -6], ['Веб-разработчик', '#7fb8ff', '&lt;/&gt;', 470, 470, 4], ['Монтажёр', '#ffcf7a', '▶', 640, 640, -3],
       ['Таргетолог', '#7fe0b5', '◎', 110, 760, 3], ['Копирайтер', '#c8a8ff', '¶', 560, 830, -5], ['iOS / Android', '#ff9a6c', '▢', 230, 960, 5],
       ['Аналитик', '#9fe0e8', '▤', 640, 1030, -2],
     ];

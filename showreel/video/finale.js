@@ -45,19 +45,20 @@
     const ta = t0 - 0.2; // the wall starts under the previous scene's exit: no empty frame at the cut
     const sc = scene(ta, t1);
     const wl = wall(sc, ta, t1 + 0.4, { top: 1080, rx: 32, rz: -12 });
-    tl.fromTo(wl.wrap, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'expo.out' }, ta);
+    const tw = t0 - 0.06;
+    tl.fromTo(wl.wrap, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'expo.out' }, tw);
     // tiles flip in, in waves
     wl.cols.forEach((col, ci) => Array.from(col.children).forEach((tile, ri) => {
-      tl.fromTo(tile, { opacity: 0, rotateY: 70, z: -200 }, { opacity: 1, rotateY: 0, z: 0, duration: 0.45, ease: 'expo.out' }, ta + 0.025 * (ci + ri));
+      tl.fromTo(tile, { opacity: 0, rotateY: 70, z: -200 }, { opacity: 1, rotateY: 0, z: 0, duration: 0.45, ease: 'expo.out' }, tw + 0.025 * (ci + ri));
     }));
     const shade = mk(`<div class="abs" style="inset:0;background:linear-gradient(180deg,#0c0b10 0%,#0c0b10 25%,rgba(12,11,16,.55) 42%,rgba(12,11,16,.15) 60%,rgba(12,11,16,.82) 76%,#0c0b10 84%)"></div>`, sc);
     tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, ta); // no pop over the previous scene
     const hd = head(sc, 'Качество', 'На уровне<br>конкурентов<br><span class="grad">и&nbsp;лучше</span>', 'h-xl', 'top:236px');
     tl.fromTo(hd.k, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
-    wordsIn(hd.h, 0, { times: [w('quality', 2), w('quality', 3), w('quality', 4), w('quality', 5), w('quality', 6)], y: 100 });
+    wordsIn(hd.h, 0, { times: [w('quality', 2), w('quality', 3), w('quality', 4), w('quality', 5)], y: 100 }); // «и лучше» is one unit, shown on «и»
     const foot = mk(`<div class="cat-foot"><div class="cap"><div class="t-m">${nWorks} реальных работ в&nbsp;этом ролике</div><div class="made">${SPARK}<span>сделано с помощью <b>Claude</b></span></div></div></div>`, sc);
     tl.fromTo(foot, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, t0 + 0.6);
-    exit([hd.e, foot], t1);
+    tl.to([hd.e, foot], { opacity: 0, y: -60, duration: 0.14, ease: 'power2.in' }, t1 - 0.14); // «и лучше» stays readable as long as possible
     tl.to(wl.wrap, { opacity: 0, scale: 1.15, duration: 0.25, ease: 'power2.in' }, t1 - 0.25);
   }
 
@@ -111,7 +112,7 @@
     const kick = mk(`<div class="cat-head"><div class="kicker">Формат обучения</div></div>`, sc);
     tl.fromTo(kick, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
     const rowsDef = [
-      { ic: '<svg viewBox="0 0 24 24" width="64" height="64"><circle cx="12" cy="8" r="4" fill="none" stroke="#1a0e08" stroke-width="2.2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="#1a0e08" stroke-width="2.2" stroke-linecap="round"/></svg>', t: 'Индивидуально', sub: 'один на один, в вашем темпе', at: w('offer', 0) },
+      { ic: '<svg viewBox="0 0 24 24" width="64" height="64"><circle cx="12" cy="8" r="4" fill="none" stroke="#1a0e08" stroke-width="2.2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="#1a0e08" stroke-width="2.2" stroke-linecap="round"/></svg>', t: 'Индивидуально', sub: 'один на один, в вашем темпе', at: Math.max(w('offer', 0), t0 + 0.02) },
       { ic: '<svg viewBox="0 0 24 24" width="64" height="64"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="#1a0e08" stroke-width="2.2"/><path d="M8 21h8M12 17v4" stroke="#1a0e08" stroke-width="2.2" stroke-linecap="round"/></svg>', t: 'Офлайн', sub: 'за одним столом, на вашем ноутбуке', at: w('offer', 2) },
       { ic: '<svg viewBox="0 0 24 24" width="64" height="64"><path d="M12 22s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z" fill="none" stroke="#1a0e08" stroke-width="2.2"/><circle cx="12" cy="10" r="2.6" fill="#1a0e08"/></svg>', t: 'В Бишкеке', sub: '', at: w('offer', 3) },
     ];
@@ -129,34 +130,40 @@
   }
 
   // =====================================================================
-  // RESULT — every lesson ends with a finished thing
+  // RESULT — the point of the course: a finished result from ONE prompt
   // =====================================================================
   {
     const t0 = CUT.result, t1 = CUT.cred;
     const sc = scene(t0, t1);
-    const hd = head(sc, 'Каждый урок', '<span class="grad">Готовый результат</span>', 'h-xl');
-    tl.fromTo(hd.k, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, w('result', 0));
-    wordsIn(hd.h, 0, { times: [w('result', 3), w('result', 4)], y: 100 });
+    // voice: «Главная особенность — вы научитесь получать готовый результат с одного промта.»
+    const hd = mk(`<div class="cat-head"><div class="kicker">Каждый урок</div>
+      <div class="h-l lineA" style="font-size:66px;color:var(--muted);margin-bottom:10px">Главная особенность —</div>
+      <div class="h-xl lineB" style="font-size:96px">готовый результат<br><span class="grad">с&nbsp;одного промта</span></div></div>`, sc);
+    tl.fromTo(hd.querySelector('.kicker'), { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
+    wordsIn(hd.querySelector('.lineA'), 0, { times: [w('result', 0), w('result', 1), w('result', 2)].map((x) => x - 0.05), y: 90 });
+    wordsIn(hd.querySelector('.lineB'), 0, { times: [6, 7, 8, 10].map((i) => w('result', i) - 0.05), y: 100 }); // готовый / результат / с одного / промта
+    // four real works, each with the one prompt that produced it
     const lessons = [
-      { name: 'Презентация', img: firstImg('deck-loop', ['slide-01']) || firstImg('rw-pitch', ['desktop-fold']) },
-      { name: 'Сайт с оплатой', img: firstImg('fairtotal', ['desktop-fold']) },
-      { name: 'Приложение', img: firstImg('ratinov', ['patient-app-strip']) || firstImg('coupons', ['partner-overview-dashboard']), cover: true },
-      { name: 'Отчёт и расчёты', img: firstImg('smeta', ['desktop-fold']) },
+      { name: 'Презентация', prompt: 'Сделай питч-дек для инвесторов', img: firstImg('deck-loop', ['slide-01']) || firstImg('rw-pitch', ['desktop-fold']) },
+      { name: 'Сайт с оплатой', prompt: 'Сделай сайт с оплатой картой', img: firstImg('fairtotal', ['desktop-fold']) },
+      { name: 'Приложение', prompt: 'Сделай приложение для клиники', img: firstImg('ratinov', ['patient-app-strip']) || firstImg('coupons', ['partner-overview-dashboard']), cover: true },
+      { name: 'Отчёт и расчёты', prompt: 'Посчитай смету по проекту', img: firstImg('smeta', ['desktop-fold']) },
     ].filter((l) => l.img);
-    const bs = [t0 + 0.05, ...beatsIn(t0 + 0.3, t1 - 0.2)];
     lessons.forEach((l, i) => {
-      const y = 560 + i * 225;
-      const card = mk(`<div class="abs" style="left:80px;right:80px;top:${y}px;height:200px;border-radius:28px;background:#1b1922;border:2px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:30px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.45)">
-        <div style="position:relative;width:262px;height:164px;flex:none;border-radius:16px;overflow:hidden;background:${l.img.tc || '#fff'}"><img src="${l.img.src}" style="width:100%;display:block${l.cover ? ';height:100%;object-fit:cover' : ''}"></div>
-        <div style="flex:1"><div class="kicker" style="font-size:22px;color:var(--muted)">Урок ${i + 1}</div><div class="h-m" style="font-size:54px;margin-top:6px">${l.name}</div></div>
-        <span class="check" style="width:74px;height:74px;font-size:40px;margin-right:20px">✓</span></div>`, sc);
-      const at = t0 + 0.05 + i * 0.22; // all four have landed and been read before the exit
+      const y = 610 + i * 184;
+      const card = mk(`<div class="abs" style="left:80px;right:80px;top:${y}px;height:168px;border-radius:26px;background:#1b1922;border:2px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:24px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)">
+        <div style="position:relative;width:210px;height:132px;flex:none;border-radius:14px;overflow:hidden;background:${l.img.tc || '#fff'}"><img src="${l.img.src}" style="width:100%;display:block${l.cover ? ';height:100%;object-fit:cover' : ''}"></div>
+        <div style="flex:1;min-width:0"><div class="h-m" style="font-size:44px">${l.name}</div><div class="t-s" style="color:var(--muted);margin-top:6px;white-space:nowrap">«${l.prompt}»</div></div>
+        <span class="chip one" style="flex:none;font-size:24px;padding:10px 18px;gap:10px;border-color:rgba(127,224,181,.55);background:rgba(127,224,181,.12)"><span class="check" style="width:30px;height:30px;font-size:18px">✓</span>1 промт</span></div>`, sc);
+      const at = t0 + 0.15 + i * 0.4;
       tl.fromTo(card, { opacity: 0, x: i % 2 ? 300 : -300, rotate: i % 2 ? 3 : -3 }, { opacity: 1, x: 0, rotate: 0, duration: 0.45, ease: 'expo.out' }, at);
-      sfx('tick', at + 0.22, 0.7);
-      tl.fromTo(card.querySelector('.check'), { scale: 0, rotate: -120 }, { scale: 1, rotate: 0, duration: 0.4, ease: 'back.out(3)' }, at + 0.22);
+      sfx('tick', at + 0.3, 0.7);
+      tl.fromTo(card.querySelector('.one'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.4)' }, at + 0.3);
       exit([card], t1);
     });
-    exit([hd.e], t1);
+    const foot = mk(`<div class="cat-foot"><div class="cap"><div class="t-m">Не черновик, а&nbsp;готовый результат</div><div class="made">${SPARK}<span>с одного промта в <b>Claude</b></span></div></div></div>`, sc);
+    tl.fromTo(foot, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, t0 + 0.7);
+    exit([hd, foot], t1);
   }
 
   // =====================================================================
@@ -198,7 +205,7 @@
     const k = mk(`<div class="abs center-x kicker" style="top:450px">Claude для предпринимателей · обучение</div>`, sc);
     tl.fromTo(k, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, t0 + 0.1);
     const h = mk(`<div class="abs center-x h-xl" style="top:530px;font-size:116px">Пишите<br>в&nbsp;личные<br><span class="grad">сообщения</span></div>`, sc);
-    wordsIn(h, 0, { times: [w('cta', 0), w('cta', 1), w('cta', 2), w('cta', 3)], y: 100 });
+    wordsIn(h, 0, { times: [Math.max(w('cta', 0), t0 + 0.08), w('cta', 1), w('cta', 3)], y: 100 }); // Пишите / в личные / сообщения; never before the card
     // message button
     const btn = mk(`<div class="abs" style="left:50%;top:930px;transform:translateX(-50%)"><div style="display:inline-flex;align-items:center;gap:20px;padding:30px 54px;border-radius:999px;background:linear-gradient(92deg,var(--coral),var(--amber));color:#1a0e08;font-weight:800;font-size:46px;box-shadow:0 24px 70px rgba(239,127,87,.45);white-space:nowrap"><svg width="50" height="50" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4V6a1 1 0 011-1z" fill="#1a0e08"/></svg>Написать сообщение</div></div>`, sc);
     const bInner = btn.firstChild;
@@ -223,7 +230,7 @@
     tl.fromTo(free, { opacity: 0, y: 30, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, w('cta', 2));
     const site = mk(`<div class="abs center-x" style="top:1290px;font-weight:800;font-size:64px;letter-spacing:-0.03em;color:#f3efe9">vibecoding<span style="color:var(--coral)">.kg</span></div>`, sc);
     tl.fromTo(site, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, w('cta', 3) + 1.0);
-    const made = mk(`<div class="abs center-x" style="top:1385px"><span class="made" style="font-size:30px">${SPARK}<span>Научу работать с <b>Claude</b></span></span></div>`, sc);
+    const made = mk(`<div class="abs center-x" style="top:1385px"><span class="made" style="font-size:30px">${SPARK}<span>Научу получать готовый результат с&nbsp;одного промта</span></span></div>`, sc);
     tl.fromTo(made, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, w('cta', 3) + 1.1);
   }
 

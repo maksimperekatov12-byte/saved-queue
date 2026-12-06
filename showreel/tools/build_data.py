@@ -9,16 +9,32 @@ OUT = os.path.join(ROOT, 'video', 'assets', 'w')
 os.makedirs(OUT, exist_ok=True)
 MUSIC_OFFSET = 0.927
 TAIL = 4.0  # seconds after last word
+# (left, top, right, bottom) px trimmed from prepared images, by work id and screen-name prefix:
+# Lod captures are screenshots of a phone mock-up (own status bar, island, bezel corners);
+# Ratinov app screens have light page corners and, on screen-05, a scrollbar
+CROP = {
+    ('lod-app', 'phone-'): (0, 140, 0, 60),
+    ('ratinov', 'screen-05'): (0, 56, 30, 56),
+    ('ratinov', 'screen-'): (0, 56, 0, 56),
+}
+def crop_for(wid, stem):
+    for (w, pre), box in CROP.items():
+        if w == wid and stem.startswith(pre):
+            return box
+    return None
 
-def prep(src, dst, width, max_h=None):
-    if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src):
+def prep(src, dst, width, max_h=None, crop=None):
+    if not crop and os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src):
         im = Image.open(dst); return im.size
     im = Image.open(src).convert('RGB')
     w, h = im.size
     nh = round(h * width / w)
     im = im.resize((width, nh), Image.LANCZOS)
-    if max_h and nh > max_h:
-        im = im.crop((0, 0, width, max_h))
+    if crop:
+        l, t, r, b = crop
+        im = im.crop((l, t, width - r, nh - b))
+    if max_h and im.size[1] > max_h:
+        im = im.crop((0, 0, im.size[0], max_h))
     im.save(dst, 'JPEG', quality=88, optimize=True, progressive=False)
     return im.size
 
@@ -54,7 +70,7 @@ for d in sorted(glob.glob(os.path.join(CAP, '*'))):
         else:
             im = Image.open(f); w, h = im.size
             width = 1000 if w >= 1000 else w
-            size = prep(f, os.path.join(OUT, f'{wid}__{stem}.jpg'), width, 7000)
+            size = prep(f, os.path.join(OUT, f'{wid}__{stem}.jpg'), width, 7000, crop_for(wid, stem))
         dst = os.path.join(OUT, f'{wid}__{stem}.jpg')
         tc, bc = edges(dst)
         entry['img'][stem] = {'src': f'assets/w/{wid}__{stem}.jpg', 'w': size[0], 'h': size[1], 'tc': tc, 'bc': bc}

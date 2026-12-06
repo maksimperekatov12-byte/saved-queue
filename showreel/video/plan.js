@@ -14,9 +14,8 @@ window.PLAN = {
     { id: 'deck-loop', keys: ['slide-01', 'slide-1', '*', 'desktop-fold'], title: 'Питч-деки и коммерческие предложения' },
   ],
   sites: [
-    { id: 'vibecoding-site', key: 'desktop', title: 'vibecoding.kg — сайт обучения', url: 'vibecoding.kg', at: 0, from: 0, to: 420 },
-    { id: 'rich-site', key: 'desktop', title: 'RICH — клуб инвесторов клиники', url: 'investor-app · RICH', at: 0.95, from: 0, to: 520 },
-    { id: 'fairtotal', key: '30-paywall-card', title: 'Оплата картой — FairTotal · по&nbsp;QR — Сигнал', url: 'FairTotal · оплата картой (Stripe)', at: 1.5, phone: true, from: 0, to: 40 },
+    { id: 'vibecoding-site', key: 'desktop', title: 'vibecoding.kg — сайт обучения', url: 'vibecoding.kg', at: 0, from: 0, to: 560 },
+    { id: 'fairtotal', key: '30-paywall-card', title: 'Оплата картой — FairTotal · по&nbsp;QR — Сигнал', url: 'FairTotal · оплата картой (Stripe)', at: 1.4, phone: true, from: 0, to: 40 },
     { id: 'fairtotal', key: '32-payment-received', title: 'Оплата картой — FairTotal · по&nbsp;QR — Сигнал', url: 'FairTotal · заказ оплачен', at: 2.0, from: 0, to: 30, sameSite: true, toast: 'Оплата картой прошла' },
   ],
   // the phone (Signal, QR payment) joins with the FairTotal item (phone: true), then switches to the success screen

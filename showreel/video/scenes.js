@@ -97,8 +97,8 @@
       const P = phone(c.stage, 730, 880, 290, 600);
       const pi = Math.max(0, items.findIndex((it) => it.phone)); // the phone joins with the payment item it belongs to
       const p0 = pi ? starts[pi] : c.t0 + 0.35;
-      tl.set(P, { opacity: 0 }, 0);
-      tl.fromTo(P, { opacity: 0, x: 200, rotate: 10 }, { opacity: 1, x: 0, rotate: 4, duration: 0.6, ease: 'expo.out' }, p0);
+      tl.set(P, { opacity: 0 }, 0); tl.set(P, { opacity: 1 }, p0); // slides in opaque: nothing shows through it
+      tl.fromTo(P, { x: 420, rotate: 12 }, { x: 0, rotate: 4, duration: 0.6, ease: 'expo.out' }, p0);
       const scr = P.querySelector('.screen');
       const pst = PLAN.sitesPhoneAt ? PLAN.sitesPhoneAt.map((a) => c.t0 + a) : beatSlots(p0, c.t1 - 0.3, ph.length);
       pst[0] = p0;
@@ -133,7 +133,7 @@
       const t0 = gst[gi], t1 = gi + 1 < n ? gst[gi + 1] : c.t1;
       const grp = mk(`<div class="abs" style="inset:0"></div>`, c.stage);
       tl.set(grp, { opacity: 0 }, 0); tl.set(grp, { opacity: 1 }, t0);
-      if (gi + 1 < n) tl.to(grp, { opacity: 0, y: -60, scale: 0.94, duration: 0.25, ease: 'power2.in' }, t1 - 0.12);
+      if (gi + 1 < n) tl.to(grp, { opacity: 0, y: -60, scale: 0.94, duration: 0.2, ease: 'power2.in' }, t1 - 0.21); // fully out before the next group
       if (g.web) {
         const b = browser(grp, 70, 660, 940, 640, g.web.url || '');
         scrollImg(b.querySelector('.view'), g.web.img, 940, 582, t0 + 0.2, t1, g.web.from || 0, g.web.to ?? null);
@@ -235,7 +235,7 @@
     const head = mk(`<div class="cat-head"><div class="kicker">Кстати</div><div class="h-xl" style="font-size:96px">Этот ролик тоже<br><span class="grad">собран в&nbsp;Claude</span></div></div>`, sc);
     tl.fromTo(head.querySelector('.kicker'), { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
     const mw = SEG.meta.words; // Кстати, этот ролик тоже собран с помощью Клода.
-    wordsIn(head.querySelector('.h-xl'), 0, { times: [mw[1].s, mw[2].s, mw[3].s, mw[4].s, mw[5].s, mw[7].s].map((x) => x - 0.06), y: 90 });
+    wordsIn(head.querySelector('.h-xl'), 0, { times: [mw[1].s, mw[2].s, mw[3].s, mw[4].s, mw[7].s].map((x) => x - 0.06), y: 90 });
     const ed = mk(`<div class="editor" style="top:640px;height:840px"></div>`, sc);
     tl.fromTo(ed, { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.55, ease: 'expo.out' }, t0 + 0.1);
     const bar = mk(`<div class="abs" style="left:0;right:0;top:0;height:56px;background:#1c1a23;display:flex;align-items:center;gap:10px;padding:0 22px"><i style="width:14px;height:14px;border-radius:50%;background:#ff5f57"></i><i style="width:14px;height:14px;border-radius:50%;background:#febc2e"></i><i style="width:14px;height:14px;border-radius:50%;background:#28c840"></i><span style="margin-left:18px;font-family:Mono;font-size:21px;color:var(--muted)">showreel/video/main.js</span></div>`, ed);
