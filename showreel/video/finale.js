@@ -71,30 +71,40 @@
     const hd = head(sc, 'Расходы', 'Из расходов —<br>только подписка', 'h-xl');
     tl.fromTo(hd.k, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
     wordsIn(hd.h, 0, { times: [w('cost', 1), w('cost', 2), w('cost', 3), w('cost', 4), w('cost', 5)], y: 100 });
+    // VO: А из расходов — только подписка. Начинаем с самой простой — за двадцать долларов в месяц. Она подходит для первых задач.
+    // the plan: start with the simplest subscription
+    const plan = mk(`<div class="abs center-x" style="top:572px"><span class="chip" style="font-size:36px;padding:14px 30px"><span class="dot"></span>Начинаем с&nbsp;самой простой</span></div>`, sc);
+    // enters big in the empty middle while «Начинаем с самой простой» is said, then moves up to make room for the price
+    tl.fromTo(plan, { opacity: 0, y: 250, scale: 1.2 }, { opacity: 1, y: 220, scale: 1.45, duration: 0.45, ease: 'back.out(1.8)' }, w('cost', 6) - 0.05);
+    tl.to(plan, { y: 0, scale: 1, duration: 0.4, ease: 'power3.inOut' }, w('cost', 12) - 0.3);
     // price
-    const pr = mk(`<div class="abs center-x" style="top:650px"><span class="price grad" style="display:inline-block">$<span class="num">20</span></span><span class="h-m" style="margin-left:18px;color:var(--muted)">/мес</span></div>`, sc);
+    const pr = mk(`<div class="abs center-x" style="top:672px"><span class="price grad" style="display:inline-block">$<span class="num">20</span></span><span class="h-m" style="margin-left:18px;color:var(--muted)">/мес</span></div>`, sc);
     const num = pr.querySelector('.num');
     const ctr = { v: 0 };
-    sfx('pop', w('cost', 6), 1);
-    tl.fromTo(pr, { opacity: 0, scale: 0.6, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'back.out(1.8)' }, w('cost', 6));
-    tl.fromTo(ctr, { v: 0 }, { v: 20, duration: 0.6, ease: 'power3.out', onUpdate: () => { num.textContent = Math.round(ctr.v); } }, w('cost', 6));
-    const sub = mk(`<div class="abs center-x t-l" style="top:960px;color:var(--cream)">${SPARK.replace('class="spark"', 'class="spark" style="width:40px;height:40px;vertical-align:-6px;margin-right:10px"')}подписка Claude</div>`, sc);
-    tl.fromTo(sub, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, w('cost', 7));
+    sfx('pop', w('cost', 12), 1);
+    tl.fromTo(pr, { opacity: 0, scale: 0.6, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'back.out(1.8)' }, w('cost', 12) - 0.05);
+    tl.fromTo(ctr, { v: 0 }, { v: 20, duration: 0.6, ease: 'power3.out', onUpdate: () => { num.textContent = Math.round(ctr.v); } }, w('cost', 12) - 0.05);
+    const sub = mk(`<div class="abs center-x t-l" style="top:978px;color:var(--cream)">${SPARK.replace('class="spark"', 'class="spark" style="width:40px;height:40px;vertical-align:-6px;margin-right:10px"')}подписка Claude</div>`, sc);
+    tl.fromTo(sub, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, w('cost', 13));
+    // it fits the first tasks
+    const fit = mk(`<div class="abs center-x" style="top:1078px"><span class="chip" style="border-color:rgba(239,127,87,.7);background:rgba(239,127,87,.14);font-size:36px;padding:16px 30px"><span class="check" style="width:38px;height:38px;font-size:23px">✓</span>Подходит для первых задач</span></div>`, sc);
+    sfx('pop', w('cost', 16), 0.6);
+    tl.fromTo(fit, { opacity: 0, y: 30, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, w('cost', 16) - 0.05);
     // specialists crossed out
     const roles = ['Дизайнер', 'Веб-разработчик', 'Монтажёр', 'Таргетолог', 'Копирайтер', 'Аналитик'];
-    const box = mk(`<div class="abs" style="left:80px;right:80px;top:1120px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center"></div>`, sc);
+    const box = mk(`<div class="abs" style="left:80px;right:80px;top:1206px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center"></div>`, sc);
     const bs = beatsIn(w('cost', 1), t1 - 0.3);
     roles.forEach((r, i) => {
       const c = mk(`<span class="chip strike" style="font-size:36px;padding:18px 32px;color:var(--muted)">${r}</span>`, box);
       tl.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, t0 + 0.05 + i * 0.07);
-      const ts = w('cost', 7) + 0.1 + i * 0.12;
+      const ts = w('cost', 13) + 0.1 + i * 0.12;
       sfx('tick', ts, 0.45);
       tl.fromTo(c, { '--s': 0 }, { '--s': 1, duration: 0.22, ease: 'power2.out' }, ts);
       tl.to(c, { opacity: 0.45, duration: 0.2 }, ts + 0.1);
     });
     const foot = mk(`<div class="cat-foot"><div class="cap"><div class="t-m">Вы экономите на&nbsp;специалистах</div><div class="made">${SPARK}<span>работу делаете сами — вместе с <b>Claude</b></span></div></div></div>`, sc);
-    tl.fromTo(foot, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, w('cost', 7) + 0.1);
-    exit([hd.e, foot, pr, sub, box], t1);
+    tl.fromTo(foot, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, w('cost', 13) + 0.1);
+    exit([hd.e, foot, plan, pr, sub, fit, box], t1);
   }
 
   // =====================================================================

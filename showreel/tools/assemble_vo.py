@@ -1,7 +1,8 @@
 # Cut the takes into sentence segments at the quietest point near each boundary, insert gaps, write vo.wav + timing.json.
 # Take B carries everything except apps/video/meta, which come from take C (re-recorded line: "Монтаж видео и генерация реалистичных роликов"),
 # auto/quality/cost, which come from take D (re-recorded line: "Качество — на уровне конкурентов и лучше"),
-# and offer/result/cred, which come from take E (new line: "Главная особенность — … готовый результат с одного промта").
+# offer/result/cred, which come from take E (new line: "Главная особенность — … готовый результат с одного промта"),
+# and cost, which comes from take F (new line: "Начинаем с самой простой — за двадцать долларов в месяц. Она подходит для первых задач.").
 import subprocess, json, numpy as np
 SR = 48000
 W = [  # take B forced-alignment words (text, start, end)
@@ -36,7 +37,13 @@ WE = [  # take E (audio/vo_E.mp3): same voice and model, offer + result + cred s
 ("Главная",3.36,3.68),("особенность",3.84,4.32),("—",4.48,4.533),("вы",4.587,4.64),("научитесь",4.72,5.12),("получать",5.2,5.6),("готовый",5.68,6.08),("результат",6.12,6.64),("с",6.72,6.8),("одного",6.88,7.2),("промта.",7.28,7.76),
 ("Преподаватель",8,8.56),("прошёл",8.64,8.92),("обучение",8.96,9.44),("от",9.52,9.68),("Антропик",9.72,10.24),("—",10.48,10.507),("создателей",10.533,11.12),("Клода.",11.16,11.68),
 ]
-FROM = {"apps": "C", "video": "C", "meta": "C", "auto": "D", "quality": "D", "cost": "D", "offer": "E", "result": "E", "cred": "E"}
+WF = [  # take F (audio/vo_F.mp3): same voice and model, quality (read for context only) + the new cost sentences
+("Качество",0,0.56),("—",0.8,0.84),("на",0.88,0.96),("уровне",1.04,1.28),("конкурентов",1.36,2.08),("и",2.12,2.16),("лучше.",2.24,2.8),
+("А",2.96,3.04),("из",3.12,3.2),("расходов",3.28,3.76),("—",3.92,3.947),("только",3.973,4.16),("подписка.",4.24,5),
+("Начинаем",5.2,5.68),("с",5.72,5.76),("самой",5.84,6.08),("простой",6.12,6.56),("—",6.88,6.92),("за",6.96,7.04),("двадцать",7.12,7.467),("долларов",7.52,7.92),("в",7.96,8),("месяц.",8.08,8.64),
+("Она",8.8,8.96),("подходит",9.04,9.36),("для",9.44,9.52),("первых",9.6,9.92),("задач.",10,10.64),
+]
+FROM = {"apps": "C", "video": "C", "meta": "C", "auto": "D", "quality": "D", "cost": "F", "offer": "E", "result": "E", "cred": "E"}
 # segment = (key, first word index, last word index (inclusive), gap after)
 SEG_FIRST = ["Предприниматели!","Это","Презентации","Многостраничные","Приложения","Монтаж","Кстати,","Запуск","А","Качество","А","Индивидуальное","Главная","Преподаватель","Пишите"]
 KEYS = ["hook","intro","pres","sites","apps","video","meta","ads","auto","quality","cost","offer","result","cred","cta"]
@@ -45,14 +52,15 @@ LEAD = 0.30
 def load(f):
     raw = subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(raw,np.float32).copy()
-SRC = {'B': (load('audio/vo_B.mp3'), W), 'C': (load('audio/vo_C.mp3'), WC), 'D': (load('audio/vo_D.mp3'), WD), 'E': (load('audio/vo_E.mp3'), WE)}
-xb, xc, xd, xe = SRC['B'][0], SRC['C'][0], SRC['D'][0], SRC['E'][0]
+SRC = {'B': (load('audio/vo_B.mp3'), W), 'C': (load('audio/vo_C.mp3'), WC), 'D': (load('audio/vo_D.mp3'), WD), 'E': (load('audio/vo_E.mp3'), WE), 'F': (load('audio/vo_F.mp3'), WF)}
+xb, xc, xd, xe, xf = SRC['B'][0], SRC['C'][0], SRC['D'][0], SRC['E'][0], SRC['F'][0]
 def rms(v): return float(np.sqrt(np.mean(v**2)))
 # level-match take C to take B over the same three sentences (B 12.6-22.9 s)
 SRC['C'] = (xc * (rms(xb[int(12.6*SR):int(22.9*SR)]) / rms(xc)), WC)
 SRC['D'] = (xd * (rms(xb[int(25.9*SR):int(34.9*SR)]) / rms(xd)), WD)  # B 25.9-34.9 s: the same three sentences
 SRC['E'] = (xe * (rms(xb[int(34.8*SR):int(43.2*SR)]) / rms(xe)), WE)  # B 34.8-43.2 s: offer, result, credentials
-segs=[]; pos={'B':0,'C':0,'D':0,'E':0}
+SRC['F'] = (xf * (rms(SRC['D'][0][int(3.2*SR):int(6.0*SR)]) / rms(xf[:int(2.8*SR)])), WF)  # the quality sentence both takes read, D already matched to B
+segs=[]; pos={'B':0,'C':0,'D':0,'E':0,'F':0}
 for fw,key in zip(SEG_FIRST,KEYS):
     src = FROM.get(key, 'B'); words = SRC[src][1]; i = pos[src]
     while words[i][0]!=fw: i+=1
