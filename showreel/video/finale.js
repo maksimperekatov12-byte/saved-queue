@@ -7,7 +7,8 @@
 
   // every work with a usable "first screen" picture
   const EXCL = (window.PLAN && window.PLAN.exclude) || [];
-  const thumbs = Object.keys(W).sort().filter((id) => !EXCL.includes(id)).map((id) => firstImg(id, ['desktop-fold', '*', 'mobile-fold'])).filter(Boolean);
+  const TH = (window.PLAN && window.PLAN.thumb) || {};
+  const thumbs = Object.keys(W).sort().filter((id) => !EXCL.includes(id)).map((id) => firstImg(id, [...(TH[id] ? [TH[id]] : []), 'desktop-fold', '*', 'mobile-fold'])).filter(Boolean);
   const nWorks = thumbs.length;
 
   function head(sc, kicker, html, cls = 'h-xl', style = '') {
@@ -41,16 +42,17 @@
   // =====================================================================
   {
     const t0 = CUT.quality, t1 = CUT.cost;
-    const sc = scene(t0, t1);
-    const wl = wall(sc, t0, t1 + 0.4, { top: 1080, rx: 32, rz: -12 });
-    tl.fromTo(wl.wrap, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, ease: 'expo.out' }, t0);
-    // tiles flip in, in waves on beats
+    const ta = t0 - 0.2; // the wall starts under the previous scene's exit: no empty frame at the cut
+    const sc = scene(ta, t1);
+    const wl = wall(sc, ta, t1 + 0.4, { top: 1080, rx: 32, rz: -12 });
+    tl.fromTo(wl.wrap, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'expo.out' }, ta);
+    // tiles flip in, in waves
     wl.cols.forEach((col, ci) => Array.from(col.children).forEach((tile, ri) => {
-      tl.fromTo(tile, { opacity: 0, rotateY: 70, z: -200 }, { opacity: 1, rotateY: 0, z: 0, duration: 0.5, ease: 'expo.out' }, t0 + 0.04 * (ci + ri));
+      tl.fromTo(tile, { opacity: 0, rotateY: 70, z: -200 }, { opacity: 1, rotateY: 0, z: 0, duration: 0.45, ease: 'expo.out' }, ta + 0.025 * (ci + ri));
     }));
     const shade = mk(`<div class="abs" style="inset:0;background:linear-gradient(180deg,#0c0b10 0%,#0c0b10 25%,rgba(12,11,16,.55) 42%,rgba(12,11,16,.15) 60%,rgba(12,11,16,.7) 80%,#0c0b10 92%)"></div>`, sc);
     const hd = head(sc, 'Качество', 'На уровне<br>конкурентов<br><span class="grad">или&nbsp;лучше</span>', 'h-xl', 'top:236px');
-    tl.fromTo(hd.k, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, w('quality', 0));
+    tl.fromTo(hd.k, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
     wordsIn(hd.h, 0, { times: [w('quality', 2), w('quality', 3), w('quality', 4), w('quality', 5), w('quality', 6)], y: 100 });
     const foot = mk(`<div class="cat-foot"><div class="cap"><div class="t-m">${nWorks} реальных проектов в&nbsp;этом ролике</div><div class="made">${SPARK}<span>всё сделано в <b>Claude</b></span></div></div></div>`, sc);
     tl.fromTo(foot, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, t0 + 0.6);
@@ -190,7 +192,7 @@
     const wl = wall(sc, t0, t1 + 1, { top: 960, rx: 26, rz: -12, tw: 300, rows: 8, cols: 7, offset: 5 });
     tl.fromTo(wl.wrap, { opacity: 0, scale: 1.3 }, { opacity: 0.22, scale: 1, duration: 1.2, ease: 'expo.out' }, t0);
     mk(`<div class="abs" style="inset:0;background:radial-gradient(ellipse 70% 45% at 50% 50%, rgba(12,11,16,.92) 0%, rgba(12,11,16,.75) 60%, rgba(12,11,16,.5) 100%)"></div>`, sc);
-    const card = mk(`<div class="abs" style="left:70px;right:70px;top:420px;height:1060px;border-radius:48px;background:linear-gradient(180deg,#1c1a23,#141219);border:2px solid rgba(255,255,255,.10);box-shadow:0 60px 160px rgba(0,0,0,.7)"></div>`, sc);
+    const card = mk(`<div class="abs" style="left:70px;right:70px;top:420px;height:1110px;border-radius:48px;background:linear-gradient(180deg,#1c1a23,#141219);border:2px solid rgba(255,255,255,.10);box-shadow:0 60px 160px rgba(0,0,0,.7)"></div>`, sc);
     tl.fromTo(card, { opacity: 0, y: 120, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'expo.out' }, t0);
     const k = mk(`<div class="abs center-x kicker" style="top:510px">Обучение Claude для предпринимателей</div>`, sc);
     tl.fromTo(k, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, t0 + 0.1);
@@ -212,12 +214,18 @@
     tl.to(bInner, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, w('cta', 3) + 1.5);
     tl.to(tap, { opacity: 0, scale: 1.8, duration: 0.4 }, w('cta', 3) + 1.5);
     // chips row
-    const chips = mk(`<div class="abs" style="left:100px;right:100px;top:1230px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap"><span class="chip"><span class="dot"></span>Индивидуально</span><span class="chip"><span class="dot"></span>Офлайн</span><span class="chip"><span class="dot"></span>Бишкек</span></div>`, sc);
+    const chips = mk(`<div class="abs" style="left:100px;right:100px;top:1215px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap"><span class="chip"><span class="dot"></span>Индивидуально</span><span class="chip"><span class="dot"></span>Офлайн</span><span class="chip"><span class="dot"></span>Бишкек</span></div>`, sc);
     Array.from(chips.children).forEach((c, i) => tl.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'back.out(2)' }, w('cta', 3) + 0.5 + i * 0.1));
-    const line = mk(`<div class="abs center-x t-s" style="top:1340px;color:var(--muted);line-height:1.45">Презентации · сайты · приложения<br>видео · таргет · автоматизация</div>`, sc);
-    tl.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 0.5 }, w('cta', 3) + 0.8);
-    const made = mk(`<div class="abs center-x" style="top:1560px"><span class="made" style="font-size:30px">${SPARK}<span>Научу работать с <b>Claude</b></span></span></div>`, sc);
-    tl.fromTo(made, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, w('cta', 3) + 1.0);
+    // fact printed on vibecoding.kg (section «Стоимость»)
+    const free = mk(`<div class="abs center-x" style="top:1305px"><span class="chip" style="border-color:rgba(239,127,87,.7);background:rgba(239,127,87,.14);font-size:34px;padding:16px 30px"><span class="check" style="width:36px;height:36px;font-size:22px">✓</span>Первая встреча — бесплатно</span></div>`, sc);
+    sfx('pop', w('cta', 3) + 0.75, 0.6);
+    tl.fromTo(free, { opacity: 0, y: 30, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, w('cta', 3) + 0.75);
+    const line = mk(`<div class="abs center-x t-s" style="top:1410px;color:var(--muted);line-height:1.45">Презентации · сайты · приложения<br>видео · таргет · автоматизация</div>`, sc);
+    tl.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 0.5 }, w('cta', 3) + 0.95);
+    const made = mk(`<div class="abs center-x" style="top:1600px"><span class="made" style="font-size:30px">${SPARK}<span>Научу работать с <b>Claude</b></span></span></div>`, sc);
+    tl.fromTo(made, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, w('cta', 3) + 1.1);
+    const site = mk(`<div class="abs center-x" style="top:1665px;font-weight:800;font-size:64px;letter-spacing:-0.03em;color:#f3efe9">vibecoding<span style="color:var(--coral)">.kg</span></div>`, sc);
+    tl.fromTo(site, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, w('cta', 3) + 1.2);
   }
 
   window.__S2 = true;

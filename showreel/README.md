@@ -8,6 +8,7 @@ Vertical 1080×1920 promo video (≈55 s, 30 fps) for entrepreneurs in Bishkek: 
 |---|---|---|
 | Capture works (screenshots of artifacts) | `node tools/capture.js <siteDir> captures/<id>` | `captures/<id>/*.png` |
 | Cut the voice-over, word timings | `python3 tools/assemble_vo.py` | `build/vo.wav`, `build/timing.json` |
+| Series clips → vertical 9:16 frames (from the downloaded ElevenLabs renders) | `python3 tools/clips_vertical.py <dir of mp4s>` | `video/assets/clips/<slug>/f*.jpg` |
 | Prepare images + data manifest | `python3 tools/build_data.py` | `video/assets/w/`, `video/data.js` |
 | Scene cuts + sound-effect events | `node tools/events.js` | `build/events.json` |
 | Synthesize sound effects | `python3 tools/sfx.py` | `build/sfx.wav` |

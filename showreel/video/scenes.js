@@ -37,7 +37,7 @@
     const slides = resolve(PLAN.pres || []);
     const n = slides.length;
     const starts = beatSlots(c.t0 + 0.1, c.t1 - 0.25, n);
-    const SW = 920, SH = 575, X = 80, Y = 700;
+    const SW = 920, SH = 518, X = 80, Y = 720; // 16:9 slides
     slides.forEach((s, i) => {
       const fr = mk(`<div class="slide" style="left:${X}px;top:${Y}px;width:${SW}px;height:${SH}px"></div>`, c.stage);
       scrollImg(fr, s.img, SW, SH, starts[i], c.t1, s.from || 0, s.to ?? (s.from || 0) + 140, 'none');
@@ -95,6 +95,12 @@
         scrollImg(layer, it.img, 258, 568, pst[i] + 0.1, t1, it.from || 0, it.to ?? null, 'power1.inOut');
         tl.set(layer, { zIndex: i + 1 }, 0);
         if (i > 0) tl.fromTo(layer, { yPercent: 100 }, { yPercent: 0, duration: 0.4, ease: 'expo.out' }, pst[i]);
+        if (it.toast) { // small confirmation badge over the phone
+          const toast = mk(`<div class="abs" style="left:560px;top:1415px;z-index:30"><span class="chip" style="background:#10261b;border-color:#2f7a55;font-size:28px;padding:14px 24px"><span class="check" style="width:34px;height:34px;font-size:20px">✓</span>${it.toast}</span></div>`, c.stage);
+          sfx('ding', pst[i] + 0.2, 0.8);
+          tl.fromTo(toast, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, pst[i] + 0.2);
+          tl.to(toast, { opacity: 0, duration: 0.2 }, c.t1 - 0.2);
+        }
       });
     }
     captions(c.foot, items.filter((it, i) => i === 0 || it.title !== items[i - 1].title).map((it) => ({ t: starts[items.indexOf(it)], title: it.title })));
@@ -126,6 +132,13 @@
           tl.set(P, { zIndex: p.z }, 0);
           const scr = P.querySelector('.screen');
           scrollImg(scr, s.img, PW - 32, PH - 32, t0 + 0.3, t1, s.from || 0, s.to ?? (s.scroll ? null : 0), 'power1.inOut');
+          const nx = s.then ? firstImg(s.then.id, [s.then.key]) : null;
+          if (nx) { // the screen changes state mid-shot (e.g. QR -> redeemed)
+            const ov = mk(`<img src="${nx.src}" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0">`, scr);
+            const ts = t0 + Math.min(0.7, (t1 - t0) * 0.55);
+            tl.fromTo(ov, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out' }, ts);
+            sfx('ding', ts + 0.05, 0.7);
+          }
           tl.fromTo(P, { opacity: 0, y: 260, rotate: p.r * 2.5, scale: p.s * 0.9 }, { opacity: 1, y: 0, rotate: p.r, scale: p.s, duration: 0.6, ease: 'expo.out' }, t0 + (i === 0 ? 0 : 0.08 + i * 0.05));
         });
       }
@@ -138,14 +151,15 @@
   // =====================================================================
   {
     const c = category('video', '04', 'Видео', 'Монтаж и&nbsp;анимация', '30 мин – 1,5 ч', { until: CUT.meta });
-    const clipsAll = (window.DATA.clips ? Object.values(window.DATA.clips) : []);
+    const CT = PLAN.clipText || {};
+    const clipsAll = (window.DATA.clips ? Object.values(window.DATA.clips) : []).map((x) => ({ ...x, ...(CT[x.slug] || {}) }));
     const wanted = (PLAN.clips || []).map((slug) => clipsAll.find((x) => x.slug === slug)).filter(Boolean);
     const clips = wanted.length ? wanted : clipsAll.filter((x) => x.series).concat(clipsAll.filter((x) => !x.series)).slice(0, 4);
     if (clips.length) {
       // a vertical player in the middle, clips cut on beats, an edit timeline underneath
       const n = clips.length;
       const st = beatSlots(c.t0 + 0.05, c.t1 - 0.15, n);
-      const PW = 460, PH = 818, PX = (1080 - PW) / 2, PY = 640;
+      const PW = 450, PH = 800, PX = (1080 - PW) / 2, PY = 712;
       const player = mk(`<div class="slide" style="left:${PX}px;top:${PY}px;width:${PW}px;height:${PH}px;border-radius:44px;background:#000;border:3px solid rgba(255,255,255,.12)"></div>`, c.stage);
       tl.fromTo(player, { opacity: 0, scale: 0.85, y: 90, rotate: -3 }, { opacity: 1, scale: 1, y: 0, rotate: 0, duration: 0.55, ease: 'expo.out' }, c.t0 + 0.02);
       clips.forEach((cl, i) => {
@@ -171,13 +185,13 @@
       clips.forEach((cl, i) => { tl.set(lab, { textContent: cl.label || cl.what_ru || '' }, st[i]); });
       tl.set(lab, { textContent: '' }, 0);
       // edit timeline (clip blocks) under the player
-      const trk = mk(`<div class="abs" style="left:120px;right:120px;top:${PY + PH + 22}px;height:14px;display:flex;gap:6px"></div>`, c.stage);
+      const trk = mk(`<div class="abs" style="left:120px;right:120px;top:${PY + PH + 12}px;height:14px;display:flex;gap:6px"></div>`, c.stage);
       clips.forEach((cl, i) => {
         const blk = mk(`<div style="flex:1;border-radius:6px;background:${['#ef7f57', '#ffb25c', '#c98bff', '#7fb8ff', '#7fe0b5'][i % 5]};opacity:.35"></div>`, trk);
         tl.to(blk, { opacity: 1, duration: 0.15 }, st[i]);
       });
       tl.fromTo(trk, { opacity: 0 }, { opacity: 1, duration: 0.3 }, c.t0 + 0.3);
-      captions(c.foot, clips.map((cl, i) => ({ t: st[i], title: cl.caption || cl.what_ru })).filter((x, i, arr) => i === 0 || x.title !== arr[i - 1].title));
+      captions(c.foot, clips.map((cl, i) => ({ t: st[i], title: cl.caption || cl.what_ru, sub: cl.sub })).filter((x, i, arr) => i === 0 || x.title !== arr[i - 1].title));
     } else {
       const items = resolve(PLAN.video || []);
       const st = beatSlots(c.t0 + 0.05, c.t1 - 0.2, Math.max(1, items.length));
@@ -271,7 +285,7 @@
   {
     const c = category('auto', '06', 'Автоматизация', 'Рутина — на&nbsp;Claude', null);
     const items = resolve(PLAN.auto || []).slice(0, 6);
-    const st = items.map((_, i) => c.t0 + 0.12 + i * 0.2);
+    const st = items.map((_, i) => c.t0 + i * 0.18);
     const TW = 450, TH = 270, gx = 60, gy = 30, X0 = 60, Y0 = 590;
     items.forEach((it, i) => {
       const col = i % 2, row = Math.floor(i / 2);

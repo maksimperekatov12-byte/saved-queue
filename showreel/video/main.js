@@ -71,7 +71,7 @@
   const g1 = mk(`<div class="bg-glow" style="width:900px;height:900px;left:-260px;top:-200px;background:radial-gradient(circle,#ef7f57 0%,transparent 65%)"></div>`, bg);
   const g2 = mk(`<div class="bg-glow" style="width:1000px;height:1000px;right:-380px;bottom:-260px;background:radial-gradient(circle,#6b4cff 0%,transparent 62%);opacity:.38"></div>`, bg);
   const g3 = mk(`<div class="bg-glow" style="width:700px;height:700px;left:200px;top:900px;background:radial-gradient(circle,#ffb25c 0%,transparent 60%);opacity:.18"></div>`, bg);
-  tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'none' }, 0);
+  tl.fromTo(bg, { opacity: 0.75 }, { opacity: 1, duration: 0.5, ease: 'none' }, 0); // first frame is the feed thumbnail: never black
   tl.fromTo(grid, { y: 0 }, { y: -900, duration: END, ease: 'none' }, 0);
   tl.fromTo(g1, { x: 0, y: 0 }, { x: 420, y: 760, duration: END, ease: 'sine.inOut' }, 0);
   tl.fromTo(g2, { x: 0, y: 0 }, { x: -360, y: -900, duration: END, ease: 'sine.inOut' }, 0);
@@ -83,9 +83,10 @@
   {
     const t1 = CUT.intro;
     const sc = scene(0, t1 + 0.4);
-    const h = mk(`<div class="abs center-x h-mega" style="top:700px;font-size:126px">Предприниматели!</div>`, sc);
-    const hw = wordsIn(h, wt('hook', 0), { y: 90, dur: 0.55 });
-    tl.fromTo(h, { scale: 1.1 }, { scale: 1, duration: 1.1, ease: 'expo.out' }, wt('hook', 0));
+    const h = mk(`<div class="abs center-x h-mega" style="top:700px;font-size:104px;white-space:nowrap">Предприниматели!</div>`, sc);
+    // visible from frame 0 (the feed thumbnail), punches in as the voice starts
+    tl.fromTo(h, { scale: 1.04, opacity: 0.92 }, { scale: 0.94, opacity: 1, duration: 0.3, ease: 'power2.in' }, 0);
+    tl.to(h, { scale: 1, duration: 0.9, ease: 'expo.out' }, 0.3);
     tl.to(h, { y: -430, scale: 0.7, duration: 0.7, ease: 'power3.inOut' }, wt('hook', 1) - 0.25);
     const q = mk(`<div class="abs center-x h-l" style="top:1290px;padding:0 50px;font-size:74px">Что, если одна нейросеть<br>заменит вам <span class="grad">целую команду?</span></div>`, sc);
     const vw = SEG.hook.words; // Что, если одна нейросеть заменит вам целую команду?

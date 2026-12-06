@@ -2,40 +2,52 @@
    from/to are offsets in the prepared image's own pixels (1000px-wide for desktop shots). */
 window.PLAN = {
   // works never shown, not even as small tiles: real people's names / contacts / personal travel details
-  exclude: ['sixty-doors', 'punch-list', 'nyc'],
+  // doc-tranzit: the readable plot is about money laundering / scams; investor-radar: real-looking company names with claims about them
+  exclude: ['sixty-doors', 'punch-list', 'nyc', 'doc-tranzit', 'investor-radar'],
+  // which picture stands for a work in the mosaic walls (default: desktop-fold, then any extra screen)
+  thumb: { ratinov: 'screen-05-progress', coupons: 'partner-overview-dashboard', linkedin: 'attached-exam' },
   pres: [
-    { id: 'deck-loop', keys: ['slide-01', 'slide-1', '*', 'desktop-fold'], title: 'Презентация · Loop' },
-    { id: 'deck-rw-nyc', keys: ['slide-01', 'slide-1', '*', 'desktop-fold'], title: 'Питч-дек · Right Window' },
-    { id: 'rw-pitch', key: 'desktop-fold', title: 'Right Window — питч продукта', from: 0, to: 80 },
-    { id: 'six-sheets', key: 'sheet-02', title: 'Разбор проекта — шесть листов-схем', from: 40, to: 160 },
-    { id: 'six-sheets', key: 'sheet-05', title: 'Разбор проекта — шесть листов-схем', from: 40, to: 160 },
-    { id: 'rw-market', key: 'desktop-fold', title: 'Меморандум для инвесторов', from: 0, to: 60 },
+    // web keynote, ratinov-keynote.vercel.app (no slides with the founder's photo or revenue)
+    { id: 'ratinov-keynote', key: 'slide-01', title: 'Ratinov Clinic — веб-презентация основателя' },
+    { id: 'ratinov-keynote', key: 'slide-03', title: 'Ratinov Clinic — веб-презентация основателя' },
+    { id: 'ratinov-keynote', key: 'slide-27', title: 'Ratinov Clinic — веб-презентация основателя' },
+    { id: 'deck-loop', keys: ['slide-01', 'slide-1', '*', 'desktop-fold'], title: 'Питч-деки и коммерческие предложения' },
+    { id: 'deck-rw-nyc', keys: ['slide-01', 'slide-1', '*', 'desktop-fold'], title: 'Питч-деки и коммерческие предложения' },
+    { id: 'rw-market', key: 'desktop-fold', title: 'Питч-деки и коммерческие предложения', from: 0, to: 40 },
   ],
   sites: [
-    { id: 'umi', key: 'desktop', title: 'UMI Coffee Point — сайт кофейни с 3D-залом', url: 'UMI Coffee Point', from: 0, to: 1500 },
-    { id: 'fairtotal', key: 'desktop', title: 'FairTotal — сервис с платной проверкой', url: 'FairTotal · проверка выплаты', from: 0, to: 700 },
-    { id: 'fairtotal', key: 'screen-3-result-paywall', title: 'FairTotal — сервис с платной проверкой', url: 'FairTotal · результат и оплата', from: 0, to: 500, sameSite: true },
-    { id: 'fairtotal', key: 'screen-4-after-payment', title: 'FairTotal — сервис с платной проверкой', url: 'FairTotal · заказ оплачен', from: 0, to: 120, sameSite: true, toast: 'Оплата прошла' },
-    { id: 'signed-off', key: 'desktop', title: 'Signed Off — сайт продукта', url: 'Signed Off', from: 0, to: 1300 },
+    { id: 'vibecoding-site', key: 'desktop', title: 'vibecoding.kg — сайт обучения', url: 'vibecoding.kg', from: 0, to: 420 },
+    { id: 'rich-site', key: 'desktop', title: 'RICH — клуб инвесторов клиники', url: 'investor-app · RICH', from: 0, to: 520 },
+    { id: 'fairtotal', key: '30-paywall-card', title: 'Оплата картой — FairTotal · по&nbsp;QR — Сигнал', url: 'FairTotal · оплата картой (Stripe)', from: 0, to: 40 },
+    { id: 'fairtotal', key: '32-payment-received', title: 'Оплата картой — FairTotal · по&nbsp;QR — Сигнал', url: 'FairTotal · заказ оплачен', from: 0, to: 30, sameSite: true, toast: 'Оплата картой прошла' },
   ],
   sitesPhone: [
-    { id: 'umi', key: 'mobile', from: 0, to: 1400 },
-    { id: 'fairtotal', key: 'mobile', from: 0, to: 900 },
-    { id: 'signed-off', key: 'mobile', from: 0, to: 900 },
+    { id: 'signal', key: '22-pay-qr-mobile', from: 0, to: 0 },
+    { id: 'signal', key: '24-pay-success-mobile', from: 0, to: 0, toast: 'Оплачено по QR' },
   ],
   apps: [
-    { title: 'Lime Pass — приложение скидок для iOS и Android', screens: [
-      { id: 'coupons', key: 'screen-02-catalog' }, { id: 'coupons', key: 'screen-01-welcome' }, { id: 'coupons', key: 'screen-06-discount-applied' }] },
-    { title: 'Lime Pass — подписка и оплата внутри приложения', screens: [
-      { id: 'coupons', key: 'screen-04-paywall' }, { id: 'coupons', key: 'screen-05-redeem-pin' }, { id: 'coupons', key: 'screen-07-profile-savings' }] },
+    // lod-phuket.vercel.app: guest app + venue staff app, QR goes live, staff confirm, ticket stamped
+    { title: 'Lod — купоны Пхукета: гость и заведение', screens: [
+      { id: 'lod-app', key: 'phone-guest-05-qr-live', then: { id: 'lod-app', key: 'phone-guest-10-stamped' } },
+      { id: 'lod-app', key: 'phone-guest-01-home' }, { id: 'lod-app', key: 'phone-partner-07-scanned' }] },
+    { title: 'RICH — кабинет инвестора клиники', screens: [
+      { id: 'rich-site', key: '31-cabinet-mobile-demo-capital' }, { id: 'rich-site', key: '32-cabinet-mobile-demo-clinics' }, { id: 'rich-site', key: '33-cabinet-mobile-demo-invest' }] },
     { title: 'Ratinov Clinic — приложение клиники', screens: [
-      { id: 'ratinov', keys: ['screen-01*', 'screen-1*', '*'] }, { id: 'ratinov', keys: ['screen-02*', 'screen-2*'] }, { id: 'ratinov', keys: ['screen-03*', 'screen-3*'] }] },
+      { id: 'ratinov', keys: ['screen-03*'] }, { id: 'ratinov', keys: ['screen-05*'] }, { id: 'ratinov', keys: ['screen-07*'] }] },
     { title: 'Lime Pass — веб-кабинет партнёра', web: { id: 'coupons', key: 'partner-overview-dashboard', from: 0, to: 120 } },
-    { title: 'Investor Radar — веб-приложение', web: { id: 'investor-radar', keys: ['desktop', '*'], from: 0, to: 600 } },
   ],
+  // the TikTok series and a music video: Claude drove ElevenLabs (voices + lipsync) over Kling footage (video/assets/clips/index.json)
+  clips: ['andrey-shock', 'lev-angel', 'nevr-rap', 'nevr-wave'],
+  clipText: {
+    'andrey-talk': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'andrey-shock': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'andrey-wakes': { label: 'Андрей · сцена 2', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'lev-angel': { label: 'Лев-ангел · сцена 12', caption: 'Сериал для TikTok «Однажды в&nbsp;жизни Андрея»', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'nevr-rap': { label: 'Клип «Не верь»', caption: 'Клип «Не верь»: липсинк под вокал', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+    'nevr-wave': { label: 'Клип «Не верь»', caption: 'Клип «Не верь»: липсинк под вокал', sub: 'собрано в <b>Claude</b> · голоса и&nbsp;липсинк ElevenLabs' },
+  },
   video: [
     { id: 'montage', key: 'desktop', title: 'Монтаж: таймлайн и рецепты ffmpeg', vertical: false, from: 0, to: 500 },
-    { id: 'doc-tranzit', key: 'mobile', title: '«Транзит» — сценарий сериала для TikTok', vertical: true, from: 60, to: 700 },
     { id: 'doc-youtube', keys: ['*', 'desktop-fold'], title: 'Сценарий и раскадровка для YouTube', vertical: false },
   ],
   ads: [

@@ -7,3 +7,4 @@ video/assets/w/
 video/data.js
 .npmcache/
 out/draft*.mp4
+video/assets/clips/*/
