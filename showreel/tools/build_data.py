@@ -52,7 +52,15 @@ for d in sorted(glob.glob(os.path.join(CAP, '*'))):
 timing = json.load(open(os.path.join(ROOT, 'build', 'timing.json')))
 beats = json.load(open(os.path.join(ROOT, 'build', 'beats.json')))
 duration = round(timing['segments'][-1]['speech_end'] + TAIL, 2)
-data = {'timing': timing, 'beats': beats['beats'], 'bpm': beats['bpm'], 'musicOffset': MUSIC_OFFSET, 'duration': duration, 'works': works}
+clips = {}
+ci = os.path.join(ROOT, 'video', 'assets', 'clips', 'index.json')
+if os.path.exists(ci):
+    for c in json.load(open(ci)):
+        d = os.path.join(ROOT, 'video', 'assets', 'clips', c['slug'])
+        n = len(glob.glob(os.path.join(d, 'f*.jpg')))
+        if n:
+            clips[c['slug']] = {**c, 'frames': n}
+data = {'clips': clips, 'timing': timing, 'beats': beats['beats'], 'bpm': beats['bpm'], 'musicOffset': MUSIC_OFFSET, 'duration': duration, 'works': works}
 with open(os.path.join(ROOT, 'video', 'data.js'), 'w') as f:
     f.write('window.DATA = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 print('duration', duration, 'works', len(works))

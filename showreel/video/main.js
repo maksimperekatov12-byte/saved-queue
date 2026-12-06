@@ -209,5 +209,20 @@
       tl.set(layer, { zIndex: i + 1 }, 0);
     });
   }
-  window.__H = { sfx, mk, tl, scene, wordsIn, split, category, captions, browser, phone, scrollImg, frameSequence, beatsIn, beatNear, SEG, CUT, BEATS, W, END, SPARK, CLOCK, nextCut, wt };
+  // play a pre-extracted frame sequence (video/assets/clips/<slug>/f001.jpg ...) inside parent, starting at t0
+  function clipSeq(parent, slug, t0, t1, opts = {}) {
+    const c = (D.clips || {})[slug];
+    if (!c) return null;
+    const fit = opts.fit || 'cover';
+    const img = mk(`<img data-seq="1" src="assets/clips/${slug}/f001.jpg" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:${fit};display:block">`, parent);
+    const st = { f: 0 };
+    const last = c.frames - 1;
+    const dur = Math.max(0.05, Math.min(t1 - t0, last / 30));
+    tl.fromTo(st, { f: 0 }, { f: last, duration: dur, ease: 'none', onUpdate: () => {
+      const src = `assets/clips/${slug}/f${String(Math.round(st.f) + 1).padStart(3, '0')}.jpg`;
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    } }, t0);
+    return img;
+  }
+  window.__H = { clipSeq, sfx, mk, tl, scene, wordsIn, split, category, captions, browser, phone, scrollImg, frameSequence, beatsIn, beatNear, SEG, CUT, BEATS, W, END, SPARK, CLOCK, nextCut, wt };
 })();

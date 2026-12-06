@@ -1,7 +1,7 @@
 /* Category scenes and finale. Uses helpers exported by main.js as window.__H */
 (function () {
   const H = window.__H;
-  const { sfx, mk, tl, scene, wordsIn, category, captions, browser, phone, scrollImg, beatsIn, beatNear, SEG, CUT, BEATS, W, END, SPARK, nextCut, wt } = H;
+  const { clipSeq, sfx, mk, tl, scene, wordsIn, category, captions, browser, phone, scrollImg, beatsIn, beatNear, SEG, CUT, BEATS, W, END, SPARK, nextCut, wt } = H;
   const IMG = (id, key) => (W[id] && W[id].img && W[id].img[key]) || null;
   const firstImg = (id, keys) => {
     for (const k of keys) {
@@ -138,27 +138,61 @@
   // =====================================================================
   {
     const c = category('video', '04', 'Видео', 'Монтаж и&nbsp;анимация', '30 мин – 1,5 ч', { until: CUT.meta });
-    const items = resolve(PLAN.video || []);
-    const st = beatSlots(c.t0 + 0.05, c.t1 - 0.2, Math.max(1, items.length));
-    // vertical "video" frame (9:16) with play UI
-    items.forEach((it, i) => {
-      const t0 = st[i], t1 = i + 1 < items.length ? st[i + 1] : c.t1;
-      const vert = it.vertical;
-      const box = vert ? { x: 250, y: 600, w: 580, h: 900 } : { x: 70, y: 660, w: 940, h: 620 };
-      const fr = mk(`<div class="slide" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;border-radius:${vert ? 40 : 22}px;background:#000"></div>`, c.stage);
-      const inner = mk(`<div class="abs" style="inset:0;overflow:hidden"></div>`, fr);
-      scrollImg(inner, it.img, box.w, box.h, t0 + 0.1, t1 + 0.3, it.from || 0, it.to ?? null, 'none');
-      const ui = mk(`<div class="abs" style="left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,rgba(0,0,0,.75));"></div>`, fr);
-      const bar = mk(`<div class="abs" style="left:30px;right:30px;bottom:34px;height:8px;border-radius:4px;background:rgba(255,255,255,.25)"><div style="width:100%;height:100%;border-radius:4px;background:var(--coral);transform-origin:left;transform:scaleX(0)"></div></div>`, fr);
-      const play = mk(`<div class="abs" style="left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;background:rgba(12,11,16,.55);border:3px solid rgba(255,255,255,.7);display:grid;place-items:center"><svg width="60" height="60" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></div>`, fr);
-      tl.fromTo(bar.firstChild, { scaleX: 0 }, { scaleX: 1, duration: t1 - t0, ease: 'none' }, t0);
-      tl.fromTo(play, { scale: 1.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3 }, t0 + 0.1);
-      tl.to(play, { scale: 0.6, opacity: 0, duration: 0.3, ease: 'power2.in' }, t0 + 0.55);
-      tl.set(fr, { opacity: 0 }, 0);
-      tl.fromTo(fr, { opacity: 0, scale: 0.85, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'expo.out' }, t0);
-      if (i + 1 < items.length) tl.to(fr, { opacity: 0, scale: 1.08, duration: 0.2 }, t1 - 0.05);
-    });
-    captions(c.foot, items.map((it, i) => ({ t: st[i], title: it.title })));
+    const clipsAll = (window.DATA.clips ? Object.values(window.DATA.clips) : []);
+    const wanted = (PLAN.clips || []).map((slug) => clipsAll.find((x) => x.slug === slug)).filter(Boolean);
+    const clips = wanted.length ? wanted : clipsAll.filter((x) => x.series).concat(clipsAll.filter((x) => !x.series)).slice(0, 4);
+    if (clips.length) {
+      // a vertical player in the middle, clips cut on beats, an edit timeline underneath
+      const n = clips.length;
+      const st = beatSlots(c.t0 + 0.05, c.t1 - 0.15, n);
+      const PW = 460, PH = 818, PX = (1080 - PW) / 2, PY = 640;
+      const player = mk(`<div class="slide" style="left:${PX}px;top:${PY}px;width:${PW}px;height:${PH}px;border-radius:44px;background:#000;border:3px solid rgba(255,255,255,.12)"></div>`, c.stage);
+      tl.fromTo(player, { opacity: 0, scale: 0.85, y: 90, rotate: -3 }, { opacity: 1, scale: 1, y: 0, rotate: 0, duration: 0.55, ease: 'expo.out' }, c.t0 + 0.02);
+      clips.forEach((cl, i) => {
+        const t0 = st[i], t1 = i + 1 < n ? st[i + 1] : c.t1 + 0.3;
+        const wide = cl.w > cl.h;
+        const layer = mk(`<div class="abs" style="inset:0;overflow:hidden;background:#000"></div>`, player);
+        if (wide) { // 16:9 source: blurred fill behind, sharp clip in the middle
+          const bgL = mk(`<div class="abs" style="inset:-40px;filter:blur(28px) brightness(.55)"></div>`, layer);
+          clipSeq(bgL, cl.slug, t0, t1);
+          const mid = mk(`<div class="abs" style="left:0;right:0;top:${(PH - PW * 9 / 16) / 2}px;height:${PW * 9 / 16}px;overflow:hidden"></div>`, layer);
+          clipSeq(mid, cl.slug, t0, t1);
+        } else clipSeq(layer, cl.slug, t0, t1);
+        tl.set(layer, { zIndex: i + 1, opacity: 0 }, 0);
+        tl.set(layer, { opacity: 1 }, t0);
+        if (i > 0) { tl.fromTo(layer, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.22, ease: 'power3.out' }, t0); sfx('swish', t0, 0.35); }
+        if (i + 1 < n) tl.set(layer, { opacity: 0 }, t1 + 0.25);
+      });
+      // player chrome: progress + series label
+      const ui = mk(`<div class="abs" style="left:0;right:0;bottom:0;height:200px;z-index:20;background:linear-gradient(transparent,rgba(0,0,0,.8))"></div>`, player);
+      const lab = mk(`<div class="abs" style="left:30px;right:30px;bottom:52px;z-index:21;font:700 30px IDisp;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)"></div>`, player);
+      const bar = mk(`<div class="abs" style="left:30px;right:30px;bottom:30px;height:6px;border-radius:3px;z-index:21;background:rgba(255,255,255,.25)"><div style="width:100%;height:100%;border-radius:3px;background:var(--coral);transform-origin:left;transform:scaleX(0)"></div></div>`, player);
+      tl.fromTo(bar.firstChild, { scaleX: 0 }, { scaleX: 1, duration: c.t1 - c.t0, ease: 'none' }, c.t0);
+      clips.forEach((cl, i) => { tl.set(lab, { textContent: cl.label || cl.what_ru || '' }, st[i]); });
+      tl.set(lab, { textContent: '' }, 0);
+      // edit timeline (clip blocks) under the player
+      const trk = mk(`<div class="abs" style="left:120px;right:120px;top:${PY + PH + 22}px;height:14px;display:flex;gap:6px"></div>`, c.stage);
+      clips.forEach((cl, i) => {
+        const blk = mk(`<div style="flex:1;border-radius:6px;background:${['#ef7f57', '#ffb25c', '#c98bff', '#7fb8ff', '#7fe0b5'][i % 5]};opacity:.35"></div>`, trk);
+        tl.to(blk, { opacity: 1, duration: 0.15 }, st[i]);
+      });
+      tl.fromTo(trk, { opacity: 0 }, { opacity: 1, duration: 0.3 }, c.t0 + 0.3);
+      captions(c.foot, clips.map((cl, i) => ({ t: st[i], title: cl.caption || cl.what_ru })).filter((x, i, arr) => i === 0 || x.title !== arr[i - 1].title));
+    } else {
+      const items = resolve(PLAN.video || []);
+      const st = beatSlots(c.t0 + 0.05, c.t1 - 0.2, Math.max(1, items.length));
+      items.forEach((it, i) => {
+        const t0 = st[i], t1 = i + 1 < items.length ? st[i + 1] : c.t1;
+        const box = it.vertical ? { x: 250, y: 600, w: 580, h: 900 } : { x: 70, y: 660, w: 940, h: 620 };
+        const fr = mk(`<div class="slide" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;border-radius:${it.vertical ? 40 : 22}px;background:#000"></div>`, c.stage);
+        const inner = mk(`<div class="abs" style="inset:0;overflow:hidden"></div>`, fr);
+        scrollImg(inner, it.img, box.w, box.h, t0 + 0.1, t1 + 0.3, it.from || 0, it.to ?? null, 'none');
+        tl.set(fr, { opacity: 0 }, 0);
+        tl.fromTo(fr, { opacity: 0, scale: 0.85, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'expo.out' }, t0);
+        if (i + 1 < items.length) tl.to(fr, { opacity: 0, scale: 1.08, duration: 0.2 }, t1 - 0.05);
+      });
+      captions(c.foot, items.map((it, i) => ({ t: st[i], title: it.title })));
+    }
   }
 
   // =====================================================================

@@ -18,7 +18,12 @@
 <script>
   gsap.ticker.lagSmoothing(0);
   gsap.ticker.sleep();
-  window.seek = (t) => { window.TL.seek(t, false); };
+  // seek, then wait until every frame-sequence image shows its new frame
+  window.seek = async (t) => {
+    window.TL.seek(t, false);
+    const seq = Array.from(document.querySelectorAll('img[data-seq]'));
+    await Promise.all(seq.map((i) => i.decode().catch(() => {})));
+  };
   (async () => {
     await document.fonts.ready;
     await Promise.all(Array.from(document.images).map((i) => (i.complete ? (i.decode ? i.decode().catch(() => {}) : 0) : new Promise((r) => { i.onload = i.onerror = r; }))));
