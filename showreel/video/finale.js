@@ -52,7 +52,7 @@
     }));
     const shade = mk(`<div class="abs" style="inset:0;background:linear-gradient(180deg,#0c0b10 0%,#0c0b10 25%,rgba(12,11,16,.55) 42%,rgba(12,11,16,.15) 60%,rgba(12,11,16,.82) 76%,#0c0b10 84%)"></div>`, sc);
     tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, ta); // no pop over the previous scene
-    const hd = head(sc, 'Качество', 'На уровне<br>конкурентов<br><span class="grad">или&nbsp;лучше</span>', 'h-xl', 'top:236px');
+    const hd = head(sc, 'Качество', 'На уровне<br>конкурентов<br><span class="grad">и&nbsp;лучше</span>', 'h-xl', 'top:236px');
     tl.fromTo(hd.k, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, t0);
     wordsIn(hd.h, 0, { times: [w('quality', 2), w('quality', 3), w('quality', 4), w('quality', 5), w('quality', 6)], y: 100 });
     const foot = mk(`<div class="cat-foot"><div class="cap"><div class="t-m">${nWorks} реальных работ в&nbsp;этом ролике</div><div class="made">${SPARK}<span>сделано с помощью <b>Claude</b></span></div></div></div>`, sc);
@@ -150,7 +150,7 @@
         <div style="position:relative;width:262px;height:164px;flex:none;border-radius:16px;overflow:hidden;background:${l.img.tc || '#fff'}"><img src="${l.img.src}" style="width:100%;display:block${l.cover ? ';height:100%;object-fit:cover' : ''}"></div>
         <div style="flex:1"><div class="kicker" style="font-size:22px;color:var(--muted)">Урок ${i + 1}</div><div class="h-m" style="font-size:54px;margin-top:6px">${l.name}</div></div>
         <span class="check" style="width:74px;height:74px;font-size:40px;margin-right:20px">✓</span></div>`, sc);
-      const at = t0 + 0.05 + i * 0.3; // all four have landed and been read before the exit
+      const at = t0 + 0.05 + i * 0.22; // all four have landed and been read before the exit
       tl.fromTo(card, { opacity: 0, x: i % 2 ? 300 : -300, rotate: i % 2 ? 3 : -3 }, { opacity: 1, x: 0, rotate: 0, duration: 0.45, ease: 'expo.out' }, at);
       sfx('tick', at + 0.22, 0.7);
       tl.fromTo(card.querySelector('.check'), { scale: 0, rotate: -120 }, { scale: 1, rotate: 0, duration: 0.4, ease: 'back.out(3)' }, at + 0.22);

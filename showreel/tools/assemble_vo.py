@@ -1,5 +1,6 @@
 # Cut the takes into sentence segments at the quietest point near each boundary, insert gaps, write vo.wav + timing.json.
-# Take B carries everything except apps/video/meta, which come from take C (re-recorded line: "Монтаж видео и генерация реалистичных роликов").
+# Take B carries everything except apps/video/meta, which come from take C (re-recorded line: "Монтаж видео и генерация реалистичных роликов"),
+# and auto/quality/cost, which come from take D (re-recorded line: "Качество — на уровне конкурентов и лучше").
 import subprocess, json, numpy as np
 SR = 48000
 W = [  # take B forced-alignment words (text, start, end)
@@ -24,23 +25,29 @@ WC = [  # take C (audio/vo_C.mp3): same voice and model, apps + video + meta sen
 ("Монтаж",4.8,5.2),("видео",5.28,5.6),("и",5.68,5.72),("генерация",5.76,6.24),("реалистичных",6.32,6.96),("роликов",7,7.36),("—",7.6,7.653),("от",7.707,7.76),("тридцати",7.84,8.24),("минут.",8.32,8.8),
 ("Кстати,",9.027,9.6),("этот",9.68,9.92),("ролик",10,10.32),("тоже",10.36,10.64),("собран",10.72,11.04),("с",11.08,11.12),("помощью",11.16,11.52),("Клода.",11.6,12.16),
 ]
-FROM_C = {"apps", "video", "meta"}
+WD = [  # take D (audio/vo_D.mp3): same voice and model, auto + quality + cost sentences
+("А",0,0.08),("рутину",0.2,0.48),("бизнес-процессов",0.56,1.52),("—",1.68,1.72),("тоже",1.76,1.92),("передаём",2.04,2.4),("Клоду.",2.44,2.88),
+("Качество",3.2,3.84),("—",4,4.027),("на",4.053,4.08),("уровне",4.16,4.48),("конкурентов",4.56,5.2),("и",5.28,5.36),("лучше.",5.44,6),
+("А",6.16,6.24),("из",6.32,6.4),("расходов",6.48,6.96),("—",7.12,7.18),("только",7.24,7.36),("подписка,",7.44,8.16),("двадцать",8.24,8.587),("долларов",8.64,8.96),("в",9,9.04),("месяц.",9.12,9.6),
+]
+FROM = {"apps": "C", "video": "C", "meta": "C", "auto": "D", "quality": "D", "cost": "D"}
 # segment = (key, first word index, last word index (inclusive), gap after)
 SEG_FIRST = ["Предприниматели!","Это","Презентации","Многостраничные","Приложения","Монтаж","Кстати,","Запуск","А","Качество","А","Индивидуальное","Каждый","Преподаватель","Пишите"]
 KEYS = ["hook","intro","pres","sites","apps","video","meta","ads","auto","quality","cost","offer","result","cred","cta"]
-GAPS = [0.30,0.40,0.80,0.85,0.85,0.05,0.50,0.60,0.50,0.15,0.45,0.15,0.35,0.30,0.0]
+GAPS = [0.30,0.40,0.40,0.30,0.20,0.05,0.50,0.40,0.25,0.15,0.45,0.15,0.35,0.30,0.0]
 LEAD = 0.30
 def load(f):
     raw = subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(raw,np.float32).copy()
-SRC = {'B': (load('audio/vo_B.mp3'), W), 'C': (load('audio/vo_C.mp3'), WC)}
-xb, xc = SRC['B'][0], SRC['C'][0]
+SRC = {'B': (load('audio/vo_B.mp3'), W), 'C': (load('audio/vo_C.mp3'), WC), 'D': (load('audio/vo_D.mp3'), WD)}
+xb, xc, xd = SRC['B'][0], SRC['C'][0], SRC['D'][0]
 def rms(v): return float(np.sqrt(np.mean(v**2)))
 # level-match take C to take B over the same three sentences (B 12.6-22.9 s)
 SRC['C'] = (xc * (rms(xb[int(12.6*SR):int(22.9*SR)]) / rms(xc)), WC)
-segs=[]; pos={'B':0,'C':0}
+SRC['D'] = (xd * (rms(xb[int(25.9*SR):int(34.9*SR)]) / rms(xd)), WD)  # B 25.9-34.9 s: the same three sentences
+segs=[]; pos={'B':0,'C':0,'D':0}
 for fw,key in zip(SEG_FIRST,KEYS):
-    src = 'C' if key in FROM_C else 'B'; words = SRC[src][1]; i = pos[src]
+    src = FROM.get(key, 'B'); words = SRC[src][1]; i = pos[src]
     while words[i][0]!=fw: i+=1
     segs.append(dict(key=key, src=src, a=i)); pos[src]=i+1
 for k,s in enumerate(segs):  # last word: the one before the next segment's first word in this segment's own take, else the take's last word

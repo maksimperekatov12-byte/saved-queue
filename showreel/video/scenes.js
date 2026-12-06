@@ -100,7 +100,7 @@
       tl.set(P, { opacity: 0 }, 0);
       tl.fromTo(P, { opacity: 0, x: 200, rotate: 10 }, { opacity: 1, x: 0, rotate: 4, duration: 0.6, ease: 'expo.out' }, p0);
       const scr = P.querySelector('.screen');
-      const pst = PLAN.sitesPhoneAt ? PLAN.sitesPhoneAt.map((a) => beatNear(c.t0 + a)) : beatSlots(p0, c.t1 - 0.3, ph.length);
+      const pst = PLAN.sitesPhoneAt ? PLAN.sitesPhoneAt.map((a) => c.t0 + a) : beatSlots(p0, c.t1 - 0.3, ph.length);
       pst[0] = p0;
       ph.forEach((it, i) => {
         const layer = mk(`<div class="abs" style="left:0;top:0;width:258px;height:568px;overflow:hidden"></div>`, scr);
@@ -110,8 +110,8 @@
         if (i > 0) tl.fromTo(layer, { yPercent: 100 }, { yPercent: 0, duration: 0.4, ease: 'expo.out' }, pst[i]);
         if (it.toast) { // small confirmation badge over the phone
           const toast = mk(`<div class="abs" style="left:560px;top:1415px;z-index:30"><span class="chip" style="background:#10261b;border-color:#2f7a55;font-size:28px;padding:14px 24px"><span class="check" style="width:34px;height:34px;font-size:20px">✓</span>${it.toast}</span></div>`, c.stage);
-          sfx('ding', pst[i] + 0.2, 0.8);
-          tl.fromTo(toast, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, pst[i] + 0.2);
+          sfx('ding', pst[i] + 0.12, 0.8);
+          tl.fromTo(toast, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, pst[i] + 0.12);
           tl.to(toast, { opacity: 0, duration: 0.2 }, c.t1 - 0.2);
         }
       });
