@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>знаки</title>
+<style>body{margin:0;background:#120A07;color:#E2562B}#a{display:flex;flex-wrap:wrap}#a svg{width:var(--s,400px);height:var(--s,400px);margin:12px}#b svg{width:60px;height:60px;margin:10px}#b{padding:10px}</style>
+<div id="a"></div><div id="b"></div>
+<script type="module">
+import { emblem } from '../js/emblems.js';
+const all=['apollo','aphrodite','athena','hera','zeus','poseidon','ares'], q=new URLSearchParams(location.search), one=(q.get('id')||all.join()).split(',');
+document.getElementById('a').style.setProperty('--s',(q.get('s')||400)+'px');
+document.getElementById('a').innerHTML=one.map(emblem).join('');
+document.getElementById('b').innerHTML=all.map(emblem).join('');
+</script>

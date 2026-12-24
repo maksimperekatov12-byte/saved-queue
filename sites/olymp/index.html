@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Олимп, караоке в Бишкеке: семь кабинок с именами греческих богов</title>
+<meta name="description" content="Караоке на ул. Сухэ-Батора, 3/3: семь кабинок и общий зал. Дни рождения, девичники, корпоративы. Каждый день с 18:00 до 06:00, бронь 0706 44 54 44.">
+<meta name="theme-color" content="#E2562B">
+<meta name="color-scheme" content="only light">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Олимп. Твоя вершина звучания">
+<meta property="og:description" content="Караоке в Бишкеке. Семь кабинок с именами греческих богов. Каждый день с 18:00 до 06:00.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/booking.css">
+<script>document.documentElement.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'live')</script>
+<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/plate.js"><link rel="modulepreload" href="js/emblems.js"><link rel="modulepreload" href="js/gl.js"><link rel="modulepreload" href="js/friezes.js"><link rel="modulepreload" href="js/booking.js"><link rel="modulepreload" href="js/dish.js"><link rel="modulepreload" href="js/venue.js"><link rel="modulepreload" href="js/night.js"><link rel="modulepreload" href="js/request.js">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#cabins">Сразу к кабинкам</a>
+
+<main>
+<!-- Тарелка: первый экран, разлёт, семь богов. Всё держит одна закреплённая сцена -->
+<section class="act" id="top" aria-label="Олимп">
+  <div class="stage">
+    <div class="ground" aria-hidden="true"></div>
+    <h1 class="word"><span class="vh">Олимп, караоке в Бишкеке</span><span class="word__in" aria-hidden="true"><i>О</i><i>Л</i><i>И</i><i>М</i><i>П</i></span></h1>
+    <div class="flood" aria-hidden="true"></div>
+    <div class="wheel" aria-hidden="true"></div>
+    <p class="past"><span>Неделя</span> <span>позади.</span></p>
+    <p class="cry"><span>Можно</span> <span>шуметь.</span></p>
+    <canvas class="scene" aria-hidden="true"></canvas>
+
+    <div class="hero">
+      <div class="hero__slot"><noscript><img class="flat" src="img/plate.svg" width="600" height="600" alt=""></noscript></div>
+      <button class="tap tap--hero" type="button" aria-label="Разбить тарелку"></button>
+      <svg class="arc" viewBox="-120 -120 240 240" aria-hidden="true"><path id="arc" d="M-117 0A117 117 0 0 0 117 0" fill="none"/><text text-anchor="middle"><textPath href="#arc" startOffset="54.5%" class="arc__t">Тарелку можно разбить</textPath></text></svg>
+      <button class="sound" type="button" aria-pressed="false"><svg viewBox="0 0 34 26" aria-hidden="true"><path class="sound__box" d="M2 9H8L17 2V24L8 17H2Z"/><path class="sound__off" d="M22 9L31 18M31 9L22 18"/><path class="sound__on" d="M21.5 8.5A6.5 6.5 0 0 1 21.5 17.5M25.5 4A12.5 12.5 0 0 1 25.5 22"/></svg><span>Звук</span></button>
+      <p class="hero__cry">Твоя вершина звучания</p>
+      <p class="hero__what">Караоке в&nbsp;Бишкеке. Семь кабинок с&nbsp;именами греческих богов.</p>
+    </div>
+
+    <p class="seven"><span>Семь богов.</span> <span>Семь кабинок.</span></p>
+
+    <div class="gods" id="cabins">
+      <h2 class="vh">Кабинки</h2>
+      <div class="gods__slot" aria-hidden="true"></div>
+      <article class="god" id="apollo" style="--n:5.43">
+        <i class="god__fig" data-emblem="apollo" aria-hidden="true"></i>
+        <h3><span>Аполлон</span></h3>
+        <div class="god__more">
+          <p class="god__line">Покровитель певцов. Кабинка маленькая, примерно на&nbsp;четверых.</p>
+          <p class="god__fact">Депозит пт–сб <b>10&nbsp;000&nbsp;сом</b></p>
+          <button class="btn" type="button" data-book data-place="apollo">Выбрать Аполлона</button>
+        </div>
+      </article>
+      <article class="god" id="aphrodite" style="--n:6.18">
+        <i class="god__fig" data-emblem="aphrodite" aria-hidden="true"></i>
+        <h3><span>Афродита</span></h3>
+        <div class="god__more">
+          <p class="god__line">Сюда приходят с&nbsp;подругами и&nbsp;в&nbsp;платьях.</p>
+          <p class="god__fact">Депозит пт–сб <b>15&nbsp;000&nbsp;сом</b></p>
+          <button class="btn" type="button" data-book data-place="aphrodite">Выбрать Афродиту</button>
+        </div>
+      </article>
+      <article class="god" id="athena" style="--n:3.96">
+        <i class="god__fig" data-emblem="athena" aria-hidden="true"></i>
+        <h3><span>Афина</span></h3>
+        <div class="god__more">
+          <p class="god__line">Мудрая. Берёт микрофон ровно на&nbsp;припеве.</p>
+          <p class="god__fact">Депозит пт–сб <b>15&nbsp;000&nbsp;сом</b></p>
+          <button class="btn" type="button" data-book data-place="athena">Выбрать Афину</button>
+        </div>
+      </article>
+      <article class="god" id="hera" style="--n:2.63">
+        <i class="god__fig" data-emblem="hera" aria-hidden="true"></i>
+        <h3><span>Гера</span></h3>
+        <div class="god__more">
+          <p class="god__line">Покровительница семьи. Сюда приводят родителей и&nbsp;поют их&nbsp;песни.</p>
+          <p class="god__fact">Депозит пт–сб <b>20&nbsp;000&nbsp;сом</b></p>
+          <button class="btn" type="button" data-book data-place="hera">Выбрать Геру</button>
+        </div>
+      </article>
+      <article class="god" id="zeus" style="--n:2.58">
+        <i class="god__fig" data-emblem="zeus" aria-hidden="true"></i>
+        <h3><span>Зевс</span></h3>
+        <div class="god__more">
+          <p class="god__line">Для&nbsp;того, кто сегодня главный.</p>
+          <p class="god__fact"><b>900&nbsp;сом</b> в&nbsp;час <span>Депозит пт–сб <b>20&nbsp;000&nbsp;сом</b></span></p>
+          <button class="btn" type="button" data-book data-place="zeus">Выбрать Зевса</button>
+        </div>
+      </article>
+      <article class="god" id="poseidon" style="--n:6.02">
+        <i class="god__fig" data-emblem="poseidon" aria-hidden="true"></i>
+        <h3><span>Посейдон</span></h3>
+        <div class="god__more">
+          <p class="god__line">Начнёте тихо, закончите штормом.</p>
+          <p class="god__fact"><b>900&nbsp;сом</b> в&nbsp;час <span>Депозит пт–сб <b>20&nbsp;000&nbsp;сом</b></span></p>
+          <button class="btn" type="button" data-book data-place="poseidon">Выбрать Посейдона</button>
+        </div>
+      </article>
+      <article class="god" id="ares" style="--n:2.72">
+        <i class="god__fig" data-emblem="ares" aria-hidden="true"></i>
+        <h3><span>Арес</span></h3>
+        <div class="god__more">
+          <p class="god__line">Самая большая кабинка. Берёт весь отдел сразу.</p>
+          <p class="god__fact"><b>15–20</b> гостей <span>Депозит пт–сб <b>25&nbsp;000&nbsp;сом</b></span></p>
+          <button class="btn" type="button" data-book data-place="ares">Выбрать Ареса</button>
+        </div>
+      </article>
+      <nav class="jump" aria-label="Кабинки"></nav>
+    </div>
+  </div>
+</section>
+
+<section class="deposit glaze" aria-label="Депозит">
+  <p class="deposit__big">Депозит действует в&nbsp;пятницу и&nbsp;субботу и&nbsp;уходит на&nbsp;ваши блюда и&nbsp;песни.</p>
+  <p class="deposit__small">Цены на&nbsp;декабрь&nbsp;2026, уточняйте при&nbsp;брони.</p>
+</section>
+
+<div class="frieze frieze--key glaze" data-frieze="meander" data-dir="1"></div>
+<div class="frieze frieze--tongues clay" data-frieze="tongues" data-dir="-1"></div>
+
+<section class="why clay" aria-labelledby="why-h">
+  <h2 class="title" id="why-h">С&nbsp;чем сюда поднимаются</h2>
+  <div class="row">
+    <h3><button type="button" data-book data-occasion="birthday" data-drop style="--one:9.6"><span style="--n:2.9">День</span> <span style="--n:6.28">рождения</span></button></h3>
+    <p>Предупредите при брони, и&nbsp;команда поздравит. Торт можно свой, до&nbsp;2&nbsp;кг.</p>
+  </div>
+  <div class="frieze frieze--band glaze" data-frieze="laurel" data-dir="1"></div>
+  <div class="row">
+    <h3><button type="button" data-book data-occasion="hen" data-place="aphrodite" data-drop><span style="--n:5.88">Девичник</span></button></h3>
+    <p>Платья, подруги и&nbsp;кабинка, которую зовут Афродита.</p>
+  </div>
+  <div class="frieze frieze--band glaze" data-frieze="meander" data-dir="-1"></div>
+  <div class="row">
+    <h3><button type="button" data-book data-occasion="corp" data-people="15" data-drop><span style="--n:7.34">Корпоратив</span></button></h3>
+    <p>До&nbsp;двадцати человек садятся в&nbsp;Аресе. Больше двадцати: общий зал.</p>
+  </div>
+  <div class="frieze frieze--band frieze--tall glaze" data-frieze="palmette" data-dir="1"></div>
+  <div class="row">
+    <h3><button type="button" data-book data-occasion="first" data-drop><span style="--n:5.48">Не&nbsp;поёте?</span></button></h3>
+    <p>Звукорежиссёр подстроит тональность под&nbsp;ваш голос.</p>
+  </div>
+  <div class="frieze frieze--wave" data-frieze="wave" data-dir="-1"></div>
+</section>
+
+<section class="show glaze" id="december" aria-labelledby="show-h">
+  <h2 class="title" id="show-h">До&nbsp;<span data-lastday>29</span>&nbsp;декабря здесь бьют тарелки</h2>
+  <p class="lead">Шоу в&nbsp;греческих традициях: тарелки, подарки, танцпол. В&nbsp;кабинке или в&nbsp;общем зале. Выберите вечер.</p>
+  <ul class="dates"><li class="dates__nojs">18, 19 и 24–29 декабря</li></ul>
+</section>
+
+<div class="frieze frieze--palm glaze" data-frieze="palmette" data-dir="1"></div>
+<div class="frieze frieze--tongues clay" data-frieze="tongues" data-dir="-1"></div>
+
+<section class="laws clay" aria-labelledby="laws-h">
+  <h2 id="laws-h"><span class="vh">Законы Олимпа</span><span class="stoa" aria-hidden="true"><i>З</i><i>А</i><i>К</i><i>О</i><i>Н</i><i>Ы</i><i>О</i><i>Л</i><i>И</i><i>М</i><i>П</i><i>А</i></span></h2>
+  <ul class="laws__list">
+    <li><h3>Документ</h3><p>Паспорт или Түндүк, у&nbsp;каждого.</p></li>
+    <li><h3>Дресс-код</h3><p>Одевайтесь так, будто вас ждут боги.</p></li>
+    <li><h3>Торт и фрукты</h3><p>Можно свои, до&nbsp;2&nbsp;кг.</p></li>
+    <li><h3>С детьми</h3><p>Вместе с&nbsp;родителями и&nbsp;до&nbsp;22:00.</p></li>
+    <li><h3>Общий зал</h3><p>Песня 100&nbsp;сом, в&nbsp;пятницу и&nbsp;субботу депозит 2&nbsp;000&nbsp;сом с&nbsp;человека.</p></li>
+    <li><h3>Часы</h3><p>Каждый день с&nbsp;18:00 до&nbsp;06:00.</p></li>
+  </ul>
+  <div class="frieze frieze--wave" data-frieze="wave" data-dir="1"></div>
+</section>
+
+<section class="fin glaze" id="end" aria-labelledby="fin-h">
+  <div class="stage">
+    <div class="fin__in">
+      <h2 class="fin__a" id="fin-h"><span>Тарелку</span> <span>мы&nbsp;склеим.</span></h2>
+      <div class="fin__slot"><noscript><img class="flat" src="img/plate.svg" width="600" height="600" alt="" loading="lazy"></noscript></div>
+      <button class="tap tap--fin" type="button" aria-label="Разбить тарелку"></button>
+      <p class="fin__b"><span>Компанию</span> <span>соберите&nbsp;вы.</span></p>
+      <button class="btn btn--big fin__go" type="button" data-book>Забронировать</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot glaze" id="contacts">
+  <div class="frieze frieze--band glaze" data-frieze="laurel" data-dir="-1"></div>
+  <h2 class="vh">Контакты</h2>
+  <a class="foot__tel" href="tel:+996706445444">0706&nbsp;44&nbsp;54&nbsp;44</a>
+  <ul class="foot__links">
+    <li><a href="https://wa.me/996706445444" target="_blank" rel="noopener">WhatsApp</a></li>
+    <li><a href="https://www.instagram.com/olymp.karaoke/" target="_blank" rel="noopener">@olymp.karaoke</a></li>
+    <li><a data-map href="https://2gis.kg/bishkek/search/Olymp%20%D0%BA%D0%B0%D1%80%D0%B0%D0%BE%D0%BA%D0%B5%20%D0%A1%D1%83%D1%85%D1%8D-%D0%91%D0%B0%D1%82%D0%BE%D1%80%D0%B0%203%2F3" target="_blank" rel="noopener">ул.&nbsp;Сухэ-Батора, 3/3</a></li>
+  </ul>
+  <p class="foot__rate">4,9 в&nbsp;2ГИС, 300&nbsp;отзывов, декабрь&nbsp;2026</p>
+</footer>
+
+<div class="bar glaze">
+  <div class="frieze frieze--bar" data-frieze="meander" data-dir="1" data-speed=".08"></div>
+  <p class="bar__status" data-status>Каждый день 18:00–06:00</p>
+  <a class="bar__tel" href="tel:+996706445444">0706&nbsp;44&nbsp;54&nbsp;44</a>
+  <button class="btn bar__go" type="button" data-book>Забронировать</button>
+</div>
+
+<dialog class="book glaze" id="book" aria-labelledby="book-h"></dialog>
+</body>
+</html>

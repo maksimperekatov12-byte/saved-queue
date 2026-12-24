@@ -1,0 +1,41 @@
+// Кадр, размеры и плавность. Сцены закреплены через position: sticky, скрипт только считает прогресс.
+
+export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const seg = (p, a, b) => clamp((p - a) / (b - a));       // доля пути от a до b
+export const smooth = t => t * t * (3 - 2 * t);
+export const outCubic = t => 1 - (1 - t) ** 3;
+export const damp = (from, to, k, dt) => from + (to - from) * (1 - Math.exp(-k * dt));   // плавно, одинаково при 30 и 120 кадрах
+
+/* ---------- кадр ---------- */
+const subs = new Set();
+let last = 0;
+export const view = { w: document.documentElement.clientWidth, h: innerHeight, y: scrollY, dpr: Math.min(2, devicePixelRatio || 1) };
+function tick(now) {
+  const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
+  last = now;
+  view.y = window.scrollY;
+  for (const fn of subs) fn(now / 1000, dt);
+  requestAnimationFrame(tick);
+}
+export function onFrame(fn) { subs.add(fn); return () => subs.delete(fn); }
+requestAnimationFrame(tick);
+
+/* ---------- размеры ---------- */
+const sizers = new Set();
+let queued = 0, tall = 0, forced = false;
+export function onResize(fn) { sizers.add(fn); fn(); return () => sizers.delete(fn); }
+function resized() {
+  const root = document.documentElement, w = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1), h = root.scrollHeight;
+  view.h = innerHeight;
+  // Панель браузера выехала или спряталась: вёрстка от этого не меняется, пересчитывать посреди прокрутки нечего
+  if (!forced && w === view.w && dpr === view.dpr && h === tall) return;
+  view.w = w; view.dpr = dpr; tall = h; forced = false;
+  for (const fn of sizers) fn();
+}
+const later = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(resized); };
+addEventListener('resize', later);
+new ResizeObserver(later).observe(document.body);
+document.fonts?.ready.then(() => { forced = true; later(); });

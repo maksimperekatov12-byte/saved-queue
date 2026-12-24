@@ -1,0 +1,137 @@
+/* Бронь лежит прямо на стене: вся трибуна становится жёлтой, плитки встают поверх. */
+.booking{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden;--g:var(--sun);--f:var(--ink)}
+html:not(.live) .booking{background:var(--sun)}
+.booking::backdrop{background:transparent}
+.booked{overflow:hidden}
+.booked main,.booked .bar,.booked .head{visibility:hidden}
+.bk{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 calc(var(--cell)*2) calc(var(--sab) + var(--cell)*4)}
+.bk-head{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;height:calc(var(--sat) + 56px);padding-top:var(--sat);margin:0 calc(var(--cell)*-2);padding-left:calc(var(--cell)*2);background:var(--sun);opacity:.9999}
+.bk-name{font:900 30px/1 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.bk-close{height:56px;padding:0 calc(var(--cell)*2);background:var(--ink);color:var(--sun);font-weight:700}
+.bk-close:focus-visible{outline-offset:-8px}
+.bk-h{font:900 min(calc(var(--bw)*.19),130px)/.8 "Sofia Plakat",Impact,sans-serif;text-transform:uppercase;white-space:nowrap}
+.booking{--bw:calc(100vw - var(--cell)*4)}
+.bk-part{padding-top:calc(var(--cell)*4)}
+
+/* сколько вас */
+.p-people{position:relative;padding-top:calc(var(--cell)*2)}
+.p-people .bk-h{font-size:min(calc(var(--bw)*.19),110px)}
+.p-people .bk-h span{display:block}
+.bk-count{position:absolute;right:0;top:calc(var(--cell)*2);font:900 min(calc(var(--bw)*.4),228px)/.7 "Sofia Plakat",Impact,sans-serif;color:var(--ultra);transform-origin:50% 40%;font-variant-numeric:tabular-nums}
+.seats{position:relative;margin-top:calc(var(--cell)*2)}
+.seats input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.seats input:focus-visible+.seats-grid{outline:4px solid var(--ink);outline-offset:4px}
+.seats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--gap);touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:pointer}
+.booking{--gap:calc(var(--cell)*.4)}
+.seats-grid i{aspect-ratio:1;display:flex;align-items:flex-end;padding:5px 7px;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(10,12,43,.22)}
+.seats-grid b{font:900 24px/.8 "Sofia Plakat",sans-serif}
+/* гость на месте: вместо номера лицо */
+.seats-grid i.on{background:url(faces.svg) 0 0/600% 100%}
+.seats-grid i.on b{visibility:hidden}
+.seats-grid i.on:nth-child(6n+2){background-position:20% 0}
+.seats-grid i.on:nth-child(6n+3){background-position:60% 0}
+.seats-grid i.on:nth-child(6n+4){background-position:100% 0}
+.seats-grid i.on:nth-child(6n+5){background-position:40% 0}
+.seats-grid i.on:nth-child(6n){background-position:80% 0}
+.seats-grid i.on:nth-child(12n+7){background-position:40% 0}
+.seats-grid i.on:nth-child(12n+8){background-position:100% 0}
+.seats-grid i.on:nth-child(12n+10){background-position:0 0}
+
+/* плитки выбора */
+.tiles{display:grid;gap:var(--gap);margin-top:calc(var(--cell)*1.6)}
+.tiles button{min-height:52px;padding:8px 10px;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(10,12,43,.22);text-align:left}
+.tiles b{font:900 28px/.88 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.tiles [aria-checked=true],.tiles [aria-pressed=true]{background:var(--ultra);color:var(--paper)}
+.dates{grid-template-columns:repeat(7,1fr)}
+.dates button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 0;min-height:60px}
+.dates b{font-size:30px;line-height:.74}
+.dates small{font:700 14px/1 "Sofia Text",sans-serif}
+.times{grid-template-columns:repeat(4,1fr);margin-top:calc(var(--cell)*2)}
+.times button,.places button{text-align:center}
+.times .now{grid-column:1/-1;background:var(--ink);color:var(--sun)}
+/* выбранное «сейчас» */
+.times .now[aria-checked=true]{background:var(--ultra);color:var(--paper)}
+.places{grid-template-columns:.7fr 1fr 1.25fr}
+.places button{min-height:60px;padding:8px 0}
+.occasions{grid-template-columns:repeat(2,1fr)}
+.bk-picked{font-weight:700;margin-top:calc(var(--cell)*1.4);min-height:2.5em;max-width:22em}
+.bk-late{margin-top:calc(var(--cell)*1.6);padding:14px 16px;background:var(--ink);color:var(--paper);font-weight:700}
+.bk-guest{display:block;margin-top:calc(var(--cell)*1.6);font-weight:700}
+.bk-guest input{display:block;width:100%;height:56px;margin-top:8px;padding:0 14px;background:var(--paper);color:var(--ultra);font:900 34px/1 "Sofia Plakat",sans-serif;text-transform:uppercase}
+
+/* ответ */
+.bk-answer{margin:calc(var(--cell)*5) calc(var(--cell)*-2) calc(var(--sab)*-1 - var(--cell)*4);padding:calc(var(--cell)*4) calc(var(--cell)*2) calc(var(--sab) + var(--cell)*4);background:var(--ultra);color:var(--paper);--f:var(--paper)}
+.bk-answer .bk-h{white-space:normal;font-size:min(calc(var(--bw)/4.2),110px)}
+.bk-why{margin-top:calc(var(--cell)*1.6);max-width:26em}
+.bk-money{margin-top:calc(var(--cell)*2);border-top:3px solid currentColor}
+.bk-money div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:9px 0;border-bottom:3px solid currentColor}
+.bk-money dd{font-weight:700;text-align:right;max-width:15em}
+.bk-note{margin-top:calc(var(--cell)*1.4);font-size:17px}
+.bk-rules{margin-top:calc(var(--cell)*1.4);font-weight:700}
+.wishes{grid-template-columns:repeat(2,1fr);margin-top:calc(var(--cell)*1)}
+.wishes button{min-height:48px;background:transparent;color:var(--paper);box-shadow:inset 0 0 0 3px var(--paper)}
+.wishes b{font-size:23px}
+.wishes [aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:none}
+.bk-sub{margin-top:calc(var(--cell)*3);font:900 34px/1 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.bk-text{margin-top:calc(var(--cell)*1);padding:16px 18px;background:var(--paper);color:var(--ink);white-space:pre-line;-webkit-user-select:text;user-select:text}
+.bk-go{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:var(--gap)}
+.act{grid-column:1/-1;min-height:64px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);color:var(--ink);text-align:left}
+.act b{font:900 32px/.9 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.act span{font-weight:700;white-space:nowrap}
+.act:first-child{background:var(--sun)}
+.act.small{grid-column:auto;min-height:56px}
+.act.small b{font-size:23px}
+
+/* короткий путь к сообщению, пока ответ ещё ниже */
+.bk-next{position:absolute;left:0;bottom:0;z-index:4;width:100%;display:grid;grid-template-columns:45% 1fr;opacity:.9999;transition:transform .34s cubic-bezier(.2,.8,.3,1)}
+.bk-next>*{min-height:calc(56px + var(--sab));padding:0 8px var(--sab);display:flex;align-items:center;justify-content:center}
+.bk-next span{background:var(--ultra);color:var(--paper);font-weight:700;font-size:17px;line-height:1.1}
+.bk-next b{background:var(--ink);color:var(--sun);font:900 32px/1 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.bk-next.gone{transform:translateY(105%);visibility:hidden;transition:transform .3s,visibility 0s .3s}
+.bk-next:focus-visible{outline-offset:-7px}
+.wide .bk-next{display:none}
+
+/* плитки встают волной */
+@keyframes stand{from{transform:perspective(700px) translateY(30px) rotateX(-90deg)}}
+.live .booking.in .bk-head>*{animation:stand .5s var(--land) .16s backwards}
+.live .booking.in .p-people .bk-h span,.live .booking.in .bk-count{animation:stand .56s var(--land) .3s backwards}
+.live .booking.in .p-people .bk-h span+span{animation-delay:.36s}
+.live .booking.in .seats-grid{animation:stand .56s var(--land) .42s backwards}
+.live .booking.in .p-when .bk-h{animation:stand .56s var(--land) .55s backwards}
+.live .booking.in .p-when .tiles{animation:stand .56s var(--land) .62s backwards}
+.bk-head{transition:none}
+
+@media (min-width:600px){
+  .seats-grid{grid-template-columns:repeat(10,1fr)}
+  .dates{grid-template-columns:repeat(7,1fr)}
+  .occasions{grid-template-columns:repeat(3,1fr)}
+  .tiles b,.dates b{font-size:38px}
+  .seats-grid b{font-size:30px}
+  .dates small{font-size:17px}
+}
+@media (max-width:374px){
+  .tiles b{font-size:25px}.dates b{font-size:28px}.act b{font-size:28px}.bk-next b{font-size:28px}.wishes b{font-size:20px}.act.small b{font-size:20px}
+}
+
+/* широкий экран: слева вопросы, справа ответ стоит на месте */
+.wide .booking{--bw:calc(60vw - var(--cell)*4)}
+.wide .bk{display:grid;grid-template-columns:62fr 38fr;column-gap:0;padding:0 0 0 calc(var(--cell)*2);align-items:start}
+.wide .bk-head{grid-column:1/-1;margin:0 0 0 calc(var(--cell)*-2);height:72px}
+.wide .bk-close{height:72px;padding:0 40px}
+.wide .bk-form{padding:0 calc(var(--cell)*2) calc(var(--cell)*3) 0;display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--cell)*2)}
+.wide .p-people,.wide .p-when{grid-column:1/-1}
+.wide .p-people{display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--cell)*1.5);align-items:end}
+.wide .p-people .seats{grid-column:1/-1}
+.wide .bk-count{position:static;text-align:right;font-size:200px}
+.wide .p-people .bk-h{font-size:110px}
+.wide .bk-h{font-size:84px}
+.wide .seats-grid{grid-template-columns:repeat(15,1fr)}
+.wide .seats-grid i{padding:4px 6px}
+.wide .seats-grid b{font-size:22px}
+.wide .dates{grid-template-columns:repeat(14,1fr)}
+.wide .times{grid-template-columns:repeat(8,1fr)}
+.wide .tiles b{font-size:28px}
+.wide .occasions{grid-template-columns:repeat(2,1fr)}
+.wide .bk-picked{min-height:0}
+.wide .bk-answer{position:sticky;top:72px;height:calc(100vh - 72px);overflow:auto;margin:0;padding:calc(var(--cell)*2)}
+.wide .bk-answer .bk-h{font-size:min(5.4vw,100px)}

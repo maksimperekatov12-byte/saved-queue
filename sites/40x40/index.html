@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru" data-ground="ultra">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>40×40. Караоке на Сухэ-Батора, 3/3, Бишкек</title>
+<meta name="description" content="Караоке 40×40 в Бишкеке: живой зал, 16 кабинок, с 2017 года. Каждый день с 18:00 до 06:00. Телефон 0700 40 40 40.">
+<meta name="theme-color" content="#2A3CFF">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="40×40">
+<meta property="og:title" content="40×40. Едем петь">
+<meta property="og:description" content="1000 поводов, место одно. Живой зал и 16 кабинок на Сухэ-Батора, 3/3. Каждый день с 18:00 до 06:00.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/booking.css">
+<script src="js/grid.js"></script>
+<link rel="modulepreload" href="js/core.js">
+<link rel="modulepreload" href="js/night.js">
+<link rel="modulepreload" href="js/venue.js">
+<link rel="modulepreload" href="js/request.js">
+<link rel="modulepreload" href="js/fit.js">
+<link rel="modulepreload" href="js/wall.js">
+<link rel="modulepreload" href="js/plain.js">
+<link rel="modulepreload" href="js/booking.js">
+<link rel="modulepreload" href="js/crowd.js">
+<link rel="modulepreload" href="js/gl.js">
+<link rel="modulepreload" href="js/pictures.js">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#booking-link">К брони</a>
+<canvas class="wall" aria-hidden="true"></canvas>
+
+<header class="head">
+  <a class="brand" href="#top" aria-label="40×40, в начало">40×40</a>
+  <p class="status" data-status>Каждый день 18:00–06:00</p>
+</header>
+
+<main id="page">
+
+  <section class="step step-first" id="top" style="--all:3.709" data-ground="ultra" data-pic="logo">
+    <div class="poster">
+      <h1 class="big flex" aria-label="Едем петь"><span class="line">Едем</span> <span class="line">петь</span></h1>
+      <div class="under">
+        <p class="lead">Караоке на&nbsp;Сухэ-Батора,&nbsp;3/3. Живой зал, 16&nbsp;кабинок, с&nbsp;2017&nbsp;года.</p>
+        <p class="hint" data-hint>Проведите пальцем по&nbsp;трибуне.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="reasons" style="--all:3.281" data-ground="paper" data-pic="pin">
+    <div class="poster">
+      <h2 class="big" aria-label="1000 поводов"><span class="line">1000</span> <span class="line">поводов</span></h2>
+      <div class="under"><p class="lead loud" data-wait="1.9"><span class="line">Место одно.</span></p></div>
+    </div>
+  </section>
+
+  <section class="step" id="friday" style="--all:3.259" data-ground="sun" data-pic="friday">
+    <div class="poster">
+      <h3 class="big" aria-label="Пятница"><span class="line">Пятница</span></h3>
+      <div class="under"><p class="lead loud"><span class="line">Неделя закрыта.</span> <span class="line">Остальное в&nbsp;припеве.</span></p></div>
+    </div>
+  </section>
+
+  <section class="step step-long" id="birthday" style="--all:3.881" data-ground="pink" data-pic="cake" data-cta="праздник" data-occasion="birthday">
+    <div class="poster">
+      <h3 class="big" aria-label="День рождения"><span class="line">День</span> <span class="line">рождения</span></h3>
+      <div class="under">
+        <p class="lead loud" id="name-q"><span class="line">За&nbsp;кого поём сегодня?</span></p>
+        <form class="name" novalidate>
+          <div class="name-box"><label class="name-show" for="name"><span class="sr">Имя</span><span class="name-text" aria-hidden="true"></span></label><button class="name-clear" type="button" aria-label="Стереть имя" hidden></button></div>
+          <input id="name" name="name" type="text" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-describedby="name-q" placeholder="Имя">
+        </form>
+        <button class="btn" type="button" data-book data-occasion="birthday">Забронировать праздник</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="toi" style="--all:3.716" data-ground="ultra" data-pic="toi">
+    <div class="poster">
+      <h3 class="big flex" aria-label="После тоя"><span class="line">После</span> <span class="line">тоя</span></h3>
+      <div class="under"><p class="lead loud"><span class="line">Официально закончили.</span> <span class="line">Теперь поём для&nbsp;себя.</span></p></div>
+    </div>
+  </section>
+
+  <section class="step" id="friends" style="--all:4.652" data-ground="paper" data-pic="friends">
+    <div class="poster">
+      <h3 class="big" aria-label="Полгода не виделись"><span class="line">Полгода</span> <span class="line">не&nbsp;виделись</span></h3>
+      <div class="under"><p class="lead loud"><span class="line">Соберите старую компанию.</span> <span class="line">Песни вы&nbsp;помните.</span></p></div>
+    </div>
+  </section>
+
+  <section class="step" id="late" style="--all:4.789" data-ground="ink" data-pic="late">
+    <div class="poster">
+      <h3 class="sr">23:00</h3>
+      <p class="sr">Самое время сказать: едем петь.</p>
+      <p class="big" aria-hidden="true"><span class="line">Самое&nbsp;время</span> <span class="line">сказать:</span> <span class="line">едем&nbsp;петь.</span></p>
+    </div>
+  </section>
+
+  <section class="step" id="why" style="--all:4.222" data-ground="sky" data-pic="why">
+    <div class="poster">
+      <h3 class="big flex" aria-label="Без повода"><span class="line">Без</span> <span class="line">повода</span></h3>
+      <div class="under"><p class="lead loud"><span class="line">Придумаете по&nbsp;дороге.</span></p></div>
+    </div>
+  </section>
+
+  <section class="step step-long" id="hall" style="--all:5.2" data-ground="sun" data-pic="hall" data-cta="стол" data-place="hall">
+    <div class="poster">
+      <div class="board" aria-hidden="true"></div>
+      <div class="pair"><h2 class="big" aria-label="Зал"><span class="line">Зал</span></h2><a class="big other" href="#cabin" aria-label="Показать кабинку"><span class="line">Кабинка</span></a></div>
+      <div class="under">
+        <p class="lead">Вы&nbsp;начинаете, соседние столы подхватывают припев.</p>
+        <dl class="price">
+          <div><dt>2&nbsp;зала, песня</dt><dd>50&nbsp;сом</dd></div>
+          <div><dt>Депозит за&nbsp;стол, пт–вс</dt><dd>2&nbsp;000–8&nbsp;000&nbsp;сом</dd></div>
+        </dl>
+        <p class="note">Цены на&nbsp;декабрь 2026, уточняйте при&nbsp;брони.</p>
+        <button class="btn" type="button" data-book data-place="hall">Забронировать стол</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step step-long" id="cabin" style="--all:5.2" data-ground="ink" data-pic="cabin" data-cta="кабинку" data-place="cabin">
+    <div class="poster">
+      <div class="pair"><a class="big other" href="#hall" aria-label="Показать зал"><span class="line">Зал</span></a><h2 class="big" aria-label="Кабинка"><span class="line">Кабинка</span></h2></div>
+      <div class="under">
+        <p class="lead">Дверь закрыта, внутри только свои. Одну песню можно петь хоть пять раз.</p>
+        <dl class="price">
+          <div><dt>16&nbsp;кабинок, час</dt><dd>600–700&nbsp;сом</dd></div>
+          <div><dt>Депозит, пт–вс</dt><dd>4&nbsp;000–20&nbsp;000&nbsp;сом</dd></div>
+        </dl>
+        <p class="note">Цены на&nbsp;декабрь 2026, уточняйте при&nbsp;брони.</p>
+        <button class="btn" type="button" data-book data-place="cabin">Забронировать кабинку</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step step-long" id="december" style="--all:4.319" data-ground="ultra" data-pic="santa" data-cta="вечер" data-santa="1">
+    <div class="poster">
+      <h2 class="big" aria-label="Дед Мороз зайдёт сам"><span class="line">Дед&nbsp;Мороз</span> <span class="line">зайдёт&nbsp;сам</span></h2>
+      <div class="under">
+        <p class="lead">До&nbsp;29&nbsp;декабря: Дед Мороз, Снегурочка, ведущий и&nbsp;подарки. В&nbsp;каждой кабинке и&nbsp;в&nbsp;зале.</p>
+        <div class="days" data-days></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="before" style="--all:3.563" data-ground="paper" data-pic="shoe">
+    <div class="poster">
+      <h2 class="big" aria-label="Перед выходом"><span class="line">Перед</span> <span class="line">выходом</span></h2>
+    </div>
+  </section>
+
+  <section class="facts" id="facts" aria-label="Что нужно знать перед выходом">
+    <ul>
+      <li class="fact f-age"><button type="button" class="flip" data-back="age"><span class="face"><b><i>21+</i></b><span>Возьмите документ</span></span></button></li>
+      <li class="fact f-dress"><button type="button" class="flip" data-back="shoe"><span class="face"><b><i>Без</i> <i>спортивной</i> <i>одежды</i></b></span></button></li>
+      <li class="fact f-until"><button type="button" class="flip" data-back="phone"><span class="face"><b><i>До</i> <i>22:00</i></b><span>принимаем брони</span></span></button></li>
+      <li class="fact f-hold"><button type="button" class="flip" data-back="clock"><span class="face"><b><i>15</i> <i>минут</i></b><span>держим бронь</span></span></button></li>
+      <li class="fact f-pay"><button type="button" class="flip" data-back="gift"><span class="face"><b><i>2&nbsp;000&nbsp;сом</i></b><span>предоплата, при&nbsp;отмене в&nbsp;день визита не&nbsp;возвращается</span></span></button></li>
+      <li class="fact f-hours"><button type="button" class="flip" data-back="mic"><span class="face"><b><i>18:00–06:00</i></b><span>каждый день</span></span></button></li>
+    </ul>
+  </section>
+
+  <section class="step step-last" id="end" style="--all:4.786" data-ground="ultra" data-pic="phone">
+    <div class="poster">
+      <h2 class="big flex" aria-label="0700 40 40 40"><a href="tel:+996700404040" aria-label="Позвонить: 0700 40 40 40"><span class="line">0700</span> <span class="line">40&nbsp;40&nbsp;40</span></a></h2>
+      <div class="under">
+        <div class="doors">
+          <a data-map target="_blank" rel="noopener" href="https://2gis.kg/bishkek/search/40%D1%8540%20%D0%BA%D0%B0%D1%80%D0%B0%D0%BE%D0%BA%D0%B5%20%D0%A1%D1%83%D1%85%D1%8D-%D0%91%D0%B0%D1%82%D0%BE%D1%80%D0%B0%203%2F3">Сухэ-Батора,&nbsp;3/3</a>
+          <a data-wa target="_blank" rel="noopener" href="https://wa.me/996700404040">WhatsApp</a>
+          <a data-ig target="_blank" rel="noopener" href="https://www.instagram.com/40x40/">@40x40</a>
+        </div>
+        <p class="note">4,8 в&nbsp;2ГИС, 1&nbsp;535&nbsp;оценок, декабрь&nbsp;2026</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bar" aria-label="Связаться" id="booking-link" tabindex="-1">
+  <div class="strip" aria-hidden="true"><i></i></div>
+  <a class="tile t-call" href="tel:+996700404040" aria-label="Позвонить: 0700 40 40 40"><span>Позвонить</span></a>
+  <a class="tile t-way" href="#end"><span>Адрес</span></a>
+  <button class="tile t-book" type="button" data-book data-main><span data-label>Забронировать</span></button>
+</nav>
+
+<dialog class="booking" id="booking" aria-labelledby="bk-title">
+  <div class="bk">
+    <div class="bk-head">
+      <p id="bk-title" class="bk-name">Бронь в&nbsp;40×40</p>
+      <button type="button" class="bk-close" data-close>Закрыть</button>
+    </div>
+    <div class="bk-form">
+      <section class="bk-part p-people">
+        <h2 class="bk-h"><span>Сколько</span> <span>вас?</span></h2>
+        <output class="bk-count" for="people" aria-hidden="true">6</output>
+        <div class="seats"><input id="people" type="range" min="1" max="30" value="6" aria-label="Сколько вас"><div class="seats-grid" aria-hidden="true"></div></div>
+      </section>
+      <section class="bk-part p-when">
+        <h2 class="bk-h">Когда?</h2>
+        <p class="bk-picked" data-when aria-live="polite"></p>
+        <div class="tiles dates" role="radiogroup" aria-label="День"></div>
+        <div class="tiles times" role="radiogroup" aria-label="Время"></div>
+        <p class="bk-late" data-late hidden>Бронь на&nbsp;сегодня закрыта в&nbsp;22:00, но&nbsp;мы открыты до&nbsp;06:00. Спросите по&nbsp;телефону, есть&nbsp;ли место.</p>
+      </section>
+      <section class="bk-part p-where">
+        <h2 class="bk-h">Где?</h2>
+        <div class="tiles places" role="radiogroup" aria-label="Где"></div>
+      </section>
+      <section class="bk-part p-why">
+        <h2 class="bk-h">Повод?</h2>
+        <div class="tiles occasions" role="radiogroup" aria-label="Повод"></div>
+        <label class="bk-guest" data-guest hidden><span>Имя именинника</span><input type="text" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+      </section>
+    </div>
+    <section class="bk-answer" aria-label="Ваша бронь">
+      <h2 class="bk-h" data-title></h2>
+      <p class="bk-why" data-why></p>
+      <dl class="bk-money" data-money></dl>
+      <p class="bk-note" data-prices></p>
+      <p class="bk-rules" data-rules></p>
+      <h3 class="bk-sub">Добавить в&nbsp;сообщение</h3>
+      <div class="tiles wishes" role="group" aria-label="Добавить в сообщение"></div>
+      <h3 class="bk-sub" id="bk-ready">Готовое сообщение</h3>
+      <p class="bk-text" data-text tabindex="0"></p>
+      <div class="bk-go" data-go></div>
+      <p class="bk-note">Бронь действует, когда администратор её&nbsp;подтвердит.</p>
+      <p class="sr" role="status" data-said></p>
+    </section>
+  </div>
+  <button type="button" class="bk-next" data-next><span data-sum></span><b>К&nbsp;сообщению</b></button>
+</dialog>
+<noscript><style>.bar .t-book,.name,.btn,.booking{display:none}</style></noscript>
+</body>
+</html>

@@ -1,0 +1,270 @@
+/* Солист: бархат, темнота и один луч */
+@font-face { font-family: "Solist Display"; src: url("../fonts/display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Solist Text"; src: url("../fonts/text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+:root {
+  --night: #12030A; --wine: #3A0618; --velvet: #A3103F; --velvet-hi: #F0466F; --cream: #FFE9D3; --beam: #FFF1D6; --soft: #E9C9B9;
+  --side: max(20px, env(safe-area-inset-left));
+  --show: "Solist Display", "Noto Serif Display", "Didot", Georgia, serif;
+  --text: "Solist Text", Literata, Georgia, serif;
+  --slow: cubic-bezier(.16, .84, .3, 1);
+  --hair: rgba(255, 233, 211, .28);
+}
+@media (min-width: 700px) { :root { --side: 5vw; } }
+
+* { box-sizing: border-box; margin: 0; }
+html { overflow-x: clip; background: var(--night); color: var(--cream); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: #5c1a30 var(--night); }
+html.held { overflow: hidden; }
+body { font: 400 1.125rem/1.5 var(--text); min-width: 320px; overflow-x: clip; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+ul { list-style: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--beam); outline-offset: 5px; border-radius: 3px; }
+h1:focus, h3:focus { outline: none; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 30; left: 12px; top: 12px; padding: 12px 18px; background: var(--cream); color: var(--night); transform: translateY(-90px); }
+.skip:focus { transform: none; }
+
+/* ---------- холст ---------- */
+#scene, #veil { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+#scene { z-index: -2; background: #1b0410; overflow: hidden; }
+#veil { z-index: -1; background: var(--night); opacity: 0; }
+#cloth { display: block; width: 100%; height: 100%; }
+
+.scene { position: relative; }
+.stage { position: relative; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; }
+.js .act { height: 380vh; height: 380lvh; }
+.js .exit { height: 170vh; height: 170lvh; }
+.js .act > .stage, .js .exit > .stage { position: sticky; top: 0; }
+
+/* ---------- слова и свет ---------- */
+.big, .word, .line, .name, .you, .num, .mark, .encore, .phone { font-family: var(--show); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .9; }
+.lit { position: relative; }
+.lit-base { display: block; }
+.lit-win { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; opacity: 0; will-change: transform, opacity;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0, #000 54%, rgba(0, 0, 0, .7) 70%, rgba(0, 0, 0, .2) 88%, transparent); mask-image: radial-gradient(closest-side, #000 0, #000 54%, rgba(0, 0, 0, .7) 70%, rgba(0, 0, 0, .2) 88%, transparent); }
+.fifty .lit-win { -webkit-mask-image: radial-gradient(closest-side, #000 84%, rgba(0, 0, 0, .55) 91%, transparent); mask-image: radial-gradient(closest-side, #000 84%, rgba(0, 0, 0, .55) 91%, transparent); }
+.lit-in { position: absolute; left: 0; top: 0; display: block; color: #FFFAF0; will-change: transform; }
+
+/* ---------- 1. закрытый занавес ---------- */
+.top { position: absolute; z-index: 3; left: var(--side); right: var(--side); top: max(16px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+.mark { font-size: 1.75rem; line-height: 1.1; }
+.state { font-size: .9375rem; text-align: right; }
+.hero { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
+.word { position: absolute; left: 0; right: 0; bottom: 292px; --sy: 2.05; font-size: 25.6vw; line-height: 1; text-align: center; transform: scaleY(var(--sy)); transform-origin: 50% 78%; white-space: nowrap; }
+.ink { display: inline-block; position: relative; padding: 0 .04em; }
+.woven { opacity: 0; transition: opacity .5s; }
+.lt { position: relative; display: inline-block; transform-origin: 50% 100%; color: rgba(255, 224, 205, .4); }
+.lit-in .lt { color: inherit; }
+.lit-in { text-shadow: 0 0 .22em rgba(255, 196, 170, .2); }
+.num .lit-in { text-shadow: none; }
+.word .lit-base .lt { text-shadow: .012em .02em .05em rgba(20, 0, 8, .55); }
+.hot { position: absolute; left: 0; top: 0; color: var(--cream); opacity: 0; text-shadow: .02em .035em .06em rgba(20, 0, 8, .6); }
+.under { position: absolute; left: var(--side); right: var(--side); bottom: calc(104px + env(safe-area-inset-bottom)); }
+.you { font-size: min(11.6vw, 4rem); text-align: right; white-space: nowrap; }
+.about { margin-top: 18px; max-width: 21em; line-height: 1.45; text-shadow: 0 1px 12px rgba(18, 3, 10, .8); }
+
+/* Пока скрипт грузится, слова уже читаются, но ещё не в луче */
+.js:not(.lit-up) .word { color: rgba(255, 224, 205, .4); }
+.js:not(.lit-up) .under { opacity: .35; }
+
+/* ---------- 2. сцена ---------- */
+.lines { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
+.line { position: absolute; margin: 0; color: var(--cream); }
+.js .line { opacity: 0; will-change: transform, opacity; }
+.l1 { left: var(--side); top: 10.5%; font-size: 23vw; }
+.l2 { right: var(--side); top: 12%; font-size: 17.6vw; text-align: right; }
+.l3 { left: var(--side); top: 10%; font-size: 21.5vw; }
+.l4 { left: var(--side); bottom: calc(112px + env(safe-area-inset-bottom)); font-size: 10.6vw; }
+
+/* ---------- 3. кабинки ---------- */
+.cabins { position: relative; padding: 16vh 0 9vh; padding: 16svh 0 9svh; --w: min(66vw, 41svh); --cx: 54vw; --name-room: .9; --name-max: .34; }
+.who { margin: 0 var(--side); font-size: 21.4vw; }
+.gallery { margin-top: 7svh; }
+.track { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: calc(2 * var(--cx) - 100vw); scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; outline-offset: -4px; }
+.track::-webkit-scrollbar { display: none; }
+.track ul { display: flex; width: max-content; padding: 26px calc(100vw - var(--cx) - var(--w) / 2) 0 calc(var(--cx) - var(--w) / 2); }
+.bill { position: relative; flex: none; width: var(--w); margin-right: 1vw; scroll-snap-align: center; scroll-snap-stop: normal; }
+.bill:last-child { margin-right: 0; }
+.js .now { z-index: 2; }
+.far .sheet, .js .far .cap, .far .lit-win, .far .lit-in { will-change: auto; }
+.sheet { position: relative; aspect-ratio: 300 / 420; background: var(--wine); will-change: transform; box-shadow: 0 30px 50px -18px rgba(5, 0, 3, .75); }
+.art { position: absolute; inset: 0; overflow: hidden; }
+.art svg { display: block; width: 100%; height: 100%; }
+/* Луч падает на лист справа сверху, низ уходит в темноту, поверх видно бумагу */
+.art::after { content: ""; position: absolute; inset: 0; background: radial-gradient(110% 80% at 80% -6%, rgba(255, 244, 222, .42), rgba(255, 244, 222, .1) 48%, rgba(255, 244, 222, 0) 72%), linear-gradient(176deg, rgba(18, 3, 10, 0) 48%, rgba(18, 3, 10, .5)), url("../img/paper.svg"); }
+.dark { position: absolute; inset: -1px; background: #0E0207; opacity: 0; }
+.cap { position: relative; width: 100vw; margin-left: calc(var(--w) / 2 - var(--cx)); padding: 0 var(--side); margin-top: -.0em; }
+.js .cap { pointer-events: none; will-change: transform, opacity; }
+.js .now .cta { pointer-events: auto; }
+.name { width: max-content; white-space: nowrap; font-size: 24vw; margin-top: -.52em; line-height: 1; }
+.name .lit-base { color: rgba(255, 233, 211, .8); text-shadow: 0 .02em .1em rgba(18, 3, 10, .75); }
+.say { text-wrap: balance; margin-top: 6px; min-height: 3em; max-width: 20em; font-size: 1.1875rem; line-height: 1.4; }
+.hour, .nb { white-space: nowrap; }
+.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; margin-top: 14px; padding: 8px 26px 10px; background: var(--cream); color: #2A0512; font-weight: 600; font-size: 1.125rem; line-height: 1.2; text-align: center;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.6px), radial-gradient(circle at 100% 50%, transparent 7px, #000 7.6px); -webkit-mask-composite: source-in; mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.6px), radial-gradient(circle at 100% 50%, transparent 7px, #000 7.6px); mask-composite: intersect;
+  transition: background-color .5s var(--slow), transform .6s var(--slow); }
+.cta:active { transform: scale(.97); }
+.cta:focus-visible, .tear:focus-visible { outline: 3px solid #2A0512; outline-offset: -7px; }
+@media (hover: hover) { .cta:hover { background: #fff; } }
+.turn { display: flex; gap: 6px; justify-content: flex-end; margin: 10px calc(var(--side) - 6px) 0; }
+.arrow { width: 68px; height: 48px; display: grid; place-items: center; transition: opacity .5s; }
+.arrow svg { width: 44px; fill: none; stroke: var(--cream); stroke-width: 1.5; }
+.arrow:disabled { opacity: .28; cursor: default; }
+.price, .say, .state { text-shadow: 0 0 9px rgba(18, 3, 10, .85), 0 1px 2px rgba(18, 3, 10, .8); }
+.price { margin: 14px var(--side) 0; padding-top: 16px; border-top: 1px solid var(--hair); max-width: 34em; }
+
+/* ---------- 4. день рождения ---------- */
+.party { background: transparent; }
+.party .stage { min-height: 620px; }
+.half { position: absolute; left: var(--side); top: 9%; font-size: 13.6vw; }
+.half .lit-base { max-width: 100%; }
+.num { position: relative; display: inline-block; white-space: nowrap; line-height: .74; }
+.mn { display: inline-block; width: .4em; height: .085em; margin-right: .05em; vertical-align: .27em; background: currentColor; transform: skewX(-12deg); }
+.fifty { position: absolute; left: 0; right: 0; bottom: calc(108px + env(safe-area-inset-bottom) + 100lvh - 100svh); --sy: 1; }
+.fifty .num { width: 100%; font-size: min(62vw, calc((100svh - 330px) / 1.7)); color: #B0204E; text-align: right; }
+.fifty .r1, .fifty .r2 { display: block; }
+.fifty .r1 { padding-right: .07em; } .fifty .r2 { font-size: 1.22em; line-height: .74; margin-top: .04em; text-align: right; padding-right: .03em; }
+.carved { visibility: hidden; }
+.fifty .lit-in { color: var(--beam); text-shadow: none; }
+.when { position: absolute; left: var(--side); width: 8.5em; bottom: calc(112px + env(safe-area-inset-bottom) + 100lvh - 100svh); font-size: 1.25rem; line-height: 1.35; }
+.more { position: relative; padding: 4vh var(--side) 20vh; }
+.ten .num { font-size: 40vw; }
+.rest { margin: 26px 0 0 8vw; }
+.lead { font-family: var(--show); font-weight: 900; font-style: italic; font-size: 2.1rem; line-height: 1; letter-spacing: -.01em; margin-bottom: 18px; }
+.rest .cta { margin-top: 26px; padding-inline: 20px; white-space: nowrap; }
+
+/* ---------- 5. служебный вход ---------- */
+.door { position: relative; padding: 6vh 0 16vh; overflow: hidden; overflow: clip; }
+.lamp { position: absolute; left: 50%; top: -12vh; width: 150vw; height: 110vh; margin-left: -75vw; background: radial-gradient(closest-side, rgba(255, 205, 170, .2), rgba(163, 16, 63, .13) 45%, transparent); pointer-events: none; }
+.notice { position: relative; margin: 0 14px; padding: 30px 24px 34px; background: #FFEFDD url("../img/paper.svg"); color: #2A0512; will-change: transform; box-shadow: 0 40px 60px -20px rgba(0, 0, 0, .8); }
+.notice::before { content: ""; position: absolute; left: 50%; top: 13px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: #4a1224; box-shadow: 1px 2px 0 rgba(42, 5, 18, .3); }
+.notice h2 { font-family: var(--show); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .86; font-size: 13.4vw; margin-top: 18px; }
+.ages { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(42, 5, 18, .35); color: var(--velvet); }
+.age { display: block; }
+.age small { display: block; font: 500 1.125rem/1.3 var(--text); color: #2A0512; }
+.age b { display: block; font: italic 900 38vw/.86 var(--show); letter-spacing: -.03em; }
+.dress { margin-top: 18px; padding: 14px 0 16px; border: solid rgba(42, 5, 18, .35); border-width: 1px 0; font: italic 900 2rem/1 var(--show); }
+.fine { margin-top: 18px; display: grid; gap: 14px; font-size: 1.125rem; }
+
+/* ---------- 6. ваш выход ---------- */
+.yours { position: absolute; right: var(--side); top: 9%; font-size: 29.6vw; text-align: right; }
+.grand { position: absolute; left: var(--side); right: var(--side); bottom: calc(40px + env(safe-area-inset-bottom) + 100lvh - 100svh); min-height: 68px; font-size: 1.375rem; margin: 0; }
+.foot { position: relative; padding: 24vh var(--side) calc(120px + env(safe-area-inset-bottom)); text-shadow: 0 1px 14px rgba(18, 3, 10, .9); }
+.calls { display: grid; gap: 14px; }
+.phone { font-size: 15.4vw; text-decoration: none; white-space: nowrap; line-height: 1; min-height: 44px; }
+.where { margin-top: 44px; }
+.addr { font-size: 1.25rem; }
+.plain { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.125rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-shadow: inherit; }
+.also { margin-top: 26px; text-wrap: balance; }
+.encore { display: block; width: max-content; margin: 60px 0 0 auto; font-size: 21vw; text-decoration: none; padding: .1em 0; }
+
+/* ---------- билет ---------- */
+.ticket { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; color: #2A0512; transform: translate3d(0, 150%, 0) rotate(2.5deg); transition: transform 1.3s var(--slow); }
+.ticket::before { content: ""; position: absolute; z-index: -1; inset: 4px -8px -16px; background: radial-gradient(closest-side, rgba(10, 0, 5, .75), rgba(10, 0, 5, .4) 70%, transparent); }
+.ticket.in { transform: none; }
+.stub, .tear { background: #FFEAD5; min-height: 62px; display: flex; align-items: center; }
+.stub { padding: 8px 14px 8px 22px; font-size: .9375rem; line-height: 1.25; -webkit-mask: radial-gradient(circle at 0 50%, transparent 9px, #000 9.6px), radial-gradient(circle at 100% 0, transparent 6px, #000 6.6px), radial-gradient(circle at 100% 100%, transparent 6px, #000 6.6px); -webkit-mask-composite: source-in; mask: radial-gradient(circle at 0 50%, transparent 9px, #000 9.6px), radial-gradient(circle at 100% 0, transparent 6px, #000 6.6px), radial-gradient(circle at 100% 100%, transparent 6px, #000 6.6px); mask-composite: intersect; }
+.tear { position: relative; padding: 4px 24px 6px 18px; font-weight: 600; font-size: 1.125rem; -webkit-mask: radial-gradient(circle at 100% 50%, transparent 9px, #000 9.6px), radial-gradient(circle at 0 0, transparent 6px, #000 6.6px), radial-gradient(circle at 0 100%, transparent 6px, #000 6.6px); -webkit-mask-composite: source-in; mask: radial-gradient(circle at 100% 50%, transparent 9px, #000 9.6px), radial-gradient(circle at 0 0, transparent 6px, #000 6.6px), radial-gradient(circle at 0 100%, transparent 6px, #000 6.6px); mask-composite: intersect; }
+.tear::before { content: ""; position: absolute; left: -1px; top: 11px; bottom: 11px; border-left: 2px dotted rgba(42, 5, 18, .55); }
+
+/* ---------- занавес без WebGL ---------- */
+.fb, .fb i, .fb-stage, .fb-cloth, .fb-win { position: absolute; display: block; }
+.fb, .fb-stage, .fb-cloth { inset: 0; }
+.fb-half { top: 0; bottom: 0; width: 50.4%; background-color: var(--velvet);
+  background-image: linear-gradient(180deg, rgba(18, 3, 10, .5), transparent 30%, transparent 78%, rgba(18, 3, 10, .55)), repeating-linear-gradient(91deg, rgba(18, 3, 10, .82) 0, rgba(18, 3, 10, .2) 13px, rgba(255, 150, 175, .32) 22px, rgba(18, 3, 10, .25) 31px, rgba(18, 3, 10, .86) 47px), repeating-linear-gradient(89.4deg, rgba(18, 3, 10, .5) 0, transparent 37px, rgba(18, 3, 10, .45) 83px); }
+.fb-half.l { left: 0; transform-origin: 0 50%; } .fb-half.r { right: 0; transform-origin: 100% 50%; }
+.fb-cloth.dim::after { content: ""; position: absolute; inset: 0; }
+.fb-cloth.dim .fb-half { filter: brightness(.42); }
+.fb-win { left: 0; top: 0; width: 800px; height: 800px; overflow: hidden; transform-origin: 0 0; -webkit-mask-image: radial-gradient(closest-side, #000 45%, rgba(0, 0, 0, .55) 68%, transparent); mask-image: radial-gradient(closest-side, #000 45%, rgba(0, 0, 0, .55) 68%, transparent); }
+.fb-win .fb-cloth { inset: auto; left: 0; top: 0; transform-origin: 0 0; }
+.fb-floor { left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(#1c0711, #32101c); }
+.fb-ray { left: -34vmax; top: -4vmax; width: 68vmax; height: 100%; opacity: 0; background: linear-gradient(currentColor, transparent 96%); -webkit-clip-path: polygon(48% 0, 52% 0, 82% 100%, 18% 100%); clip-path: polygon(48% 0, 52% 0, 82% 100%, 18% 100%); opacity: .4; }
+.fb-pool { left: -24vmax; top: -6vmax; width: 48vmax; height: 12vmax; background: radial-gradient(closest-side, currentColor, transparent); }
+.fb-mic { left: 0; top: 0; width: 100px; height: 400px; transform-origin: 0 0; }
+
+/* Старые браузеры без svh и lvh */
+@supports not (height: 100svh) {
+  .cabins { --w: 58vw; } .gallery { margin-top: 7vh; }
+  .fifty { bottom: 108px; } .when { bottom: 112px; } .grand { bottom: 60px; }
+  .fifty .num { font-size: 46vw; }
+}
+
+/* ---------- планшет ---------- */
+@media (min-width: 700px) {
+  .word { --sy: 1.3; bottom: 296px; }
+  .you { text-align: left; font-size: 4.8rem; }
+  .about { margin-left: 38vw; }
+  .l1 { font-size: 20vw; top: 8%; } .l2, .l3 { font-size: 15vw; } .l4 { font-size: 8vw; left: auto; right: var(--side); }
+  .cabins { --w: min(46vw, 46svh); --cx: 58vw; }
+  .who { font-size: 18vw; }
+  .half { font-size: 9vw; }
+  .fifty .num { font-size: min(56vw, calc((100svh - 390px) / 1.7)); }
+  .notice { margin: 0 9vw; padding: 48px 52px 54px; }
+  .notice h2 { font-size: 11.6vw; } .age b { font-size: 30vw; } .dress { font-size: 3rem; }
+  .fine { grid-template-columns: 1fr 1fr; gap: 20px 40px; } 
+  .yours { font-size: 27vw; }
+  .grand { right: auto; min-width: 320px; }
+  .calls { grid-template-columns: auto auto; justify-content: space-between; } .phone { font-size: 8vw; }
+  .encore { font-size: 15vw; }
+}
+
+/* ---------- компьютер ---------- */
+@media (min-width: 1000px) {
+  body { font-size: 1.1875rem; }
+  .state { font-size: 1.0625rem; }
+  .word { --sy: 1; font-size: min(25.6vw, 62vh); bottom: 150px; transform-origin: 50% 80%; }
+  .under { display: grid; gap: 5vw; bottom: 44px; grid-template-columns: auto 15.8em; justify-content: start; align-items: end; }
+  .you { font-size: 4.6vw; }
+  .about { margin: 0; }
+  .l1 { font-size: 14vw; top: auto; bottom: 14%; } .l2 { font-size: 10.4vw; top: 16%; } .l3 { font-size: 11vw; top: 14%; } .l4 { font-size: 5.4vw; left: var(--side); right: auto; bottom: 14%; }
+  .cabins { --w: min(27vw, 50svh); --cx: 53vw; --name-room: .58; --name-max: .27; padding-top: 14svh; }
+  .who { font-size: 13vw; }
+  .bill { margin-right: 5vw; }
+  .cap { position: absolute; top: 0; left: 0; height: 100%; margin-top: 0; }
+  .name { position: absolute; left: var(--side); top: 45%; margin: 0; }
+  .say { position: absolute; left: calc(var(--cx) + var(--w) / 2 + 4vw); right: var(--side); top: 16%; font-size: 1.5rem; }
+  .cap .cta { position: absolute; left: calc(var(--cx) + var(--w) / 2 + 4vw); bottom: 4%; margin: 0; }
+  .track ul { padding-bottom: 90px; }
+  .turn { justify-content: flex-start; margin-top: -84px; position: relative; width: max-content; }
+  .price { margin-top: 40px; max-width: none; }
+  .party .stage { min-height: 760px; }
+  .half { font-size: 6vw; top: 10%; }
+  .fifty { bottom: 12%; right: 2vw; } .fifty .num { width: 100%; font-size: min(38.6vw, 80svh); } .fifty .r1, .fifty .r2 { display: inline; }
+  .when { left: auto; right: var(--side); top: 11%; bottom: auto; width: 13em; font-size: 1.5rem; }
+  .more { display: grid; grid-template-columns: auto 26em; justify-content: space-between; align-items: end; padding-bottom: 26vh; }
+  .ten .num { font-size: 21vw; } .rest { margin: 0; } .lead { font-size: 3rem; }
+  .notice { width: min(1000px, 74vw); margin: 0 0 0 14vw; padding: 56px 68px 60px; }
+  .notice h2 { font-size: min(10vw, 150px); } .age b { font-size: min(19vw, 270px); } 
+  .fine { grid-template-columns: repeat(3, 1fr); }
+  .yours { font-size: 21vw; top: 9%; }
+  .grand { bottom: 9%; left: var(--side); }
+  .foot { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px; padding-bottom: 60px; }
+  .calls { grid-template-columns: 1fr; } .phone { font-size: 7vw; }
+  .encore { font-size: 11vw; margin: 0; }
+  .ticket { left: auto; right: 5vw; bottom: 28px; min-width: 410px; }
+}
+
+/* ---------- без движения и без скриптов ---------- */
+html:not(.js) .ticket, html:not(.js) .cta, html:not(.js) .turn, html:not(.js) [data-copy] { display: none; }
+html:not(.js) .track { overflow: visible; }
+html:not(.js) .track ul { display: grid; gap: 26px; width: auto; padding: 0 var(--side); }
+html:not(.js) .bill { width: auto; margin: 0; } html:not(.js) .sheet { display: none; }
+html:not(.js) .cap { position: static; width: auto; margin: 0; padding: 0; }
+html:not(.js) .name, html:not(.js) .say { position: static; margin: 0; min-height: 0; } html:not(.js) .name { font-size: 3rem; }
+html:not(.js) #scene { background: repeating-linear-gradient(91deg, #1c0410 0, #4d0a22 20px, #6d0f30 32px, #1c0410 58px); }
+html:not(.js) .lines, html:not(.js) .line { position: static; height: auto; }
+html:not(.js) .lines { display: grid; gap: 40px; padding: 12vh var(--side); background: var(--night); }
+html:not(.js) .act .stage { height: auto; } html:not(.js) .hero { position: relative; }
+html:not(.js) .cabins, html:not(.js) .party, html:not(.js) .door, html:not(.js) .exit, html:not(.js) .foot { background: var(--night); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  #veil { transition: opacity .25s linear !important; }
+  .js .act, .js .exit, .act .stage { height: auto; }
+  .js .act > .stage, .js .exit > .stage { position: relative; }
+  .hero { position: relative; margin-bottom: 40vh; }
+  .lines { position: relative; height: 200vh; }
+  .js .line { opacity: 1; }
+  .l1 { top: 4%; } .l2 { top: 26%; } .l3 { top: 52%; bottom: auto; } .l4 { top: 78%; bottom: auto; }
+  .js .bill:not(.now) .cap { opacity: 0; }
+}

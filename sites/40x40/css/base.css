@@ -1,0 +1,33 @@
+/* Буквы, цвета, клетка. Всё на странице кратно --cell. */
+@font-face{font-family:"Sofia Plakat";src:url(../fonts/display.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Sofia Text";src:url(../fonts/text.woff2) format("woff2");font-weight:400 800;font-display:swap}
+
+:root{
+  --ultra:#2A3CFF;--paper:#FFFDF6;--sun:#FFD400;--pink:#FF8CC6;--ink:#0A0C2B;--sky:#8FD3FF;
+  /* без скрипта; со скриптом их точно считает grid.js */
+  --cell:2.5vw;--s:100vw;--bx:0px;--by:0px;--top:0px;--zw:90vw;--zh:60vh;--svh:100vh;--lvh:100vh;--head:10vw;--bar:56px;--strip:8px;--cards:none;--sat:0px;--sab:env(safe-area-inset-bottom,0px);
+  --land:cubic-bezier(.26,1.5,.46,1);--leave:cubic-bezier(.5,0,.9,.5);
+  --body:18px;
+}
+/* цвет экрана: g фон, f буквы, t текст, c главная кнопка, d буквы на ней, e плитки рядом, h буквы на них */
+[data-ground=ultra]{--g:var(--ultra);--f:var(--paper);--t:var(--paper);--c:var(--sun);--d:var(--ink);--e:var(--paper);--h:var(--ultra)}
+[data-ground=paper]{--g:var(--paper);--f:var(--ultra);--t:var(--ink);--c:var(--ultra);--d:var(--paper);--e:var(--pink);--h:var(--ink)}
+[data-ground=sun]{--g:var(--sun);--f:var(--ink);--t:var(--ink);--c:var(--ink);--d:var(--sun);--e:var(--paper);--h:var(--ink)}
+[data-ground=pink]{--g:var(--pink);--f:var(--ultra);--t:var(--ink);--c:var(--ultra);--d:var(--paper);--e:var(--paper);--h:var(--ultra)}
+[data-ground=ink]{--g:var(--ink);--f:var(--sun);--t:var(--paper);--c:var(--sun);--d:var(--ink);--e:var(--ultra);--h:var(--paper)}
+[data-ground=sky]{--g:var(--sky);--f:var(--ink);--t:var(--ink);--c:var(--ink);--d:var(--sky);--e:var(--paper);--h:var(--ink)}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--g);color:var(--t);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{font:600 var(--body)/1.26 "Sofia Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none}
+button,a,label{touch-action:manipulation}
+button,label{cursor:pointer}
+ul{list-style:none}
+i{font-style:normal}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid currentColor;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:0;top:0;z-index:9;padding:16px 20px;background:var(--sun);color:var(--ink);font-weight:700;transform:translateY(-110%)}
+.skip:focus{transform:none}
