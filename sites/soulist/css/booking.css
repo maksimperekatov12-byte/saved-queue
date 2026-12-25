@@ -54,7 +54,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .list .wide { grid-column: 1 / -1; }
 .count { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
 .big-n { font: italic 900 8.6rem/1 var(--show); letter-spacing: -.03em; color: var(--velvet); min-width: 1.3em; text-align: center; }
-.big-n small { font-size: .5em; vertical-align: .5em; }
+.big-n small { display: block; font-size: .3em; line-height: .8; letter-spacing: -.01em; margin-bottom: -.35em; }
 .step { width: 64px; height: 64px; border: 1px solid rgba(42, 5, 18, .5); border-radius: 50%; font-size: 1.9rem; line-height: 1; }
 .step:disabled { opacity: .3; }
 .slide { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin-top: 8px; background: linear-gradient(rgba(42, 5, 18, .5), rgba(42, 5, 18, .5)) center / 100% 1px no-repeat; font-size: 16px; }
@@ -66,6 +66,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .money div { display: grid; grid-template-columns: 6.5em 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(42, 5, 18, .18); }
 .money dt { color: #6A3040; }
 .money dd { margin: 0; }
+.money .aside { grid-column: 1 / -1; margin-top: -6px; color: #6A3040; text-wrap: balance; }
 .money div:first-child dd { font-weight: 600; }
 .note { margin-top: 10px; font-size: 1rem; color: #6A3040; }
 .wishes { margin-top: 24px; }
@@ -95,6 +96,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .picking .act-bar { display: none; }
 @media (max-width: 999px) { .picking .half-b { padding-bottom: calc(26px + env(safe-area-inset-bottom)); } .paper { padding-bottom: 10px; } .paper:not(.picking) { padding-bottom: 0; } }
 @media (max-width: 380px) { .days .opt > span { font-size: 1.4rem; } .big-n { font-size: 7.4rem; } }
+@media (max-height: 500px) and (max-width: 999px) { .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .act-bar { padding-top: 10px; padding-bottom: 8px; } }
 @media (min-width: 1000px) {
   .bk { display: grid; align-items: safe center; padding: 32px 4vw; }
   .paper { width: min(1240px, 100%); max-width: none; display: grid; grid-template-columns: 1.12fr 1fr; }

@@ -76,8 +76,6 @@ export function createBooking({ now, wall, back }) {
     if (s.occasion === 'birthday' && guestName) w.unshift(`Именинник: ${nice(guestName)}.`);
     return w;
   };
-  // Две шероховатости готового текста: один гость и «кабинка понравилась» без названия
-  const tidy = m => m.replace(/Нас 1([,.])/, 'Гость один$1').replace('Нужна кабинка, понравилась «Кабинка».', 'Нужна кабинка.');
 
   function render() {
     const t = now(); fix(); s.wishes = names();
@@ -103,7 +101,7 @@ export function createBooking({ now, wall, back }) {
     if ([...wl.children].map(b => b.dataset.v).join() !== show.map(w => w.id).join()) wl.innerHTML = show.map(w => `<button type="button" data-v="${w.id}"><b>${w.label}</b></button>`).join('');
     for (const b of wl.children) b.setAttribute('aria-pressed', picked.has(b.dataset.v));
 
-    const msg = tidy(message(s, t)); put(text, msg);
+    const msg = message(s, t); put(text, msg);
     const first = primary(s, t), phone = venue.phones[0];
     const wa = `<a class="act a-wa" target="_blank" rel="noopener" href="${waLink(msg)}"><b>Написать в&nbsp;WhatsApp</b></a>`;
     const call = `<a class="act a-call" href="tel:${phone.tel}"><b>Позвонить</b><span>${phone.label.replace(/ /g, '\u00a0')}</span></a>`;
@@ -134,10 +132,7 @@ export function createBooking({ now, wall, back }) {
   dlg.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { close(); return; }
     const c = e.target.closest('[data-copy]'); if (!c) return;
-    // Поле для копирования должно лежать внутри открытого окна, иначе браузер не даст его выделить
-    const keep = document.body.append; document.body.append = n => dlg.append(n);
-    const ok = copy(text.textContent); delete document.body.append; void keep;
-    const b = $('b', c); b.textContent = ok ? 'Скопировано' : 'Не вышло, выделите текст'; flip(c); said.textContent = b.textContent;
+    const ok = copy(text.textContent), b = $('b', c); b.textContent = ok ? 'Скопировано' : 'Не вышло, выделите текст'; flip(c); said.textContent = b.textContent;
     setTimeout(() => { b.textContent = 'Скопировать'; said.textContent = ''; }, 2400);
   });
 
@@ -172,10 +167,9 @@ export function createBooking({ now, wall, back }) {
     clearInterval(tick); tick = setInterval(() => { if (!document.hidden) render(); }, 30000);
   }
   function shut() {
-    if (!dlg.open && !dlg.hasAttribute('open')) return;
-    clearInterval(tick);
+    const page = document.documentElement.classList; if (!page.contains('booked')) return;
+    clearInterval(tick); page.remove('booked');
     if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
-    document.documentElement.classList.remove('booked');
     if (Math.abs(scrollY - y0) > 2) scrollTo({ top: y0, behavior: 'instant' });
     back(point); (opener?.isConnected ? opener : $('[data-main]')).focus({ preventScroll: true });
   }
@@ -183,6 +177,8 @@ export function createBooking({ now, wall, back }) {
   function close() { if (pushed) { pushed = false; const y = y0; try { history.scrollRestoration = 'manual'; history.back(); } catch { shut(); } setTimeout(() => { shut(); if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' }); }, 60); } else shut(); }
   addEventListener('popstate', () => { pushed = false; shut(); });
   dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  // браузер иногда закрывает окно сам (второй Escape, жест «Назад»): страницу всё равно возвращаем
+  dlg.addEventListener('close', () => { if (document.documentElement.classList.contains('booked')) close(); });
 
   return { open, close };
 }

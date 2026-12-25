@@ -6,11 +6,17 @@
 @keyframes book-out{to{transform:translateY(-102%)}}
 .still .book,.still .book.bye{animation:none}
 .book:not([open]){display:none}
-.book__scroll{height:100%;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.book__form{padding:max(22px,env(safe-area-inset-top)) var(--pad) 56px}
+.book[open]{display:flex;flex-direction:column}
+/* верхняя полоса для крестика: под ней ничего не проезжает, цвет берёт у раздела */
+.book__top{position:relative;flex:none;height:calc(56px + env(safe-area-inset-top,0px));background:var(--glaze)}
+.book__top::before{content:"";position:absolute;inset:0;background:var(--clay);transform:scaleY(0);transform-origin:50% 100%;transition:transform .28s var(--out)}
+.book.top .book__top::before{transform:none}
+.book__scroll{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.book__form{padding:4px var(--pad) 56px}
 .book h2{font:900 min(calc(var(--w)/7.5),88px)/.98 Flare,sans-serif;color:var(--clay);max-width:6.4em;margin-inline:auto;padding-inline:0;text-wrap:balance}
 .book h2:focus-visible,.ans:focus-visible{outline:none}
-.book__x{position:absolute;z-index:3;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:48px;height:48px;display:grid;place-items:center;background:var(--glaze);color:var(--bone)}
+.book__x{position:absolute;z-index:3;right:max(8px,env(safe-area-inset-right));top:calc(4px + env(safe-area-inset-top,0px));width:48px;height:48px;display:grid;place-items:center;color:var(--bone);transition:color .2s}
+.book.top .book__x{color:var(--glaze)}
 .book__x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:square}
 .f{margin-top:44px}
 .f legend{width:100%;padding:0;font:900 30px/1 Flare,sans-serif;margin-bottom:18px}
@@ -44,13 +50,13 @@
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;scroll-snap-align:center;cursor:pointer}
 .day>span{position:relative;display:block;width:82px;padding-top:82px}
-.day svg{position:absolute;left:0;top:0;width:82px;height:82px;color:#4A2214;transition:color .25s,transform .6s var(--out)}
+.day .dish{position:absolute;left:0;top:0;width:82px;height:82px;filter:brightness(.5) saturate(.85);transition:filter .25s,transform .6s var(--out)}
 .day b{position:absolute;left:0;right:0;top:26px;font:900 34px/.9 Flare,sans-serif;color:var(--bone)}
 .day em{display:block;margin-top:8px;font-style:normal;font-size:16px;line-height:1.1;font-weight:600}
 .day--we em{color:var(--clay-pale)}
-.day input:checked+span svg{color:var(--clay);transform:rotate(-24deg)}
-.day input:checked+span b{color:var(--glaze)}
-.day input:focus-visible+span svg{outline:3px solid var(--bone);outline-offset:2px;border-radius:50%}
+.day input:checked+span .dish{filter:none;transform:rotate(-24deg) scale(1.06)}
+.day input:checked+span em{color:var(--clay)}
+.day input:focus-visible+span .dish{outline:3px solid var(--bone);outline-offset:2px;border-radius:50%}
 
 /* время, повод, пожелания */
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:620px;margin-inline:auto}
@@ -98,25 +104,30 @@
 .ans__do .btn{gap:4px 12px;flex-wrap:wrap;padding-inline:14px}
 .ans__do .btn--big{font-size:min(6vw,26px)}
 .ans__do .btn span{font:700 18px/1 Commissioner,sans-serif}
-.ans__note{margin:16px auto 0;max-width:24em;font-size:17px;line-height:1.35;font-weight:600}
+.ans__note{text-wrap:balance;margin:16px auto 0;max-width:24em;font-size:17px;line-height:1.35;font-weight:600}
 .ans__inv{margin-top:14px;min-height:48px;padding:6px 10px;font-size:18px;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 
 .book__bar{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + var(--safe));background:var(--clay);color:var(--glaze);transition:transform .45s var(--out)}
 .book__bar p{text-align:left;font-size:16px;line-height:1.2;font-weight:600}
 .book__bar p b{display:block;font:900 20px/1.1 Flare,sans-serif}
 .book__bar .btn{flex:none;min-height:48px;padding-inline:20px;background:var(--glaze);color:var(--bone)}
-.book.seen .book__bar{transform:translateY(105%);visibility:hidden;transition:transform .45s var(--out),visibility 0s .45s}
+.book__go{display:none;flex:none}
+.book.seen .book__bar{background:var(--glaze);color:var(--bone)}
+.book.seen .book__bar>.btn{display:none}.book.seen .book__go{display:block}
+.book.seen .book__go .btn{background:var(--clay);color:var(--glaze);padding-inline:14px}.book.seen .book__bar p{font-size:15px;line-height:1.15}
+.book.done .book__bar{transform:translateY(105%);visibility:hidden;transition:transform .45s var(--out),visibility 0s .45s}
 .book__form{padding-bottom:112px}
 .ans .btn--line{color:var(--glaze)}
 .ans__entry,.ans__pr{text-wrap:balance}
 .ans__do .btn--line{padding-inline:8px}
 
 @media(min-width:620px){
-  .day>span{width:104px;padding-top:104px}.day svg{width:104px;height:104px}.day b{top:33px;font-size:43px}
+  .day>span{width:104px;padding-top:104px}.day .dish{width:104px;height:104px}.day b{top:33px;font-size:43px}
   .chips{max-width:680px}.meds{max-width:690px}.medal{width:20%}.med{width:112px}.meds .med b{font-size:56px}
   .f legend{font-size:36px}
 }
 @media(min-width:1040px){
+  .book__top{display:none}
   .book__scroll{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:100%;overflow:hidden}
   .book__form,.ans{height:100%;overflow:hidden auto;overscroll-behavior:contain}
   .book__form{--w:52vw;padding:44px 48px 64px}
@@ -125,7 +136,7 @@
   .book h2{font-size:min(5.4vw,96px)}
   .count__n{font-size:min(17vw,270px);width:min(22vw,360px)}
   .book__bar{display:none}
-  .book__x{right:18px;top:18px;width:56px;height:56px}
+  .book__x,.book.top .book__x{right:18px;top:14px;width:56px;height:56px;color:var(--glaze)}
   .days{margin-inline:-48px;padding-inline:48px;-webkit-mask:linear-gradient(90deg,transparent,#000 48px calc(100% - 48px),transparent);mask:linear-gradient(90deg,transparent,#000 48px calc(100% - 48px),transparent)}
   .f{margin-top:56px}
   .ans{padding-block:28px 0}

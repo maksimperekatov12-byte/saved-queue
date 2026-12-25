@@ -1,7 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden;background:#2A3CFF}canvas{position:fixed;inset:0;width:100%;height:100%}</style><canvas id="c"></canvas>
-<script type="module">
-import { createCrowd } from '../js/crowd.js'; import { picture, nameplate } from '../js/pictures.js';
-window.crowd = createCrowd(document.querySelector('#c')); window.picture = picture; window.nameplate = nameplate;
-const W = innerWidth, H = innerHeight; crowd.size(W, H, devicePixelRatio, W < 700 ? { x: 0, y: 39, s: W } : { x: W - H, y: 0, s: H });
-addEventListener('touchmove', e => crowd.touch(e.touches[0].clientX, e.touches[0].clientY), { passive: true }); addEventListener('mousemove', e => crowd.touch(e.clientX, e.clientY)); window.auto = 1; let last = 0; requestAnimationFrame(function k(t) { const dt = last ? (t - last) / 1000 : 0; last = t; if (auto) crowd.draw({ t: t / 1000, dt: Math.min(.05, dt) }); requestAnimationFrame(k); });
-</script>

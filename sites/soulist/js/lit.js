@@ -23,7 +23,9 @@ export class Lit {
   }
   size(w = parseFloat(getComputedStyle(this.el).width) || this.el.offsetWidth, h = this.el.offsetHeight) {
     this.w = w; this.h = h;
-    this.R = Math.max(this.min, w * this.r); this.Ry = this.R / this.sy;
+    // окно и копия внутри стоят ровно на точках экрана, иначе буквы двоятся
+    this.q = Math.min(2, devicePixelRatio || 1);
+    this.R = Math.round(Math.max(this.min, w * this.r)); this.Ry = Math.round(this.R / this.sy);
     const s = this.win.style, i = this.inn.style;
     s.width = 2 * this.R + 'px'; s.height = 2 * this.Ry + 'px';
     i.width = w + 'px'; i.height = h + 'px';
@@ -34,7 +36,7 @@ export class Lit {
     if (k !== this.k) { this.win.style.opacity = k < .004 ? 0 : k.toFixed(3); this.k = k; }
     if (k < .004 || (x === this.x && y === this.y)) return;
     this.x = x; this.y = y;
-    const X = x - this.R, Y = y - this.Ry;
+    const X = Math.round((x - this.R) * this.q) / this.q, Y = Math.round((y - this.Ry) * this.q) / this.q;
     this.win.style.transform = `translate3d(${X.toFixed(2)}px,${Y.toFixed(2)}px,0)`;
     this.inn.style.transform = `translate3d(${(-X).toFixed(2)}px,${(-Y).toFixed(2)}px,0)`;
   }

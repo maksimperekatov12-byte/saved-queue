@@ -90,12 +90,20 @@ const TYPES = {
     },
   },
   laurel: {
-    h: 34, w: 30,
+    h: 40, w: 44,
     make(n) {
-      let d = '';
-      for (const s of [-1, 1]) d += leaf(2, 17, Math.PI / 2 + s * .62, 22, 5.2) + dot(24, 17 + s * 4.6, 1.9);
-      d += leaf(4, 17, Math.PI / 2, 17, 2.6);
-      return unitRepeat(d, n, 30) + `<path fill="currentColor" d="M0 16.2H${n * 30}V17.8H0Z"/>`;
+      // листья сидят на стебле через один, внахлёст, у каждого своя жилка; ягоды на черешках
+      const L = [[0, -1, .50, 25, 5], [11, 1, .56, 23.5, 4.8], [22, -1, .60, 22, 4.9], [33, 1, .47, 25.5, 5]], y = x => 20 + 1.3 * Math.sin(x / 44 * Math.PI * 2);
+      let one = '';
+      for (const [x, s, a, l, w] of L) {
+        const A = Math.PI / 2 + s * a, tip = q => `${f(x + Math.sin(A) * l * q)} ${f(y(x) - Math.cos(A) * l * q)}`;
+        one += `<path d="${leaf(x, y(x), A, l, w)}" fill="currentColor" stroke="var(--cut)" stroke-width="1.5" paint-order="stroke"/><path d="M${tip(.16)}L${tip(.84)}" stroke="var(--cut)" stroke-width="1.1" stroke-linecap="round"/>`;
+      }
+      for (const [x, s] of [[19, 1], [41, -1]]) one += `<path d="M${x} ${f(y(x))}q1 ${s * 5} 4.6 ${s * 8.2}" fill="none" stroke="currentColor" stroke-width="1.3"/><path fill="currentColor" d="${dot(x + 5.4, y(x) + s * 10, 2.5)}"/>`;
+      let out = '', stem = `M0 ${f(y(0))}`;
+      for (let i = -1; i < n; i++) out += `<g transform="translate(${i * 44})">${one}</g>`;
+      for (let x = 4; x <= n * 44; x += 4) stem += `L${x} ${f(y(x))}`;
+      return out + `<path fill="none" stroke="currentColor" stroke-width="2.3" d="${stem}"/>`;
     },
   },
 };

@@ -1,14 +1,13 @@
 // Бронь: билет с одной фразой. Подчёркнутые слова нажимаются и меняют фразу.
 // Что подходит, сколько стоит и какое сообщение уйдёт, решает request.js.
 import { venue } from './venue.js';
-import { OCCASIONS, initial, suggest, money, primary, message, waLink, copy, placeById } from './request.js';
+import { MANY, OCCASIONS, crowd, initial, suggest, money, primary, message, waLink, copy, placeById } from './request.js';
 import { nights, nightNow, phase, minutes, when, plural, dow, arrival, canComeNow } from './night.js';
 
 const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
-const MANY = 31;                                   // «больше 30»
-const TOGETHER = { 2: 'двое', 3: 'трое', 4: 'четверо', 5: 'пятеро', 6: 'шестеро', 7: 'семеро', 8: 'восьмеро', 9: 'девятеро', 10: 'десятеро' };
-const crowd = n => n >= MANY ? 'больше\u00a030' : TOGETHER[n] || String(n);
+const whole = s => s.replace(/дресс-код/gi, '<span class="nb">$&</span>');
+const PLEDGE = 'Бронь действует, когда администратор её\u00a0подтвердит.';
 const lower = s => s[0].toLowerCase() + s.slice(1);
 const TIMES = ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00', '01:30', '02:00', '03:00', '04:00'];
 const order = t => { const m = +t.slice(0, 2) * 60 + +t.slice(3); return m < 360 ? m + 1440 : m; };
@@ -43,7 +42,7 @@ const TEMPLATE = `
           <p class="second"></p>
         </div>
       </div>
-      <div class="act-bar"><div class="acts"></div><p class="confirm">Бронь действует, когда администратор её подтвердит.</p></div>
+      <div class="act-bar"><div class="acts"></div><p class="confirm">${PLEDGE}</p></div>
     </form>
   </div>`;
 
@@ -51,10 +50,12 @@ export function createBooking(dialog, { speak }) {
   dialog.innerHTML = TEMPLATE;
   const phrase = $('.phrase', dialog), pick = $('.pick', dialog), sum = $('.sum', dialog), acts = $('.acts', dialog), paper = $('.paper', dialog), scroller = $('.bk', dialog);
   const api = { isOpen: false, covers: false, open, close };
-  let s = null, from = null, panel = '', pushed = false, done = 0;
+  let s = null, from = null, panel = '', pushed = false, done = 0, counted = false, copied = '';
+  // Страницу перезагрузили с открытым билетом: лишний шаг «Назад» не нужен
+  if (history.state?.book) try { history.replaceState(null, ''); } catch { /* останется лишний шаг */ }
 
   $('[data-prices]', dialog).textContent = venue.prices;
-  $('[data-entry]', dialog).textContent = venue.entry;
+  $('[data-entry]', dialog).innerHTML = whole(venue.entry);
   $('[data-late]', dialog).textContent = venue.late;
   $('.wishes div', dialog).innerHTML = venue.wishes.map(w => `<label class="tick"><input type="checkbox" value="${w.id}"><span>${w.label}</span></label>`).join('');
 
@@ -82,14 +83,14 @@ export function createBooking(dialog, { speak }) {
   }
 
   /* ---------- низ билета ---------- */
-  const text = ts => { const m = message(s, ts); return s.people === 30 ? m.replace('больше 30', '30') : m; };
   function tell() {
-    const ts = Date.now(), fit = suggest(s), msg = text(ts), first = primary(s, ts), tel = venue.phones[0], wa = waLink(msg);
-    const place = fit.place, loose = fit.better && !fit.better.place;
-    $('.fit', dialog).textContent = loose ? `«${place.name}» ${place.size}. Вас ${crowd(s.people)}: можно взять кабинку поменьше, администратор подскажет.` : fit.better || !fit.chosen ? fit.chosen ? fit.why : place && !fit.many ? `Подойдёт «${fit.title}». ${fit.why}` : fit.why
+    const ts = Date.now(), fit = suggest(s), msg = message(s, ts), first = primary(s, ts), tel = venue.phones[0], wa = waLink(msg);
+    const place = fit.place;
+    $('.fit', dialog).textContent = fit.better || !fit.chosen ? fit.chosen ? fit.why : place && !fit.many ? `Подойдёт «${fit.title}». ${fit.why}` : fit.why
       : fit.confirm && !place?.max ? `«${place.name}»: вместит ли всех, администратор скажет при брони.` : fit.why;
-    $('.money', dialog).innerHTML = money(s).map(m => `<div><dt>${m.label}</dt><dd>${m.value}</dd></div>`).join('');
-    $('.ready', dialog).textContent = msg;
+    $('.money', dialog).innerHTML = money(s).map(m => `<div><dt>${m.label}</dt><dd>${m.value}</dd>${m.note ? `<dd class="aside">${m.note}</dd>` : ''}</div>`).join('');
+    $('.ready', dialog).textContent = msg.replace(/(\d) (?=[а-яё])/g, '$1\u00a0').replace(/(^|\s)(в|во|к|с|на|до) /gm, '$1$2\u00a0');
+    if (copied && copied !== msg) { copied = ''; $('.confirm', dialog).textContent = PLEDGE; }
     const call = `<a class="go" data-go="call" href="tel:${tel.tel}">Позвонить ${tel.label.replace(/ /g, '\u00a0')}</a>`;
     const direct = `<a class="go" data-go="direct" href="${venue.instagram.direct}" target="_blank" rel="noopener">Скопировать и\u00a0открыть Direct</a>`;
     const chat = wa ? `<a class="go" data-go="wa" href="${wa}" target="_blank" rel="noopener">Написать в\u00a0WhatsApp</a>` : '';
@@ -99,16 +100,19 @@ export function createBooking(dialog, { speak }) {
   }
   function render() { say(); tell(); }
 
+  const BY_HAND = 'Выделите сообщение и\u00a0скопируйте';
+  function take(tell) {
+    const msg = message(s, Date.now());
+    copy(msg).then(ok => { copied = msg; tell(ok); speak(ok ? 'Сообщение скопировано' : BY_HAND); });
+  }
   acts.addEventListener('click', e => {
     const a = e.target.closest('[data-go="direct"]');
     if (!a) return;
-    copy(text(Date.now()));                        // успевает до перехода по ссылке
-    $('.confirm', dialog).textContent = 'Сообщение скопировано, вставьте его в\u00a0Direct. Бронь действует, когда администратор её подтвердит.';
-    speak('Сообщение скопировано');
+    take(ok => { $('.confirm', dialog).textContent = ok ? `Сообщение скопировано, вставьте его в\u00a0Direct. ${PLEDGE}` : `${BY_HAND}. ${PLEDGE}`; });   // успевает до перехода по ссылке
   });
   dialog.addEventListener('click', e => {
     const c = e.target.closest('.just-copy');
-    if (c) { copy(text(Date.now())); c.textContent = 'Скопировано'; speak('Сообщение скопировано'); clearTimeout(done); done = setTimeout(() => { c.textContent = 'Скопировать сообщение'; }, 2400); }
+    if (c) take(ok => { c.textContent = ok ? 'Скопировано' : BY_HAND; clearTimeout(done); done = setTimeout(() => { c.textContent = 'Скопировать сообщение'; }, 2400); });
     if (e.target === dialog || e.target === scroller) close();
   });
   $('.wishes', dialog).addEventListener('change', () => { s.wishes = venue.wishes.filter(w => $(`.wishes [value="${w.id}"]`, dialog).checked).map(w => w.text); tell(); });
@@ -147,7 +151,7 @@ export function createBooking(dialog, { speak }) {
     const key = panel; panel = ''; paper.classList.remove('picking');
     pick.hidden = true; pick.innerHTML = ''; sum.hidden = false;
     render();
-    if (back) $(`.slot[data-key="${key}"]`, phrase)?.focus({ preventScroll: true }) ?? $('.slot[data-key="when"]', phrase).focus({ preventScroll: true });
+    if (back) ($(`.slot[data-key="${key}"]`, phrase) || $('.slot[data-key="when"]', phrase)).focus({ preventScroll: true });
     if (scroller.scrollTop > 0) scroller.scrollTo({ top: 0, behavior: quiet() ? 'instant' : 'smooth' });
   }
   // Если выбор не помещается на экран, билет сам подъезжает
@@ -157,7 +161,7 @@ export function createBooking(dialog, { speak }) {
   }
   function countUp(d) {
     s.people = Math.min(MANY, Math.max(2, s.people + d));
-    $('.big-n', pick).innerHTML = s.people >= MANY ? '30<small>+</small>' : s.people;
+    $('.big-n', pick).innerHTML = s.people >= MANY ? '<small>больше</small>30' : s.people;
     $('.big-n', pick).setAttribute('aria-label', `${s.people >= MANY ? 'больше 30' : s.people} ${plural(s.people, 'гость', 'гостя', 'гостей')}`);
     $('.slide', pick).value = s.people;
     $('.slide', pick).style.setProperty('--f', (s.people - 2) / (MANY - 2));
@@ -168,12 +172,12 @@ export function createBooking(dialog, { speak }) {
   phrase.addEventListener('click', e => { const b = e.target.closest('.slot'); if (b) showPanel(b.dataset.key); });
   pick.addEventListener('click', e => {
     const b = e.target.closest('[data-step]');
-    if (b) countUp(+b.dataset.step);
+    if (b) { counted = true; countUp(+b.dataset.step); }
     if (e.target.closest('.ok')) hidePanel(true);
   });
   pick.addEventListener('input', e => {
     const t = e.target, v = t.value;
-    if (t.type === 'range') { s.people = +v; countUp(0); return; }
+    if (t.type === 'range') { counted = true; s.people = +v; countUp(0); return; }
     if (t.name === 'date') {
       if (v === 'now') { s.date = nightNow(Date.now()); s.time = 'now'; }
       else {
@@ -183,7 +187,7 @@ export function createBooking(dialog, { speak }) {
       }
     }
     if (t.name === 'time') s.time = v;
-    if (t.name === 'occasion') { s.occasion = v; if (v === 'duo') s.people = 2; }
+    if (t.name === 'occasion') { s.occasion = v; if (v === 'duo') { s.people = 2; counted = true; } }
     if (t.name === 'place') s.place = v || null;
     render();
   });
@@ -197,12 +201,10 @@ export function createBooking(dialog, { speak }) {
     s = { ...initial(ts), ...(s && { people: s.people, date: s.date, time: s.time, occasion: s.occasion, place: s.place, wishes: s.wishes }) };
     if (s.date < nightNow(ts) || (s.time === 'now' && !canComeNow(ts)) || (s.time !== 'now' && !timesFor(s.date, ts).includes(s.time))) Object.assign(s, { date: initial(ts).date, time: initial(ts).time });
     if (s.time !== 'now' && !timesFor(s.date, ts).includes(s.time)) s.time = timesFor(s.date, ts)[0] || 'now';
-    if (preset.place) {
-      s.place = preset.place;
-      const p = placeById(s.place);
-      if (p?.max && s.people > p.max) s.people = p.max;
-      if (p?.min && s.people < p.min) s.people = p.min;
-    }
+    if (preset.place) s.place = preset.place;
+    if (preset.pick === 'place') s.place = null;
+    // Число гостей меняет только сам гость. Пока он его не трогал, начинаем с числа, которое помещается в кабинку
+    if (!counted) s.people = Math.min(initial(ts).people, placeById(s.place)?.max || MANY);
     if (preset.occasion) s.occasion = preset.occasion;
     from = opener; panel = ''; paper.classList.remove('picking'); pick.hidden = true; sum.hidden = false;
     render();
@@ -212,7 +214,7 @@ export function createBooking(dialog, { speak }) {
     document.documentElement.classList.add('held');
     api.isOpen = true;
     setTimeout(() => { if (api.isOpen) api.covers = true; }, 900);
-    $('.slot', phrase).focus({ preventScroll: true });
+    if (preset.pick) showPanel(preset.pick); else $('.slot', phrase).focus({ preventScroll: true });
     try { history.pushState({ book: 1 }, ''); pushed = true; } catch { pushed = false; }
   }
   function close(viaBack) {

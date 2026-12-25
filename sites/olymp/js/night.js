@@ -17,7 +17,6 @@ export const nightNow = ts => iso(ts);                          // до 06:00 е
 export const addDays = (d, k) => iso(Date.parse(d + 'T00:00Z') + k * DAY);
 export const dow = d => new Date(d + 'T00:00Z').getUTCDay();
 export const dayMonth = d => `${+d.slice(8)}\u00a0${MON[+d.slice(5, 7) - 1]}`;
-export const weekday = d => NOM[dow(d)];
 
 // day: 06:00–17:59, evening: 18:00–21:59, late: 22:00–23:59, after: 00:00–04:29, last: 04:30–05:59
 export function phase(ts) {

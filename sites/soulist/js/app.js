@@ -1,12 +1,13 @@
 // Главный файл: один холст на весь сайт, а прокрутка говорит ему, что сейчас на сцене.
 import { clamp, lerp, seg, smooth, outCubic, damp, onFrame, onResize, reduce, view } from './core.js';
 import { venue } from './venue.js';
-import { status, isOpen } from './night.js';
+import { status } from './night.js';
 import { copy } from './request.js';
 import { Lit } from './lit.js';
 import { createCabins } from './cabins.js';
 import { createBooking } from './booking.js';
 
+document.documentElement.classList.add('js');       // если встроенный скрипт страницы запрещён или уже сдался
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const VELVET = [.64, .063, .247], BEAM = [1, .9, .77];
 const style = (el, k, v) => { if (el['$' + k] !== v) { el['$' + k] = v; el.style[k] = v; } };
@@ -16,21 +17,21 @@ const speak = text => { live.textContent = ''; setTimeout(() => { live.textConte
 /* ---------- сведения из venue.js ---------- */
 $$('[data-v]').forEach(e => { if (typeof venue[e.dataset.v] === 'string') e.textContent = venue[e.dataset.v]; });
 $$('[data-phone]').forEach(a => { const p = venue.phones[a.dataset.phone]; if (p) { a.textContent = p.label.replace(/ /g, '\u00a0'); a.href = 'tel:' + p.tel; } else a.remove(); });
+$('[data-ring]').href = 'tel:' + venue.phones[0].tel; $('[data-ring] span').textContent = venue.phones[0].label.replace(/ /g, '\u00a0');
 $$('[data-insta]').forEach(a => { a.textContent = venue.instagram.label; a.href = venue.instagram.url; });
 function clock() {
-  const now = Date.now(), text = status(now);
+  const text = status(Date.now());
   $$('[data-status]').forEach(e => { if (e.textContent !== text) e.textContent = text; });
-  $('[data-hours]').textContent = isOpen(now) ? 'Поём до\u00a006:00' : 'Поём с\u00a018:00 до\u00a006:00';
-  document.documentElement.classList.toggle('open-now', isOpen(now));
 }
 clock(); setInterval(clock, 20000); addEventListener('visibilitychange', clock);
 
 $$('[data-copy]').forEach(b => {
   const was = b.textContent;
   b.addEventListener('click', () => {
-    const ok = copy(venue[b.dataset.copy].replace(/\u00a0/g, ' '));
-    b.textContent = ok ? 'Адрес скопирован' : 'Выделите адрес и скопируйте';
-    speak(b.textContent);
+    copy(venue[b.dataset.copy].replace(/\u00a0/g, ' ')).then(ok => {
+      b.textContent = ok ? 'Адрес скопирован' : 'Выделите адрес и\u00a0скопируйте';
+      speak(b.textContent);
+    });
     clearTimeout(b.timer); b.timer = setTimeout(() => { b.textContent = was; }, 2600);
   });
 });
@@ -39,7 +40,7 @@ $$('[data-copy]').forEach(b => {
 const booking = createBooking($('#book'), { speak });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-book]');
-  if (b) booking.open({ place: b.dataset.place, occasion: b.dataset.occasion }, b);
+  if (b) booking.open({ place: b.dataset.place, occasion: b.dataset.occasion, pick: b.dataset.pick }, b);
 });
 
 /* ---------- слова и свет ---------- */
@@ -60,7 +61,7 @@ const lines = $$('.line').map(el => ({ el, lit: new Lit(el, { r: .5, min: 150 })
 const sweeps = $$('[data-lit]').map(el => ({ el, lit: new Lit(el, { r: .55 }) }));
 const half = new Lit($('#half'), { r: .6 }), yours = new Lit($('#yours'), { r: .55 });
 const fifty = new Lit($('.fifty .num'), { r: .5 }), ten = new Lit($('.ten .num'), { r: .5 });
-const act = $('.act'), cabEl = $('#cabins'), party = $('.party'), door = $('.door'), notice = $('.notice'), exit = $('.exit'), foot = $('.foot'), grand = $('.grand'), ticket = $('.ticket');
+const act = $('.act'), cabEl = $('#cabins'), party = $('.party'), door = $('.door'), notice = $('.notice'), exit = $('.exit'), foot = $('.foot'), grand = $('.grand'), ticket = $('.ticket'), wants = $('.party .when'), rest = $('.rest'), bills = $('.gallery'), price = $('.price');
 
 /* ---------- размеры ---------- */
 const scene = $('#scene'), veil = $('#veil'), canvas = $('#cloth');
@@ -70,7 +71,7 @@ const flat = (el, root) => { let x = 0, y = 0, e = el; while (e && e !== root) {
 let stage = null, woven = false;
 onResize(() => {
   G.W = scene.clientWidth; G.H = scene.clientHeight;
-  G.wide = G.W >= 900; G.low = !G.wide && G.H / G.W < 1.95 ? .82 : 1;
+  G.wide = G.W >= 900 || view.wide; G.low = !G.wide && G.H / G.W < 1.95 ? .82 : 1;
   word.sy = parseFloat(getComputedStyle(wordEl).getPropertyValue('--sy')) || 1;
   fifty.sy = parseFloat(getComputedStyle(fifty.el).getPropertyValue('--sy')) || 1;
   fifty.r = G.wide ? .3 : .46;
@@ -80,9 +81,10 @@ onResize(() => {
   G.word = flat(ink, $('.act .stage')); G.word.sy = word.sy;
   letters.forEach(l => { l.c = l.el.offsetLeft + l.el.offsetWidth / 2; });
   sweeps.forEach(s => { s.box = box(s.el); });
-  G.fifty = flat(fifty.el, party); G.grand = flat(grand, $('.exit .stage'));
+  G.fifty = flat(fifty.el, party); G.grand = flat(grand, $('.exit .stage')); G.yours = flat($('#yours'), $('.exit .stage'));
   G.ten = box(ten.el); G.notice = flat(notice, door);
   G.docH = document.documentElement.scrollHeight;
+  aside();
   stage?.size(G.W, G.H, view.dpr);
   weave(); carve();
 });
@@ -102,7 +104,7 @@ function weave() {
   for (const l of letters) c.fillText(l.text, pad + l.el.offsetLeft, pad + base);
   const box = { x: G.word.x - pad, y: at + (G.word.y - pad - at) * sy, w, h };
   stage.word(sheet, box);
-  if (!woven) { woven = true; ink.classList.add('woven'); }
+  if (!woven) { woven = true; ink.classList.add('woven'); style(ink, 'opacity', ''); }
 }
 
 // «−50%» прорезано в темноте, и в прорези видно освещённый бархат. Форма букв снимается с обычной вёрстки.
@@ -134,7 +136,7 @@ const move = (x, y, hold) => {
   if (!fresh && S.open < .9 && dark < .98) stage?.touch(x, y, dx, dy);
 };
 if (!reduce) {
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') move(e.clientX, e.clientY, 4000); }, { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) move(e.clientX, e.clientY, 4000); }, { passive: true });
   for (const n of ['touchstart', 'touchmove']) addEventListener(n, e => { const p = e.touches[0]; if (p) move(p.clientX, p.clientY, 2200); }, { passive: true });
 }
 
@@ -144,13 +146,14 @@ const cabins = createCabins(cabEl);
 let start = 0, Y = view.y, dark = 0, black = 0, blackTo = 0;
 const spot = { x: 0, y: 0, k: 0, iris: 1 };
 const bez = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
-const DUR = 3;                                     // сколько секунд луч ищет слово
+const DUR = 2.1;                                   // сколько секунд луч ищет слово
+const DIM = .6;                                    // слова, до которых луч ещё не дошёл
 
 function heroSpot(t, dt) {
   const { W, H } = G, w = G.word, cy = w.y + w.h * .52, age = start ? t - start : 0;
-  const e = smooth(clamp((age - .2) / DUR));
-  if (age > DUR + .2) {
-    const a = age - DUR - .2, m = smooth(clamp(a / 3));
+  const e = smooth(clamp((age + .15) / (DUR + .15)));
+  if (age > DUR) {
+    const a = age - DUR, m = smooth(clamp(a / 3));
     let tx = W * (.56 + .3 * Math.sin(a * .42) * m), ty = cy - w.h * (.1 + .32 * Math.sin(a * .29) * m);
     if (performance.now() < hand.until) { tx = hand.x; ty = hand.y; }
     const f = clamp(a / 1.2);
@@ -158,9 +161,9 @@ function heroSpot(t, dt) {
     // за занавесом кто-то проходит: по ткани бежит мягкая волна
     const u = ((a + 7.6) % 9) / 1.7;
     if (u < 1 && S.open < .02) stage?.touch(W * lerp(.12, .9, u), H * (.44 + .1 * Math.sin(a * .7)), 7 * dt * 60 * Math.sin(u * Math.PI), 0);
-  } else { spot.x = bez(W * 1.02, W * .5, -W * .3, W * .56, e); spot.y = bez(H * .02, H * .4, cy + H * .02, cy - w.h * .1, e); }
-  spot.k = smooth(clamp((age - .1) / .8));
-  spot.iris = lerp(1.3, 1, smooth(clamp((age - .6) / DUR)));
+  } else { spot.x = bez(W * .86, W * .5, -W * .3, W * .56, e); spot.y = bez(H * .2, H * .42, cy + H * .02, cy - w.h * .1, e); }
+  spot.k = lerp(.55, 1, smooth(clamp(age / .45)));
+  spot.iris = lerp(1.25, 1, smooth(clamp((age - .4) / DUR)));
 }
 
 function drawHero(p, dt) {
@@ -168,7 +171,7 @@ function drawHero(p, dt) {
   // Луч прошёл, а буквы за ним остаются тёплыми
   const heat = x => p > .02 ? 1 : smooth(clamp(1 - Math.abs(x - spot.x) / (w.w * .3)) * clamp(1.25 - Math.abs(spot.y - cy) / (H * .3)) * spot.k);
   S.word.k = 1 - smooth(seg(p, .2, .36));
-  if (woven) for (let i = 0; i < HOT; i++) { const v = heat(w.x + w.w * i / (HOT - 1)); hot[i] = p > .02 ? damp(hot[i], 1, 4, dt) : Math.max(hot[i], v); }
+  if (woven) for (let i = 0; i < HOT; i++) { const v = heat(w.x + w.w * i / (HOT - 1)); hot[i] = p > .02 ? damp(hot[i], 1, 4, dt) : Math.max(hot[i], v, age > DUR - .5 ? damp(hot[i], .85, 1.3, dt) : 0); }
   else {
     const side = G.wide ? .16 : .12, gather = lerp(1, side * 2, o), lx = spot.x - w.x;
     word.light(lx, (spot.y - cy) / w.sy + w.h / 2, spot.k * (1 - smooth(seg(p, .015, .075))));
@@ -182,15 +185,15 @@ function drawHero(p, dt) {
   }
   const go = smooth(seg(p, .015, .09));
   style(under, 'opacity', (1 - go).toFixed(3)); style(under, 'transform', `translate3d(0,${(-go * 40).toFixed(1)}px,0)`);
-  style(you, 'opacity', lerp(.35, 1, smooth(clamp((age - DUR + .4) / 1.1))).toFixed(3));
-  style(about, 'opacity', lerp(.35, 1, smooth(clamp((age - DUR + .1) / 1.1))).toFixed(3));
+  style(you, 'opacity', lerp(DIM, 1, smooth(clamp((age - .75) / .8))).toFixed(3));
+  style(about, 'opacity', lerp(DIM, 1, smooth(clamp((age - 1.05) / .8))).toFixed(3));
   style(hero, 'visibility', p > .45 ? 'hidden' : 'visible');
   style(mark, 'opacity', smooth(seg(p, .2, .34)).toFixed(3));
-  style(topline, 'opacity', lerp(.35, 1, smooth(clamp((age - 1) / 2))).toFixed(3));
+  style(topline, 'opacity', lerp(DIM, 1, smooth(clamp(age / .9))).toFixed(3));
 }
 
 // Когда какая строка в луче: появилась, ушла. Следующая выходит, только когда предыдущая уже ушла
-const CUES = [[.36, .48], [.59, .715], [.79, 2], [.87, 2]];
+const CUES = [[.36, .455], [.6, .69], [.865, 2], [.91, 2]];
 function drawLines(p) {
   lines.forEach((l, i) => {
     const [a, b] = CUES[i], q = seg(p, a, a + .11), inn = smooth(seg(p, a - .01, a + .07)), out = smooth(seg(p, b, b + .065));
@@ -207,12 +210,20 @@ function drawLines(p) {
 const HEAD = .902;
 function setMic(x, headY, h) { S.mic.x = x; S.mic.h = h; S.mic.y = headY + HEAD * h; }
 // Три плана: общий, крупный, снова общий. Наезд идёт с постоянной скоростью, как у камеры
-const SHOTS = { phone: [[.5, .385, .46], [.64, .385, .46], [.4, .56, 2], [.68, .44, .34]], wide: [[.5, .3, .62], [.7, .3, .62], [.34, .47, 1.9], [.72, .3, .6]] };
+const SHOTS = { phone: [[.5, .385, .46], [.64, .42, .46], [.4, .56, 2], [.68, .44, .34]], wide: [[.5, .3, .62], [.7, .3, .62], [.34, .47, 1.9], [.72, .3, .6]] };
 function camera(p) {
   const { W, H } = G, s = SHOTS[G.wide ? 'wide' : 'phone'], low = G.low;
-  const a = smooth(seg(p, .26, .42)), b = smooth(seg(p, .48, .66)), c = smooth(seg(p, .72, .88));
-  const at = i => lerp(lerp(lerp(s[0][i], s[1][i], a), s[2][i], b), s[3][i], c), zoom = Math.exp(lerp(lerp(Math.log(s[0][2] * low), Math.log(s[2][2]), b), Math.log(s[3][2] * low), c));
+  const a = smooth(seg(p, .26, .42)), b = smooth(seg(p, .465, .65)), c = smooth(seg(p, .73, .92));
+  // вбок фигура уходит раньше, чем кончается наезд: строка выходит уже на свободное место
+  const bx = smooth(seg(p, .465, .61)), cx = smooth(seg(p, .73, .86));
+  const at = i => lerp(lerp(lerp(s[0][i], s[1][i], a), s[2][i], i ? b : bx), s[3][i], i ? c : cx), zoom = Math.exp(lerp(lerp(Math.log(s[0][2] * low), Math.log(s[2][2]), b), Math.log(s[3][2] * low), c));
   setMic(W * at(0), H * (at(1) + (low < 1 ? c * .055 : 0)), H * zoom);
+}
+
+// Микрофон в финале: правее кнопки на широком экране, под словами на узком
+function finale(near) {
+  const { W, H, grand: b, yours: y } = G, h = H * (G.wide ? .6 : .42 * G.low) * near;
+  return [G.wide ? Math.max(W * .3, b.x + b.w + H * .1) : W * .3, G.wide ? H * .3 : Math.max(H * .4, y.y + y.h + h * .13), h];
 }
 
 function frame(t, dt) {
@@ -223,7 +234,7 @@ function frame(t, dt) {
   black = damp(black, blackTo, 5, dt);
   const run = Math.max(1, G.act.h - G.act.stage), p = clamp((Y - G.act.y) / run);
   const cab = smooth(seg(Y, G.cab.y - H * .85, G.cab.y - H * .1)), away = smooth(seg(Y, G.party.y - H * (carved ? 1.05 : .8), G.party.y - H * (carved ? .64 : .15)));
-  const back = smooth(seg(Y, G.exit.y - H * .75, G.exit.y - H * .05)), close = smooth(seg(Y, G.exit.y + (G.exit.h - G.exit.stage) * .55, G.docH - H));
+  const back = smooth(seg(Y, G.exit.y - H * .95, G.exit.y - H * .25)), pin = seg(Y, G.exit.y - H * .25, G.docH - H), shut = seg(Y, G.exit.y + (G.exit.h - G.exit.stage) * .06, Math.min(G.docH - H * 1.05, G.foot.y - H * .3)), close = lerp(shut, smooth(shut), .5);
 
   const inside = carved && Y >= G.party.y - H * .64 && Y < G.exit.y - H;
   S.cut.k = 0; S.hem = 0;
@@ -240,13 +251,14 @@ function frame(t, dt) {
     S.open = smooth(seg(p, .06, .46));
     if (p < .62 || hero.$visibility !== 'hidden') drawHero(p, dt);
     if (Y < G.act.y + G.act.h) drawLines(p);
-    const wake = smooth(clamp((t - start) / 2.4)), stageLight = smooth(seg(p, .2, .5));
+    const wake = smooth(clamp((t - start + .5) / 2.2)), stageLight = smooth(seg(p, .2, .5));
     S.side = 1; S.ray = lerp(.05, .024, smooth(clamp((t - start - 1) / 3)));
     S.beam = smooth(seg(p, .03, .13)) * lerp(1, .9, cab);
     S.house = lerp(lerp(.1, .3, wake), .2, stageLight);
     camera(p);
-    // Микрофон уезжает вверх вместе со словами, как декорация на тросах, а луч остаётся и находит афишу
-    S.mic.lift = Math.max(0, Y - G.act.y - run); S.mic.dx = 0;
+    // Микрофон остаётся на месте и гаснет: луч уходит от него к афише
+    const gone = seg(Y, G.act.y + run + H * .03, G.act.y + run + H * .42);
+    S.mic.lit = 1 - .7 * smooth(gone); S.mic.k = 1 - smooth(seg(gone, .08, .85)); S.mic.dx = 0;
     if (cab) { const x = lerp(S.mic.x, cabins.cx, cab); S.mic.dx = S.mic.x - x; S.mic.x = x; }
     S.spot.x = spot.x; S.spot.y = spot.y; S.spot.r = Math.max(W * (G.wide ? .27 : .52), H * .24) * spot.iris;
     S.spot.k = spot.k * (1 - smooth(seg(p, .08, .3))) * 1.15;
@@ -255,13 +267,16 @@ function frame(t, dt) {
     // Ваш выход: тот же луч, но с другой стороны
     S.side = -1; S.ray = .024; S.word.k = 0;
     S.open = 1 - close; S.beam = back * (1 - smooth(seg(close, .1, .75))); S.house = lerp(.2, .28, close);
-    setMic(W * (G.wide ? .3 : .3), H * (G.wide ? .3 : G.low < 1 ? .46 : .4), H * (G.wide ? .6 : .42 * G.low)); S.mic.lift = S.mic.dx = 0;
+    // камера всё время понемногу идёт к микрофону
+    setMic(...finale(lerp(.96, 1.3, pin))); S.mic.dx = 0;
+    // на телефоне слова поднимаются мимо микрофона, поэтому он выходит из темноты после них
+    S.mic.lit = S.mic.k = G.wide ? 1 : smooth(seg(Y, G.exit.y - H * .24, G.exit.y - H * .03));
     const gx = G.grand.x + G.grand.w / 2, gy = G.grand.y + G.grand.h / 2 + Math.min(0, G.exit.y + G.exit.h - G.exit.stage - Y);
     const f = smooth(seg(close, .25, .9)), free = f > .7 && performance.now() < hand.until, sx = lerp(gx, W * .5 + Math.sin(t * .4) * W * .2, f), sy = lerp(gy, H * .42 + Math.sin(t * .3) * H * .1, f);
     spot.x = damp(spot.x, free ? hand.x : sx, 2.4, dt); spot.y = damp(spot.y, free ? hand.y : sy, 2.4 + 5 * (1 - f), dt); spot.k = back;
     S.spot.x = spot.x; S.spot.y = spot.y; S.spot.r = Math.max(W * (G.wide ? .2 : .42), H * .2); S.spot.k = back * lerp(.85, 1.05, f);
     for (let i = 0; i < 3; i++) { S.tint[i] = VELVET[i]; S.gel[i] = BEAM[i]; }
-    const q = smooth(seg(Y, G.exit.y - H * .45, G.exit.y + H * .1));
+    const q = smooth(seg(Y, G.exit.y - H * .75, G.exit.y - H * .1));
     yours.warm(lerp(.4, .92, q)); yours.light(lerp(-.3, .6, q) * yours.w + Math.sin(t * .4) * yours.w * .08, yours.h * .5, 1);
   }
   dark = clamp(Math.max(inside ? 1 - smooth(seg(Y, G.party.y - H * .64, G.party.y - H * .59)) : away * (1 - back), black));
@@ -295,15 +310,32 @@ function frame(t, dt) {
 }
 
 /* ---------- билет внизу ---------- */
-let came = false;
+// Билет не ложится на слова, которые читают, и не спорит с большими кнопками: он отходит чуть раньше,
+// чем они до него доедут. Здесь считаются отрезки страницы, над которыми его нет.
+function aside() {
+  const x = ticket.offsetLeft, w = ticket.offsetWidth, h = ticket.offsetHeight, low = innerHeight - ticket.offsetTop - h, list = [];
+  const keep = (b, early, always) => { if (always || (b.x < x + w + 20 && b.x + b.w > x - 20)) list.push([b.y - early, b.y + b.h + 20]); };
+  keep(box($('.cap', bills)), G.wide ? 60 : 110, true); keep(box(price), 40); keep(box(wants), 30); keep(box(rest), 40);
+  keep({ ...G.notice, y: G.door.y + G.notice.y }, 90, true);
+  if (G.wide) { keep(box($('#yours')), 40); keep(box($('.fifty')), 60); }
+  list.push([G.exit.y + G.grand.y - 220, 1e9]);
+  list.sort((a, b) => a[0] - b[0]);
+  G.words = list.reduce((all, z) => { const p = all.at(-1); if (p && z[0] - p[1] < h + 120) p[1] = Math.max(p[1], z[1]); else all.push(z); return all; }, []);
+  G.tick = { h, low };
+}
+let came = false, was = view.y, then = 0, rush = 0;
 function tickets(t) {
-  came ||= view.y > 40 || (start && t - start > (reduce ? 0 : 2.9));
-  const y = G.exit.y + G.grand.y + Math.max(0, Math.min(view.y - G.exit.y, G.exit.h - G.exit.stage)), seen = y + G.grand.h > view.y + 20 && y < view.y + view.h - 30;
-  const on = came && !seen && !booking.isOpen;
+  came ||= view.y > 40 || (start && t - start > (reduce ? 0 : 2.2));
+  // чем быстрее листают, тем раньше билет отходит
+  const dt = Math.max(.004, t - then); then = t;
+  rush = damp(rush, clamp((view.y - was) / dt, -2400, 2400), 14, Math.min(dt, .05)); was = view.y;
+  const low = view.y + view.h - G.tick.low, b = low + Math.max(0, rush) * .15, a = low - G.tick.h + Math.min(0, rush) * .15;
+  const on = came && !booking.isOpen && !G.words.some(z => z[0] < b && z[1] > a);
   if (on !== tickets.on) { tickets.on = on; ticket.classList.toggle('in', on); ticket.inert = !on; }
 }
 
 /* ---------- спокойный режим: готовые неподвижные картины ---------- */
+// Картина стоит на своём месте страницы и едет вместе с ней, поэтому слова не наезжают на микрофон.
 let pose = '', posing = 0;
 function still(t) {
   const { W, H } = G, mid = view.y + H * .55;
@@ -316,10 +348,12 @@ function still(t) {
   clearTimeout(posing);
   if (at === 'dark') return;
   posing = setTimeout(() => {
-    const hall = at !== 'hero' && at !== 'foot', cab = at.startsWith('cabins');
+    const hall = at !== 'hero' && at !== 'foot', cab = at.startsWith('cabins'), top = { hero: 0, exit: G.exit.y, foot: G.docH - H }[at];
+    scene.style.position = top == null ? 'fixed' : 'absolute'; scene.style.top = (top || 0) + 'px';
     S.t = 4; S.dt = 0; S.open = hall ? 1 : 0; S.beam = hall ? 1 : 0; S.house = .3; S.word.k = at === 'hero' ? 1 : 0; S.side = at === 'exit' ? -1 : 1;
     S.mic.k = hall && !cab ? 1 : 0;
-    setMic(cab ? cabins.cx : W * (at === 'exit' ? .3 : .78), H * (G.wide ? .3 : .42), H * (G.wide ? .6 : .42 * G.low));
+    if (at === 'exit') setMic(...finale(1));
+    else setMic(cab ? cabins.cx : W * (G.wide ? .78 : .8), H * (G.wide ? .3 : .42), H * (G.wide ? .6 : .42 * G.low));
     S.spot = { x: W * .56, y: at === 'hero' ? G.word.y + G.word.h * .45 : H * .4, r: Math.max(W * (G.wide ? .3 : .55), H * .24), k: hall ? 0 : 1.1 };
     S.tint = cab ? [...cabins.tint] : [...VELVET]; S.gel = cab ? [...cabins.gel] : [...BEAM];
     stage?.draw(S);
@@ -335,22 +369,37 @@ function calm() {
 /* ---------- на бис: свет гаснет, занавес уже закрыт, вечер начинается сначала ---------- */
 $('.encore').addEventListener('click', e => {
   e.preventDefault();
-  const again = () => { scrollTo({ top: 0, behavior: 'instant' }); Y = 0; letters.forEach(l => { l.warm = 0; }); hot.fill(0); start = performance.now() / 1000 + .15; spot.k = 0; blackTo = 0; wordEl.tabIndex = -1; wordEl.focus({ preventScroll: true }); };
+  const again = () => { scrollTo({ top: 0, behavior: 'instant' }); Y = 0; letters.forEach(l => { l.warm = 0; }); hot.fill(0); start = performance.now() / 1000 + .15; spot.k = 0; blackTo = 0; wordEl.tabIndex = -1; setTimeout(() => wordEl.focus({ preventScroll: true }), 120); };
   if (reduce) return again();
   blackTo = 1; setTimeout(again, 800);
 });
 
 /* ---------- подъём ---------- */
 const wait = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]);
+// Буквы возвращаются в обычную вёрстку: холст пока пуст
+function unweave() {
+  woven = carved = false;
+  ink.classList.remove('woven'); fifty.el.classList.remove('carved');
+}
+async function plain() {
+  const { createFallback } = await import('./fallback.js');
+  canvas.remove(); stage = createFallback(scene); stage.size(G.W, G.H, view.dpr); pose = '';
+}
 async function raise() {
   let made = null;
   try {
     const { createStage } = await import('./stage.js');
     made = createStage(canvas);
   } catch (e) { made = null; }
-  if (!made) { const { createFallback } = await import('./fallback.js'); canvas.remove(); made = createFallback(scene); }
+  if (!made) return plain();
   stage = made;
   stage.size(G.W, G.H, view.dpr);
+  // Телефон отобрал видеопамять: ждём её две секунды на глазах у гостя, потом ставим простой занавес
+  let left = 0;
+  const later = () => { left = setTimeout(() => document.hidden ? later() : plain(), 2000); };
+  canvas.addEventListener('webglcontextlost', () => { unweave(); canvas.style.visibility = 'hidden'; later(); });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(left); canvas.style.visibility = ''; weave(); carve(); pose = ''; });
+  weave(); carve();
 }
 await wait(Promise.all([raise(), document.fonts.ready]), 2500);
 weave(); carve();

@@ -12,7 +12,12 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Олимп. Твоя вершина звучания">
 <meta property="og:description" content="Караоке в Бишкеке. Семь кабинок с именами греческих богов. Каждый день с 18:00 до 06:00.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/touch.png">
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/page.css">
@@ -31,15 +36,16 @@
     <div class="ground" aria-hidden="true"></div>
     <h1 class="word"><span class="vh">Олимп, караоке в Бишкеке</span><span class="word__in" aria-hidden="true"><i>О</i><i>Л</i><i>И</i><i>М</i><i>П</i></span></h1>
     <div class="flood" aria-hidden="true"></div>
+    <div class="blaze" aria-hidden="true"></div>
     <div class="wheel" aria-hidden="true"></div>
     <p class="past"><span>Неделя</span> <span>позади.</span></p>
     <p class="cry"><span>Можно</span> <span>шуметь.</span></p>
     <canvas class="scene" aria-hidden="true"></canvas>
 
     <div class="hero">
-      <div class="hero__slot"><noscript><img class="flat" src="img/plate.svg" width="600" height="600" alt=""></noscript></div>
+      <div class="hero__slot"><noscript><img class="flat" src="img/plate.webp" width="900" height="900" alt=""></noscript></div>
       <button class="tap tap--hero" type="button" aria-label="Разбить тарелку"></button>
-      <svg class="arc" viewBox="-120 -120 240 240" aria-hidden="true"><path id="arc" d="M-117 0A117 117 0 0 0 117 0" fill="none"/><text text-anchor="middle"><textPath href="#arc" startOffset="54.5%" class="arc__t">Тарелку можно разбить</textPath></text></svg>
+      <svg class="arc" viewBox="-120 -120 240 240" aria-hidden="true"><path id="arc" d="M-117 0A117 117 0 0 0 117 0" fill="none"/><text text-anchor="middle"><textPath href="#arc" startOffset="50%" class="arc__t">Тарелку можно разбить</textPath></text></svg>
       <button class="sound" type="button" aria-pressed="false"><svg viewBox="0 0 34 26" aria-hidden="true"><path class="sound__box" d="M2 9H8L17 2V24L8 17H2Z"/><path class="sound__off" d="M22 9L31 18M31 9L22 18"/><path class="sound__on" d="M21.5 8.5A6.5 6.5 0 0 1 21.5 17.5M25.5 4A12.5 12.5 0 0 1 25.5 22"/></svg><span>Звук</span></button>
       <p class="hero__cry">Твоя вершина звучания</p>
       <p class="hero__what">Караоке в&nbsp;Бишкеке. Семь кабинок с&nbsp;именами греческих богов.</p>
@@ -55,7 +61,7 @@
         <h3><span>Аполлон</span></h3>
         <div class="god__more">
           <p class="god__line">Покровитель певцов. Кабинка маленькая, примерно на&nbsp;четверых.</p>
-          <p class="god__fact">Депозит пт–сб <b>10&nbsp;000&nbsp;сом</b></p>
+          <p class="god__fact"><span>Депозит пт–сб <b>10&nbsp;000&nbsp;сом</b></span></p>
           <button class="btn" type="button" data-book data-place="apollo">Выбрать Аполлона</button>
         </div>
       </article>
@@ -64,7 +70,7 @@
         <h3><span>Афродита</span></h3>
         <div class="god__more">
           <p class="god__line">Сюда приходят с&nbsp;подругами и&nbsp;в&nbsp;платьях.</p>
-          <p class="god__fact">Депозит пт–сб <b>15&nbsp;000&nbsp;сом</b></p>
+          <p class="god__fact"><span>Депозит пт–сб <b>15&nbsp;000&nbsp;сом</b></span></p>
           <button class="btn" type="button" data-book data-place="aphrodite">Выбрать Афродиту</button>
         </div>
       </article>
@@ -73,7 +79,7 @@
         <h3><span>Афина</span></h3>
         <div class="god__more">
           <p class="god__line">Мудрая. Берёт микрофон ровно на&nbsp;припеве.</p>
-          <p class="god__fact">Депозит пт–сб <b>15&nbsp;000&nbsp;сом</b></p>
+          <p class="god__fact"><span>Депозит пт–сб <b>15&nbsp;000&nbsp;сом</b></span></p>
           <button class="btn" type="button" data-book data-place="athena">Выбрать Афину</button>
         </div>
       </article>
@@ -82,7 +88,7 @@
         <h3><span>Гера</span></h3>
         <div class="god__more">
           <p class="god__line">Покровительница семьи. Сюда приводят родителей и&nbsp;поют их&nbsp;песни.</p>
-          <p class="god__fact">Депозит пт–сб <b>20&nbsp;000&nbsp;сом</b></p>
+          <p class="god__fact"><span>Депозит пт–сб <b>20&nbsp;000&nbsp;сом</b></span></p>
           <button class="btn" type="button" data-book data-place="hera">Выбрать Геру</button>
         </div>
       </article>
@@ -120,7 +126,7 @@
 
 <section class="deposit glaze" aria-label="Депозит">
   <p class="deposit__big">Депозит действует в&nbsp;пятницу и&nbsp;субботу и&nbsp;уходит на&nbsp;ваши блюда и&nbsp;песни.</p>
-  <p class="deposit__small">Цены на&nbsp;декабрь&nbsp;2026, уточняйте при&nbsp;брони.</p>
+  <p class="deposit__small"><span class="nw">Цены на&nbsp;декабрь&nbsp;2026,</span> <span class="nw">уточняйте при&nbsp;брони.</span></p>
 </section>
 
 <div class="frieze frieze--key glaze" data-frieze="meander" data-dir="1"></div>
@@ -152,7 +158,8 @@
 
 <section class="show glaze" id="december" aria-labelledby="show-h">
   <h2 class="title" id="show-h">До&nbsp;<span data-lastday>29</span>&nbsp;декабря здесь бьют тарелки</h2>
-  <p class="lead">Шоу в&nbsp;греческих традициях: тарелки, подарки, танцпол. В&nbsp;кабинке или в&nbsp;общем зале. Выберите вечер.</p>
+  <p class="lead">Шоу в&nbsp;греческих традициях: тарелки, подарки, танцпол. В&nbsp;кабинке или в&nbsp;общем зале.</p>
+  <p class="lead lead--pick">Выберите вечер.</p>
   <ul class="dates"><li class="dates__nojs">18, 19 и 24–29 декабря</li></ul>
 </section>
 
@@ -160,7 +167,7 @@
 <div class="frieze frieze--tongues clay" data-frieze="tongues" data-dir="-1"></div>
 
 <section class="laws clay" aria-labelledby="laws-h">
-  <h2 id="laws-h"><span class="vh">Законы Олимпа</span><span class="stoa" aria-hidden="true"><i>З</i><i>А</i><i>К</i><i>О</i><i>Н</i><i>Ы</i><i>О</i><i>Л</i><i>И</i><i>М</i><i>П</i><i>А</i></span></h2>
+  <h2 id="laws-h"><span class="vh">Законы Олимпа</span><span class="stoa" aria-hidden="true"><b><i>З</i><i>А</i><i>К</i><i>О</i><i>Н</i><i>Ы</i></b><b><i>О</i><i>Л</i><i>И</i><i>М</i><i>П</i><i>А</i></b></span></h2>
   <ul class="laws__list">
     <li><h3>Документ</h3><p>Паспорт или Түндүк, у&nbsp;каждого.</p></li>
     <li><h3>Дресс-код</h3><p>Одевайтесь так, будто вас ждут боги.</p></li>
@@ -171,22 +178,23 @@
   </ul>
   <div class="frieze frieze--wave" data-frieze="wave" data-dir="1"></div>
 </section>
+</main>
 
-<section class="fin glaze" id="end" aria-labelledby="fin-h">
+<!-- Финал: тарелка срастается и остаётся висеть над телефоном, пока под ней проезжает низ страницы -->
+<div class="last glaze">
+<section class="fin" id="end" aria-labelledby="fin-h">
   <div class="stage">
     <div class="fin__in">
       <h2 class="fin__a" id="fin-h"><span>Тарелку</span> <span>мы&nbsp;склеим.</span></h2>
-      <div class="fin__slot"><noscript><img class="flat" src="img/plate.svg" width="600" height="600" alt="" loading="lazy"></noscript></div>
+      <div class="fin__slot"><noscript><img class="flat" src="img/plate.webp" width="900" height="900" alt="" loading="lazy"></noscript></div>
       <button class="tap tap--fin" type="button" aria-label="Разбить тарелку"></button>
       <p class="fin__b"><span>Компанию</span> <span>соберите&nbsp;вы.</span></p>
       <button class="btn btn--big fin__go" type="button" data-book>Забронировать</button>
     </div>
   </div>
 </section>
-</main>
 
-<footer class="foot glaze" id="contacts">
-  <div class="frieze frieze--band glaze" data-frieze="laurel" data-dir="-1"></div>
+<footer class="foot" id="contacts">
   <h2 class="vh">Контакты</h2>
   <a class="foot__tel" href="tel:+996706445444">0706&nbsp;44&nbsp;54&nbsp;44</a>
   <ul class="foot__links">
@@ -196,6 +204,7 @@
   </ul>
   <p class="foot__rate">4,9 в&nbsp;2ГИС, 300&nbsp;отзывов, декабрь&nbsp;2026</p>
 </footer>
+</div>
 
 <div class="bar glaze">
   <div class="frieze frieze--bar" data-frieze="meander" data-dir="1" data-speed=".08"></div>

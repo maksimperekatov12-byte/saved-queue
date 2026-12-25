@@ -7,7 +7,7 @@
 // Необязательное, сверх основного:
 //   draw({ hem })            где кончается занавес, px от верха холста (по умолчанию 0.945 высоты)
 //   draw({ side })           откуда падает луч на сцене: 1 справа сверху (по умолчанию), -1 слева
-//   draw({ mic: { dx, lift } })  микрофон отъезжает от светового круга вбок и вверх, свет остаётся на месте
+//   draw({ mic: { dx, lit } })  сдвиг микрофона от светового круга, px; lit: сколько света на нём осталось, 0…1
 //   draw({ ray })            видимый в дымке луч следящего прожектора, 0…0.06 (по умолчанию 0.024)
 //   draw({ sway })           покачивание занавеса, 0…1 (по умолчанию 1)
 //   stage.word(bitmap, box)  слово, вышитое на ткани: белые буквы на прозрачном и место на закрытом занавесе в px
@@ -128,7 +128,10 @@ function bakeMic() {
       let nx = (a[1] - b[1]) * (c[2] - d[2]) - (a[2] - b[2]) * (c[1] - d[1]), ny = (a[2] - b[2]) * (c[0] - d[0]) - (a[0] - b[0]) * (c[2] - d[2]), nz = (a[0] - b[0]) * (c[1] - d[1]) - (a[1] - b[1]) * (c[0] - d[0]);
       const l = Math.hypot(nx, ny, nz);
       if (l < 1e-12) { nx = Math.sign(u - .5); ny = 0; nz = 0; } else { nx /= l; ny /= l; nz /= l; }
-      if (pole && (i === 0 || i === nu)) [nx, ny, nz] = pole(i ? 1 : -1);
+      if (pole) {                                    // у полюса сетка вырождается: там поверхность считается плоской
+        const flat = 1 - step(.012, .055, Math.min(u, 1 - u)), q = pole(first ? -1 : 1), e = nx * q[0] + ny * q[1] + nz * q[2] < 0 ? -1 : 1;
+        if (flat > 0) { const x = mix(nx, q[0] * e, flat), y = mix(ny, q[1] * e, flat), z = mix(nz, q[2] * e, flat), m = Math.hypot(x, y, z) || 1; nx = x / m; ny = y / m; nz = z / m; }
+      }
       const m = info(u, w);
       v.push(p[0], p[1], p[2], nx, ny, nz, m[0], m[1]);
     }
@@ -161,7 +164,7 @@ function bakeMic() {
   const A = .061, B = .092, D = .05, SLOTS = 7;
   const across = u => Math.sin((u - .5) * Math.PI), round = X => (1 - Math.abs(X) ** 3.1) ** (1 / 2.5);
   // ряды точек идут по кромкам пояса и прорезей, иначе на крупном плане кромки рвутся; [высота, сколько рядов до неё]
-  const RINGS = [[-.065, 40], [-.105, 4], [-.14, 4], [-.3, 6], [-.335, 4], [-.375, 4], [-.69, 14], [-.83, 6], [-1, 8]], ROWS2 = RINGS.reduce((a, k) => a + k[1], 0);
+  const RINGS = [[-.065, 40], [-.105, 4], [-.14, 4], [-.3, 6], [-.335, 4], [-.375, 4], [-.62, 14], [-.88, 12], [-1, 6]], ROWS2 = RINGS.reduce((a, k) => a + k[1], 0);
   const angle = (y, r) => { const x = Math.min(40, Math.abs(y) / Math.max(r, 1e-3)), q = x < .8 ? x : .8 + .2 * (1 - Math.exp((.8 - x) / .2)); return Math.sign(y) * Math.asin(Math.min(1, q ** 1.175)); };
   const around = (u, w) => {                                                                  // угол по окружности: спереди вниз, сзади вверх
     const back = w > .5, n = (back ? 1 - w : w) * 2 * ROWS2, r = round(across(u));
@@ -173,7 +176,7 @@ function bakeMic() {
   const slot = (u, w) => {
     const X = across(u), y = level(u, w), t = (X * .5 + .5) * SLOTS;
     const f = Math.abs(t - Math.floor(t) - .5), cut = step(.37, .2, f) * step(1, .86, Math.abs(X));
-    return cut * step(.09, .15, Math.abs(y + .22)) * step(-.82, -.7, y);
+    return cut * step(.09, .15, Math.abs(y + .22)) * step(-.88, -.56, y);
   };
   const belt = (u, w) => { const y = level(u, w), r = round(across(u)); return (step(.12, .085, Math.abs(y + .22)) * .05 + step(-.74, -.82, y) * .03) * Math.min(1, 1 / Math.max(r, .4)) * step(.36, .62, r); };
   grid(SLOTS * 20, ROWS2 * 2, (u, w) => {
@@ -181,8 +184,10 @@ function bakeMic() {
     const r = round(X), g = r * (1 - .13 * slot(u, w) + b), taper = 1 - .2 * step(.1, -1, r * sy);
     return turn([A * X * taper * (1 + b * .9), cy + B * g * sp(sy, 2.35), D * g * sp(cz, 2.5) * taper]);
   }, (u, w) => [0, 1 - .93 * slot(u, w)], side => turn([side, 0, 0], true));
-  // шея и поворотный узел
-  lathe([[0, .822], [.021, .822], [.024, .819], [.024, .806], [.021, .803], [.0165, .802], [.0165, .79], [.019, .788], [.019, .768], [.0165, .766], [.0125, .762], [.0125, .742], [.0155, .74], [.0155, .722], [.0125, .719], [.0082, .716]].reverse(), 28, 0);
+  // под головой: воротник, наклонённый вместе с ней, под ним шар шарнира, ниже шея
+  lathe([[.0345, .8225], [.0325, .8145], [.0285, .8105], [.0262, .8095], [.0262, .8045], [.0235, .802], [.014, .8015]].reverse(), 40, 0, () => 1, turn);
+  lathe(Array.from({ length: 13 }, (_, i) => { const a = -1.15 + i / 12 * 2.3; return [.0182 * Math.cos(a), .797 + .0182 * Math.sin(a)]; }), 32, 0);
+  lathe([[0, .7835], [.0125, .7835], [.0165, .781], [.019, .778], [.019, .768], [.0165, .766], [.0125, .762], [.0125, .742], [.0155, .74], [.0155, .722], [.0125, .719], [.0082, .716]].reverse(), 28, 0);
   // стойка: тонкая труба, зажим, толстая труба
   lathe([[.0105, .03], [.0105, .4], [.0165, .403], [.018, .407], [.018, .452], [.0165, .456], [.0135, .458], [.0135, .468], [.0118, .47], [.0072, .471], [.0072, .72]], 22, 0, y => (y < .06 ? mix(.45, 1, (y - .03) / .03) : 1));
   // винт зажима
@@ -216,7 +221,7 @@ float beamAt(vec2 p,out float q,out float k){
   float hw=mix(uBm.w,uBm.z,k);
   q=(p.x-mix(uBm.x,uMic.x,k))/max(hw,1.);
   float a=clamp(1.-q*q,0.,1.);
-  return a*a*sqrt(uBm.z/max(hw,1.));
+  return a*a*sqrt(uBm.z/max(hw,1.))*ss(-.02,.05,k);
 }`;
 
 const CLOTH_VS = `
@@ -256,7 +261,9 @@ void main(){
   vN=normalize(cross(Ts,Tv)*k);
   vP=P; vM=vec2(s+(uSide>0.?700.:0.),v*H); vV=v;
   // место на расправленной ткани: по нему ложится вышитое слово
-  vW=vec2(uView.x*.5+k*(s-uSeam+uFold*a0.z*.92),uTop+v*H);
+  // глубина складки почти вычтена, чтобы контур букв не ломался на каждом сгибе
+  vW=vec2(uView.x*.5+k*(s-uSeam+uFold*a0.z*.96),uTop+v*H);
+  vW+=(vW-uView*.5)*(1./(1.-(uFold*.36*a0.w+uFront)/uCam)-1.)*.8;
   // тени: углы, под которыми соседние складки закрывают точку
   float amp=pow((za/uFold)/.3/max(comp,.05),.72);
   vec2 hz=(k>0.?a2.xy:a2.yx)*amp;                         // слева, справа
@@ -343,9 +350,9 @@ void main(){
     float f=clamp(wq.x,0.,1.)*7.; int i=int(min(f,6.)); float hot=mix(uHot[i],uHot[i+1],f-float(i));
     float nl=clamp(dot(N,L)*.55+.45,0.,1.),thread=1.+.22*(texture(uNoise,vec2(vW.y*.022,vW.x*.0035)).b-.5);
     float fold=nl*nl*mix(.35,1.,vSh.y);
-    float li=(.13+.38*hot)*(.5+.5*nl)+uSpot.w*min(pool,1.35)*(.12+.88*fold)*1.35;
+    float li=(.13+.52*hot)*(.5+.5*nl)+uSpot.w*min(pool,1.35)*(.12+.88*fold)*1.35;
     li*=mix(.45,1.,ao)*thread*(1.+.5*clamp(a-under,0.,1.));
-    vec3 ink=vec3(1.,.77,.57)*mix(vec3(1.05,.72,.70),vec3(1.),clamp(li*1.1-.2,0.,1.))*(li+uGlow*.7*exp(-off/(uView.x*.05+20.))*uGel);
+    vec3 ink=vec3(1.,.77,.57)*mix(vec3(1.06,.79,.70),vec3(1.),clamp(li*1.1-.2,0.,1.))*(li+uGlow*.7*exp(-off/(uView.x*.05+20.))*uGel);
     col*=1.-.62*under*uInk;
     col=mix(col,ink,a*uInk);
   }
@@ -388,7 +395,7 @@ void main(){
     f=f*f*(.4+n);
     float near=exp(-abs(q)*.6)*ss(-.2,.9,k);
     col+=uTint*(f*.85+.1)*(near*uBeam*.07+uHouse*.018)
-      +(uTint*(f*.85+.1)*uGel+uGel*uGel*.05)*uSpot.w*.16*ss(1.15,.35,length(p-uSpot.xy)/max(uSpot.z,1.));
+      +(uTint*(f*.85+.1)*uGel+uGel*uGel*.05)*uSpot.w*.16*ss(.35,.72,uGap/(uView.x*.5))*ss(1.15,.35,length(p-uSpot.xy)/max(uSpot.z,1.));
     col*=1.-.98*ss(hz-.22*H,hz-.01*H,p.y);
   } else {
     float s=max((p.y-hz)/(E*H),.02),Z=CAM-CAM/s,X=(p.x-uMic.x)/H/s;
@@ -453,9 +460,10 @@ void main(){
 }`;
 const MIC_FS = `
 in vec3 vN; in vec3 vP; in vec2 vM; in vec2 vS; out vec4 o;
-uniform vec2 uView; uniform float uT,uBeam,uFlip,uHouse,uSide; uniform vec3 uTint; uniform vec4 uSpot; uniform sampler2D uNoise;
+uniform vec2 uView; uniform float uT,uBeam,uFlip,uHouse,uSide,uLit; uniform vec3 uTint; uniform vec4 uSpot; uniform sampler2D uNoise;
 ${FINISH}${BEAM}
 const float E=${EYE.toFixed(2)},CAM=${CAM.toFixed(2)};
+vec2 ss2(vec2 w,vec2 d){ return vec2(ss(.15+w.x,.15,d.x),ss(.15+w.y,.15,d.y)); }
 // что отражается в хроме: лампа наверху, пол в свете, бархат по бокам
 vec3 room(vec3 r,vec3 key,float rough){
   float d=max(dot(r,key),0.),az=r.x*uSide;
@@ -480,9 +488,17 @@ void main(){
   float sr=length(vS-uSpot.xy)/max(uSpot.z,1.);
   col+=spec*uGel*uSpot.w*ss(1.2,.5,sr)*(.05+pow(max(R.z,0.),9.)*1.1)*ao*ao;
   col*=mix(.75,1.,ss(0.,.2,vP.y));
+  // за рёбрами видна тонкая сетка
+  float deep=ss(.6,.12,ao)*ss(.8,.82,vP.y);
+  if(deep>.01){
+    vec2 g=vec2(vP.x*.88-vP.z*.48+vP.y,vP.x*.88-vP.z*.48-vP.y)*330.,w=fwidth(g);
+    vec2 l=ss2(w,abs(fract(g)-.5)); float fine=clamp(1.3-max(w.x,w.y)*1.6,0.,1.);
+    col+=(uGel*.10+uTint*.5)*uBeam*deep*mix(.3,max(l.x,l.y),fine)*(.25+.75*ss(.82,.96,vP.y));
+  }
+  col*=uLit;
   float q,k,b=beamAt(vS,q,k);
-  if(uFlip>0.){ float a=.34*exp(-vP.y*3.4)*uMic.w; o=vec4(finish(col)*a,a); return; }
-  col+=lit(uBeam*b*.03);
+  if(uFlip>0.){ float a=.34*exp(-vP.y*3.4)*uMic.w*uLit; o=vec4(finish(col)*a,a); return; }
+  col+=lit(uBeam*b*.03*uLit);
   o=vec4(finish(col),1.)*uMic.w;
 }`;
 
@@ -634,16 +650,18 @@ function build(gl, cloth) {
     if (cut) { gl.bindVertexArray(null); gl.disable(gl.SCISSOR_TEST); return true; }
     const seen = f.gap > -2;
     if (seen && f.mk > .002) {
-      gl.useProgram(pm.p); common(pm.u); gl.uniform2f(pm.u.uMove, f.dx, -f.lift); gl.uniform1f(pm.u.uSide, f.side); gl.uniform1f(pm.u.uFlip, 0); gl.bindVertexArray(mic);
-      if (f.mk < .999) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
-      else gl.drawElements(gl.TRIANGLES, B.mic.idx.length, micType, 0);
+      gl.useProgram(pm.p); common(pm.u); gl.uniform2f(pm.u.uMove, f.dx, 0); gl.uniform1f(pm.u.uLit, f.lit); gl.uniform1f(pm.u.uSide, f.side); gl.uniform1f(pm.u.uFlip, 0); gl.bindVertexArray(mic);
+      if (f.mk > .999) gl.drawElements(gl.TRIANGLES, B.mic.idx.length, micType, 0);
     }
     gl.disable(gl.BLEND);
     gl.useProgram(ps.p); common(ps.u); gl.uniform4f(ps.u.uMic, f.mx, f.my, f.mh, f.shade); gl.uniform1f(ps.u.uSide, f.side); gl.uniform1f(ps.u.uLeak, f.leak); gl.uniform1f(ps.u.uNear, step(.7, 1.7, f.mh / f.h)); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND);
     if (seen && f.mk > .002) {
       gl.useProgram(pm.p); gl.bindVertexArray(mic); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      if (f.mk < .999) gl.drawElements(gl.TRIANGLES, B.mic.idx.length, micType, 0);
+      if (f.mk <= .999) {                            // тающий микрофон: сперва глубина, иначе видно его изнанку
+        gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, B.mic.idx.length, micType, 0);
+        gl.colorMask(true, true, true, true); gl.drawElements(gl.TRIANGLES, B.mic.idx.length, micType, 0);
+      }
       gl.uniform1f(pm.u.uFlip, 1); gl.drawElements(gl.TRIANGLES, B.mic.idx.length, micType, 0);
     }
     gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE);
@@ -688,10 +706,12 @@ export function createStage(canvas, { auto = true } = {}) {
     f.lx = w * .5 + w * .55 + (f.sx - w / 2) * .1; f.ly = -h * .25; f.lz = f.cam * .62;
     f.rx = w * 1.04; f.ry = -.3 * h; f.r0 = f.sr * .12; f.rk = st.ray ?? .024;
     const m = st.mic || {}; f.mx = m.x ?? w / 2; f.my = m.y ?? h * .8; f.mh = Math.max(8, m.h ?? h * .5); f.mk = clamp(m.k ?? 0);
-    f.dx = m.dx || 0; f.lift = m.lift || 0; if (f.lift > f.my + 20) f.mk = 0; f.shade = f.mk * (1 - step(0, .3 * f.mh, f.lift)) * (1 - step(0, .25 * f.mh, Math.abs(f.dx)));
+    f.dx = m.dx || 0; f.lit = clamp(m.lit ?? 1); f.shade = f.mk * f.lit * (1 - step(0, .25 * f.mh, Math.abs(f.dx)));
     f.beam = clamp(st.beam ?? 0, 0, 1.5); f.side = (st.side ?? 1) < 0 ? -1 : 1;
     const room = f.side > 0 ? w - frame - f.mx : f.mx - frame;                 // лампа не прячется за собранной тканью
-    f.bx = f.mx + f.side * Math.min(.52 * f.mh, Math.max(room, .12 * w) * .88); f.by = f.my - 2.15 * f.mh; f.br = Math.min(POOL * f.mh, w * .44, h * .42); f.b0 = .055 * f.mh;
+    // лампа всегда выше кадра: если фигура мелкая, луч продолжается вверх под тем же углом
+    const fall = 2.15 * f.mh; f.by = Math.min(f.my - fall, -.12 * h);
+    f.bx = f.mx + f.side * Math.min(.52 * f.mh, Math.max(room, .12 * w) * .88 * Math.min(1, fall / f.my)) * (f.my - f.by) / fall; f.br = Math.min(POOL * f.mh, w * .44, h * .42); f.b0 = .055 * f.mh;
     f.glow = f.beam * step(0, .05, open) * mix(1.5, .5, step(.06, .7, open));
     f.leak = 3.4 * step(0, .03, open) * (1 - step(.03, .34, open));
     f.sway = st.sway ?? 1;

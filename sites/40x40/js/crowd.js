@@ -11,6 +11,7 @@
 //   crowd.tap(x, y)                              нажали: от точки разбегается цветное кольцо
 //   crowd.draw({ t, dt, lean })                  lean до .12: лёгкий наклон на прокрутке. true, пока что-то движется
 //   crowd.redraw(), crowd.time, crowd.life       нарисовать кадр; время сцены в секундах; false: без дыхания
+//   crowd.alive                                  false, пока у сцены отобрали WebGL
 //   show(…, { crest: 'sun' | ['sun', 'paper'] }) по краю волны бежит цветной гребень
 //   show(…, { snow: true })                      по стене падает снег из белых карточек
 //   у рисунков могут быть кадры (pic.frames, pic.beat): после волны стена сама их листает; { loop: false } выключает
@@ -42,6 +43,7 @@ vec2 spin(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c -
 `;
 const VS = COMMON + `
 in vec4 a_pos;                  // x, y от -.5 до .5; торец; 0 лист, 1 торец, 2 подложка
+in float a_id;                  // какая карточка
 out vec3 v_q, v_n, v_col, v_shade, v_lite, v_up, v_left, v_diag, v_me;
 out vec4 v_uv;                  // координаты на карточке, вид детали, случайное
 vec3 near(ivec2 c) {
@@ -50,8 +52,8 @@ vec3 near(ivec2 c) {
   return vec3(sin(s.x), cos(s.x), s.z + abs(sin(s.x)) * .42);
 }
 void main() {
-  int cols = int(u_grid.x);
-  ivec2 id = ivec2(gl_InstanceID % cols, gl_InstanceID / cols);
+  int cols = int(u_grid.x), at = int(a_id + .5);
+  ivec2 id = ivec2(at % cols, at / cols);
   vec4 s = texelFetch(u_state, id, 0);
   vec2 cid = vec2(id);
   float r1 = hash(cid + 3.1), r2 = hash(cid + 17.7), r3 = hash(cid + 41.3), r4 = hash(cid + 71.9);
@@ -70,6 +72,7 @@ void main() {
     n = normalize(vec3(0., -2. * bend * a_pos.y, 1.));
     p.xy = spin(p.xy, (r1 - .5) * .075);
     float tx = s.x + (r2 - .5) * .07, ty = s.y + (r3 - .5) * .07;
+    p.y *= 1. - drop * .55;                                  // опущенную держат согнутой, чтобы не закрывать лица соседям
     p.yz = spin(p.yz, tx); n.yz = spin(n.yz, tx);
     p.xz = spin(p.xz, ty); n.xz = spin(n.xz, ty);
     p.xy *= 1. + p.z * .5;                                   // своя перспектива у каждой карточки
@@ -136,11 +139,12 @@ void main() {
 // Зрители: вырезаны из бумаги, видны только с трибуны
 const VS_FAN = COMMON + `
 in vec3 a_pos;                  // x, y в клетках; 0 тело, 1 голова, 2 волосы, 3 глаза и рот, 4 длинные волосы, 5 поднятые руки
-uniform vec4 u_time;            // время, цвет фона, с какого ряда рисуем, веселье зала
+in float a_id;
+uniform vec3 u_time;            // время, цвет фона, веселье зала
 out vec4 v_c;
 out vec2 v_p;
 void main() {
-  int cols = int(u_grid.x), at = gl_InstanceID + int(u_time.z + .5) * cols;
+  int cols = int(u_grid.x), at = int(a_id + .5);
   ivec2 id = ivec2(at % cols, at / cols);
   vec2 cid = vec2(id);
   float up = 1. - clamp(bow(texelFetch(u_state, id, 0).w) * 1.08 - .08, 0., 1.);     // карточка поднята: прячемся за неё
@@ -155,7 +159,7 @@ void main() {
   vec2 p = a_pos.xy;
   if (part > 3.5 && part < 4.5 && fract(r3 * 7.1) < .5) p = vec2(0., .3);
   if (part > 4.5) {
-    float on = u_time.w * step(.55, fract(r2 * 5.3)), side = sign(p.x);
+    float on = u_time.z * step(.55, fract(r2 * 5.3)), side = sign(p.x);
     vec2 a = spin(p - vec2(side * .34, -.02), side * (-.1 - .22 * sin(u_time.x * 5.2 + r1 * 6.3)));
     p = mix(vec2(0., -.3), a + vec2(side * .34, -.02), on);
   }
@@ -165,7 +169,7 @@ void main() {
   }
   p *= vec2(1., .94 + r3 * .12);
   p.x += sway * (p.y + .6) + (r2 - .5) * .36;
-  p.y += u_time.w * abs(sin(u_time.x * 2.6 + cid.x * .5 + cid.y * .35 + r1)) * .09;                    // зал качается в такт
+  p.y += u_time.z * abs(sin(u_time.x * 2.6 + cid.x * .5 + cid.y * .35 + r1)) * .09;                    // зал качается в такт
   p.y -= up * mix(.8, .34, u_tilt.w);
   p.y -= .06 * (1. - u_tilt.w);
   vec3 q = vec3(p, (part > 3.5 ? part > 4.5 ? -.18 : -.215 : -.2 + part * .012) - .4 * (1. - smoothstep(.16, .34, u_tilt.w)) * smoothstep(.7, 1., up));     // за поднятой карточкой их не видно
@@ -183,7 +187,7 @@ void main() {
 }`;
 
 function cardMesh() {
-  const v = [], ix = [], N = 4;
+  const v = [], ix = [], N = 2;
   for (let i = 0; i <= N; i++) for (const x of [-.5, .5]) v.push(x, i / N - .5, 0, 0);
   for (let i = 0; i < N; i++) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); }
   for (const y of [-.5, .5]) { const k = v.length / 4; for (const x of [-.5, .5]) for (const z of [-.5, .5]) v.push(x, y, z, 1); ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); }
@@ -206,7 +210,7 @@ function fanMesh() {
 }
 
 // Где стоит камера: s 0 прямо перед стеной, 1 внизу у первых рядов; c 1 вплотную к лицам
-const FACES = [1, 1], HALL = [.9, .42], WALL = [0, 0];
+const FACES = [1, 1], HALL = [.9, .66], WALL = [0, 0];
 
 /* ---------- сцена ---------- */
 export function createCrowd(canvas) {
@@ -217,13 +221,17 @@ export function createCrowd(canvas) {
   const rings = [], flakes = [];
   let landing = false, sigh = null, opening = null, wide = true, still = 0, now = 0, dirty = true, busy = true, lastRun = 0, rough = 0;
   let plan = { pic: null, tones: [0], spare: [1], ground: 0, frame: 0, next: Infinity, loop: true };
-  let breathe = 1.5, fidget = 1.2, finger = null, stamp = 0, isDown = true, joy = 0, first = 0, count = 0, snowing = false;
-  const pose = { s: FACES[0], c: FACES[1], vs: 0, vc: 0, to: FACES, area: null };
+  let breathe = 1.5, fidget = 1.2, finger = null, stamp = 0, isDown = true, joy = 0, snowing = false;
+  // номера того, что в кадре
+  const MAX = 16384, idCard = new Float32Array(MAX), idNear = new Float32Array(MAX), idFar = new Float32Array(MAX);
+  let nCard = 0, nNear = 0, nFar = 0, full = false;
+  const pose = { s: FACES[0], c: FACES[1], vs: 0, vc: 0, to: FACES, wait: 0, area: null };
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const surface = new Surface(canvas, gl => {
     const card = program(gl, VS, FS), fan = program(gl, VS_FAN, FS_FAN), cm = cardMesh(), fm = fanMesh();
-    const cards = mesh(gl, card, { a_pos: { data: cm.v, size: 4 } }, cm.ix), fans = mesh(gl, fan, { a_pos: { data: fm.v, size: 3 } }, fm.ix), heads = mesh(gl, fan, { a_pos: { data: fm.v, size: 3 } }, fm.far);
+    const make = (p, v, size, ix, id) => mesh(gl, p, { a_pos: { data: v, size }, a_id: { data: id, size: 1, divisor: 1, dynamic: true } }, ix), every = Float32Array.from({ length: MAX }, (_, i) => i);
+    const cards = make(card, cm.v, 4, cm.ix, every), some = make(card, cm.v, 4, cm.ix, idCard), fans = make(fan, fm.v, 3, fm.ix, idNear), heads = make(fan, fm.v, 3, fm.far, idFar);
     const tones = [flat(COLORS), flat(SHADE), flat(LITE)], tex = gl.createTexture();
     let tw = 0, tr = 0;
     dirty = true;
@@ -249,13 +257,12 @@ export function createCrowd(canvas) {
       };
       common(card);
       gl.uniform1f(card.u.u_px, clamp(Math.round(cell * dpr * sharp / 1.4), 8, 34));
-      cards.draw(n);
-      if (count > 0) {                                       // людей рисуем только в рядах, где карточки опущены
+      if (full) cards.draw(n); else { some.update('a_id', idCard.subarray(0, nCard)); some.draw(nCard); }
+      if (nNear + nFar) {
         common(fan);
-        // самые дальние ряды мельче точки, их не рисуем; потом одни головы; вблизи люди целиком
-        const a = s > .16 ? Math.max(first, farRows(8)) : first, b = s > .16 ? Math.max(a, farRows(20)) : first, end = first + count;
-        if (Math.min(b, end) > a) { gl.uniform4f(fan.u.u_time, t % 1000, plan.ground, a, joy); heads.draw((Math.min(b, end) - a) * cols); }
-        if (end > b) { gl.uniform4f(fan.u.u_time, t % 1000, plan.ground, b, joy); fans.draw((end - b) * cols); }
+        gl.uniform3f(fan.u.u_time, t % 1000, plan.ground, joy);
+        if (nFar) { heads.update('a_id', idFar.subarray(0, nFar)); heads.draw(nFar); }
+        if (nNear) { fans.update('a_id', idNear.subarray(0, nNear)); fans.draw(nNear); }
       }
     };
   });
@@ -276,10 +283,24 @@ export function createCrowd(canvas) {
     }
     return M4.mul(P, M4.lookAt(e, aim, up));
   }
-  function farRows(px) {
-    const { e, d } = eye(pose.s, pose.c); let r = 0;
-    for (; r < rows - 1; r++) { const y = -(r0 + r + .5) * cell - box.y; if (d / Math.hypot(y - e[1], e[2]) * cell > px) break; }
-    return r;
+  // Что попадает в кадр: карточки, люди вблизи, люди вдали (одни головы). Остальное не рисуем
+  function choose(cam, s) {
+    nCard = nNear = nFar = 0; full = s < .01;
+    const lean = .92 * s, cy = Math.cos(lean) * cell, my = 2.4 * cell * cam[5], mx = 1.4 * cell * Math.abs(cam[0]), d = Math.max(W, H) * 1.25 * cell, far = s > .16;
+    for (let r = 0, i = 0; r < rows; r++) {
+      const y = -(r0 + r + .5) * cell - box.y;
+      for (let c = 0; c < cols; c++, i++) {
+        let w = d / cell;
+        if (!full) {
+          const x = box.x + (c0 + c + .5) * cell; w = cam[3] * x + cam[7] * y + cam[15];
+          const X = cam[0] * x + cam[4] * y + cam[12], Y = cam[1] * x + cam[5] * y + cam[13];
+          if (w < cell || Math.abs(X) > w + mx + cy || Math.abs(Y) > w + my) continue;
+          idCard[nCard++] = i;
+        }
+        if (ly[i] < .04) continue;                             // за поднятой карточкой никого не видно
+        if (!far || d / w > 27) idNear[nNear++] = i; else if (d / w > 9) idFar[nFar++] = i;
+      }
+    }
   }
   // Сколько стены видно на пути камеры: столько рядов и держим
   function reach() {
@@ -371,6 +392,7 @@ export function createCrowd(canvas) {
 
   function show(pic, opts = {}) {
     const crest = opts.crest ?? (isDown ? ['paper', 'sun', 'pink', 'paper'] : null), top = crest && [].concat(crest).map(idx);
+    if (isDown && !opening) pose.wait = now + .3;               // сначала волна поднимает карточки, потом отходит камера
     opening = null; isDown = false; makePlan(pic, opts); pose.to = WALL;
     if (!n) return api;
     const last = sweep(opts.from, opts.speed || 1, (i, when) => {
@@ -390,7 +412,7 @@ export function createCrowd(canvas) {
     if (!n) return api;
     if (!wide) { wide = true; lay(); }
     const last = sweep(from, speed, (i, when) => { q0c[i] = plan.ground | LOW; q0t[i] = when; q1c[i] = NONE; });
-    plan.next = last + .5; busy = true;
+    plan.next = last - .1; busy = true;
     return api;
   }
   function aim(area) { if (plan.cheer && area) { pose.area = area; dirty = true; } return api; }
@@ -399,7 +421,7 @@ export function createCrowd(canvas) {
     const right = Math.random() < .5, tones = ['paper', 'pink', 'ultra', 'sky'].map(idx).filter(c => c !== plan.ground);
     const slope = .3 + Math.random() * .4;
     for (let i = 0; i < n; i++) {
-      const c = i % cols, r = (i / cols) | 0, when = now + ((right ? cols - c : c) + (rows - r) * slope) / 34 + rnd[i] * .1;
+      const c = i % cols, r = (i / cols) | 0, when = now + ((right ? cols - c : c) + (rows - r) * slope) / 40 - .3 + rnd[i] * .1;
       q0c[i] = tones[(rnd[i] * 977 | 0) % tones.length]; q0t[i] = when; q1c[i] = plan.ground | LOW; q1t[i] = when + .5;
     }
     busy = true;
@@ -441,11 +463,12 @@ export function createCrowd(canvas) {
       if (now - opening.at > OPEN.move) { opening = null; pose.vs = pose.vc = 0; }
       return true;
     }
+    if (now < pose.wait) return true;
     let moving = false;
     for (const [k, v, goal] of [['s', 'vs', pose.to[0]], ['c', 'vc', pose.to[1]]]) {
       const e = goal - pose[k];
       if (Math.abs(e) < 2e-4 && Math.abs(pose[v]) < 1e-3) { pose[k] = goal; pose[v] = 0; continue; }
-      const w = 4.4, x = -e, b = pose[v] + w * x, q = Math.exp(-w * dt);     // точное решение пружины без перелёта
+      const w = pose.to === WALL ? 3.9 : 4.6, x = -e, b = pose[v] + w * x, q = Math.exp(-w * dt);     // точное решение пружины без перелёта
       pose[k] = goal + (x + b * dt) * q; pose[v] = (pose[v] - w * b * dt) * q;
       moving = true;
     }
@@ -580,9 +603,10 @@ export function createCrowd(canvas) {
     }
     if (sigh) { sigh.r += dt * 30; if (sigh.r > sigh.end) sigh = null; else busy = true; }
     if (fidget < 0) {                                        // кто-то выглянул из-за своей карточки
-      fidget = .35 + Math.random() * .7;
+      fidget = cell > 15 ? 1 + Math.random() : .35 + Math.random() * .7;
       const c = Math.random() * 40 - c0 | 0, r = Math.random() * 40 - r0 | 0;
-      if (c >= 0 && r >= 0 && c < cols && r < rows) { peek(r * cols + c, .8 + Math.random() * .9); busy = true; }
+      const i = r * cols + c;
+      if (c >= 0 && r >= 0 && c < cols && r < rows) { if (cell > 15 && own[i] === plan.ground) peek(i, 1.2 + Math.random()); else om[i] += 5; busy = true; }      // на телефоне лицо в клетке не разглядеть
     }
     if (plan.snow) {                                         // снег: белая карточка уступает место следующей ниже
       while (flakes.length < 34) flakes.push({ c: Math.random() * 44 - 2 - c0 | 0, r: Math.max(-1, (snowing ? -4 : Math.random() * 36 | 0) - r0), v: .2 + Math.random() * .16, next: now + Math.random() });
@@ -604,7 +628,6 @@ export function createCrowd(canvas) {
     }
   }
   function pack() {
-    let a = rows, b = -1;
     for (let i = 0, k = 0; i < n; i++, k += 4) {
       let gx = 0, gy = 0;
       if (rough) {
@@ -614,18 +637,16 @@ export function createCrowd(canvas) {
       }
       let lean = 0;
       if (sigh) { const x = i % cols - sigh.x, y = ((i / cols) | 0) - sigh.y, d = (Math.sqrt(x * x + y * y) - sigh.r) / 9; if (d < 1 && d > -1) lean = (1 - d * d) ** 2 * (.8 + rnd[i] * .4); }
-      if (ly[i] > .04) { const r = (i / cols) | 0; if (r < a) a = r; if (r > b) b = r; }
       st[k] = -th[i] + clamp(gy * .75, -.9, .9) - lean * .17;
       st[k + 1] = clamp(gx * .75, -.9, .9);
       st[k + 2] = clamp(hh[i], -.2, 1.4) * .7 + lean * .16;
       st[k + 3] = ca[i] + cb[i] * 8 + 64 * Math.round((clamp(ly[i], -.4, 1.4) + .5) * 100);
     }
-    first = Math.min(a, rows); count = Math.max(0, b - a + 1);
   }
 
   function draw({ t = 0, dt = 0, lean = 0 } = {}) {
     if (!n || !surface.scene) return false;
-    dt = clamp(dt, 0, .05); lean = clamp(lean, 0, .15);
+    dt = clamp(dt, 0, .05); lean = lean > 0 ? Math.min(lean, .15) : 0;
     let turned = movePose(dt);
     if (lean !== api.lean) { api.lean = lean; turned = true; }
     const s = pose.s + lean * (1 - pose.s);
@@ -646,7 +667,8 @@ export function createCrowd(canvas) {
     lastRun = moving ? 1 : 0; dirty = false;
     if (dt > 0 && moving) watch(dt);
     pack();
-    surface.draw({ cam: camera(s, pose.c), s, t });
+    const cam = camera(s, pose.c); choose(cam, s);
+    surface.draw({ cam, s, t });
     return moving;
   }
   // Телефон не успевает: снижаем чёткость, а не плавность. Не помогло (экран сам держит 30 кадров): возвращаем как было.
@@ -661,6 +683,6 @@ export function createCrowd(canvas) {
 
   canvas.addEventListener('webglcontextrestored', () => { dirty = true; draw({ t: now }); });
 
-  const api = { size, open, show, set, cheer, aim, touch, tap, draw, redraw() { dirty = true; return api; }, life: !calm, lean: 0, get time() { return now; }, get cell() { return cell; }, get count() { return n; }, get pose() { return pose; } };
+  const api = { size, open, show, set, cheer, aim, touch, tap, draw, redraw() { dirty = true; return api; }, life: !calm, lean: 0, get alive() { return !!surface.scene; }, get time() { return now; }, get cell() { return cell; }, get pose() { return pose; } };
   return api;
 }

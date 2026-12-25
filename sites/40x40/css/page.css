@@ -11,7 +11,7 @@ main{position:relative;z-index:1}
 .status{font-weight:700;font-size:17px;line-height:1}
 .head>*{transition:transform .5s var(--land),color 0s .12s}
 .head.off>*,.opening .head>*{transform:translateY(-300%);transition:transform .3s var(--leave)}
-.head .plate{background:var(--g);box-shadow:0 0 0 calc(var(--cell)*.7) var(--g)}
+.head .plate{background:var(--sun);box-shadow:0 0 0 calc(var(--cell)*.7) var(--sun)}
 
 /* ---------- плакаты ---------- */
 .step{position:relative;color:var(--t)}
@@ -24,7 +24,7 @@ main{position:relative;z-index:1}
 .big a{display:block}
 .l{display:inline-block}
 .lead{max-width:24em;text-wrap:pretty}
-.loud{max-width:none;font-size:min(calc(var(--fs)*.5),44px)}
+.loud{max-width:none;font-size:min(calc(var(--fs)*.5),44px);white-space:nowrap}
 .note{font-size:17px}
 .hint{font-weight:700}
 html:not(.live) .hint{display:none}
@@ -33,8 +33,11 @@ html:not(.live) .hint{display:none}
 
 /* без скрипта и без движения: обычные листы друг за другом */
 html:not(.live) .step{background:var(--g)}
-html:not(.js) .poster{min-height:var(--svh);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--bar) + var(--strip) + var(--sab) + var(--cell)*2)}
-html:not(.js) .step-first .poster{padding-top:var(--head)}
+html:not(.js) .poster{min-height:calc(var(--svh)*.62);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--bar) + var(--strip) + var(--sab) + var(--cell)*2)}
+html:not(.js) .step-first .poster{min-height:var(--svh);padding-top:var(--head)}
+html:not(.js) .loud{font-size:min(7vw,44px);white-space:normal}
+html:not(.js) .face b{font-size:min(8.8vw,60px)}
+html:not(.js) .f-pay b,html:not(.js) .f-hours b{font-size:min(17vw,100px)}
 .still .step{height:var(--svh)}
 .still .poster{position:absolute}
 .still .pic{position:absolute;z-index:-1;left:calc(var(--bx) - var(--cell)*2);top:calc(var(--by) - var(--top));width:var(--s);height:var(--s);max-width:none}
@@ -64,15 +67,18 @@ html:not(.js) .step-first .poster{padding-top:var(--head)}
 /* буквы чужих плакатов не занимают память; для чтения вслух заголовки подписаны целиком */
 .live .poster:not(.on) .l{visibility:hidden}
 
-/* щит перед трибуной: на нём написано про зал */
+/* opacity .999: под полностью непрозрачным слоем браузер обрезает холст WebGL не с той стороны */
+/* щит перед трибуной: на нём написано про зал. Уходя, он перекрашивается в цвет стены и пропадает на ней */
 .board{display:none}
-.live .board{display:block;position:absolute;z-index:-1;left:calc(var(--cell)*-2);top:calc(var(--cell)*-1);width:100vw;height:var(--lvh);background:var(--g) var(--cards);background-size:calc(var(--cell)*12);transform:translateY(100%);transition:transform .34s var(--leave)}
-.live .poster.on .board{transform:none;transition:transform .6s cubic-bezier(.2,.9,.3,1) .1s}
-.live.wide .board{left:calc(var(--cell)*-2);top:calc(var(--top)*-1);width:var(--bx)}
+.live .board{display:block;opacity:.999;position:fixed;z-index:0;left:0;top:calc(var(--top) - var(--cell));width:100%;bottom:0;background:var(--sun) var(--cards);background-size:calc(var(--cell)*12);transform:translateY(100%);visibility:hidden;overflow:hidden}
+.live.wide .board{top:0;width:var(--bx)}
+.live .board.up{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.2,.9,.3,1) .1s}
+.board i{position:absolute;inset:0;background:var(--g) var(--cards);background-size:calc(var(--cell)*12);visibility:hidden;transform:translateY(100%)}
+.board.turn i{visibility:inherit;transform:none;transition:transform .44s cubic-bezier(.3,.1,.3,1) .06s}
 
 .pair{display:flex;justify-content:space-between}
 /* второе слово лежит на карточке: её можно взять */
-.other{position:relative}
+.other{display:block;position:relative}
 .other .line{position:relative;color:var(--h);background:var(--e);padding:.05em .09em;margin:-.05em 0}
 .other::after{content:"";position:absolute;inset:-14px -4px}
 .roomy{--body:20px}
@@ -122,7 +128,7 @@ html:not(.live) .name-box{display:none}
 
 /* ---------- перед выходом: большие карточки ---------- */
 /* почти непрозрачно: иначе часть браузеров вырезает из стены кусок не с той стороны */
-.facts{position:relative;z-index:2;background:var(--paper)}
+.facts{position:relative;z-index:2;overflow:hidden;background:var(--paper)}
 .live .facts{opacity:.9999}
 .facts ul{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:50vw}
 .f-pay,.f-hours{grid-column:span 2;height:max(43vw,176px)}
@@ -216,6 +222,7 @@ html:not(.live) .name-box{display:none}
 .wide .facts ul{grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-rows:max(25vw,calc(var(--lvh)*.5))}
 .wide .fact{grid-column:auto;height:auto}
 .wide .f-pay,.wide .f-hours{grid-column:span 2}
+.wide .f-pay .face{padding-bottom:calc(var(--bar) + var(--cell)*1.4)}      /* подпись выше полосы брони */
 .wide .bar{width:max(var(--bx),420px);grid-template-columns:1.05fr .85fr 2.3fr}
 .wide .t-book{font-size:clamp(26px,calc(var(--cell)*1.7),46px)}
 .wide .t-book.long{font-size:clamp(22px,calc(var(--cell)*1.35),38px)}

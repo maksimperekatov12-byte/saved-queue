@@ -15,11 +15,11 @@ const subs = new Set();
 let last = 0;
 export const view = { w: document.documentElement.clientWidth, h: innerHeight, y: scrollY, dpr: Math.min(2, devicePixelRatio || 1) };
 function tick(now) {
-  const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
+  requestAnimationFrame(tick);                                     // сначала заказываем следующий кадр: ошибка в этом не остановит страницу
+  const dt = clamp(last ? (now - last) / 1000 : .016, .001, .05);  // не ноль: телефон иногда выдаёт два кадра с одной меткой времени
   last = now;
   view.y = window.scrollY;
   for (const fn of subs) fn(now / 1000, dt);
-  requestAnimationFrame(tick);
 }
 export function onFrame(fn) { subs.add(fn); return () => subs.delete(fn); }
 requestAnimationFrame(tick);
@@ -73,18 +73,4 @@ export class Scene {
     if (Math.abs(this.target - this.p) < .00004) this.p = this.target;
     this.draw(this.p, t, dt, this);
   }
-}
-
-/* ---------- короткая анимация по времени ---------- */
-export function tween(ms, fn, ease = outCubic) {
-  if (reduce) { fn(1, 1); return Promise.resolve(); }
-  return new Promise(done => {
-    let start = 0;
-    const stop = onFrame(now => {
-      start ||= now;
-      const t = clamp((now - start) * 1000 / ms);
-      fn(ease(t), t);
-      if (t >= 1) { stop(); done(); }
-    });
-  });
 }

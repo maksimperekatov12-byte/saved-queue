@@ -1,6 +1,6 @@
 // Маленькая обёртка над WebGL2: без библиотек, чтобы первый экран открывался мгновенно.
 
-export function getGL(canvas, opts = {}) {
+function getGL(canvas, opts = {}) {
   let gl = null;
   try {
     gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance', ...opts });
@@ -58,24 +58,6 @@ export function mesh(gl, prog, attrs, index) {
   };
 }
 
-export function textureFrom(gl, source, { mip = true, wrap = 'CLAMP_TO_EDGE', srgb = false } = {}) {
-  const t = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl[wrap]);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl[wrap]);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-  if (mip) {
-    gl.generateMipmap(gl.TEXTURE_2D);
-    const ext = gl.getExtension('EXT_texture_filter_anisotropic');
-    if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-  }
-  return t;
-}
-
 /* ---------- матрицы 4×4, по столбцам ---------- */
 export const M4 = {
   mul(a, b) {
@@ -83,35 +65,11 @@ export const M4 = {
     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
     return o;
   },
-  perspective(fovy, aspect, near, far) {
-    const f = 1 / Math.tan(fovy / 2), n = 1 / (near - far);
-    return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * n, -1, 0, 0, 2 * far * near * n, 0]);
-  },
-  // Перспектива «как в CSS»: плоскость z=0 совпадает с экраном, 1 единица = 1 CSS-пиксель,
-  // начало координат в левом верхнем углу, y вниз, z к зрителю. d — расстояние до камеры в пикселях.
-  screen(w, h, d) {
-    const near = d * .02, far = d * 6;
-    const a = (far + near) / (near - far), b = 2 * far * near / (near - far);
-    // x_clip = 2*(x-w/2)*d/(w*(d-z)), y_clip = -2*(y-h/2)*d/(h*(d-z))
-    return new Float32Array([
-      2 * d / w, 0, 0, 0,
-      0, -2 * d / h, 0, 0,
-      0, 0, a, -1,
-      -d, d, -a * d + b, d,
-    ]);
-  },
   lookAt(e, c, up = [0, 1, 0]) {
     const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const z = norm(sub(e, c)), x = norm(cross(up, z)), y = cross(z, x);
     return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
-  },
-  translate(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); },
-  scale(x, y = x, z = x) { return new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]); },
-  rotate(ax, ay, az) {
-    const [a, b, c, d, e, f] = [Math.cos(ax), Math.sin(ax), Math.cos(ay), Math.sin(ay), Math.cos(az), Math.sin(az)];
-    const X = new Float32Array([1, 0, 0, 0, 0, a, b, 0, 0, -b, a, 0, 0, 0, 0, 1]), Y = new Float32Array([c, 0, -d, 0, 0, 1, 0, 0, d, 0, c, 0, 0, 0, 0, 1]), Z = new Float32Array([e, f, 0, 0, -f, e, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-    return M4.mul(X, M4.mul(Y, Z));
   },
   invert(m) {
     const o = new Float32Array(16), b = [], a = m;

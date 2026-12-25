@@ -12,7 +12,12 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Солист. Сегодня это вы">
   <meta property="og:description" content="Караоке в Бишкеке. Семнадцать кабинок, не похожих друг на друга. Каждый день с 18:00 до 06:00.">
+  <meta property="og:image" content="img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/touch.png">
   <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="js/core.js">
@@ -21,7 +26,15 @@
   <link rel="modulepreload" href="js/cabins.js">
   <link rel="modulepreload" href="js/posters.js">
   <link rel="modulepreload" href="js/booking.js">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    // Скрипты не пришли: через шесть секунд остаётся обычная читаемая страница
+    (function (c) {
+      c.add('js');
+      function plain() { if (!c.contains('lit-up')) c.remove('js'); }
+      setTimeout(plain, 6000);
+      addEventListener('error', function (e) { if (e.target.type === 'module') plain(); }, true);
+    })(document.documentElement.classList);
+  </script>
   <link rel="stylesheet" href="css/page.css">
   <link rel="stylesheet" href="css/booking.css">
   <script type="module" src="js/app.js"></script>
@@ -43,7 +56,7 @@
           <h1 class="word" id="word">Солист</h1>
           <div class="under">
             <p class="you">Сегодня это&nbsp;вы.</p>
-            <p class="about">Караоке на&nbsp;Абдрахманова, 177. Семнадцать кабинок, не&nbsp;похожих друг на&nbsp;друга.</p>
+            <p class="about">Караоке на&nbsp;Абдрахманова,&nbsp;177. Семнадцать&nbsp;кабинок, не&nbsp;похожих друг&nbsp;на&nbsp;друга.</p>
           </div>
         </div>
         <div class="lines">
@@ -63,9 +76,9 @@
             <li class="bill" data-i="0">
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
-                <h3 class="name">Хьюстон</h3>
-                <p class="say">Для тех, кто берёт высокие.</p>
-                <button class="cta" type="button" data-book data-place="c1">Забронировать «Хьюстон»</button>
+                <h3 class="name">Монро</h3>
+                <p class="say">Белое платье приветствуется.</p>
+                <button class="cta" type="button" data-book data-place="c1">Забронировать «Монро»</button>
               </div>
             </li>
             <li class="bill" data-i="1">
@@ -79,16 +92,16 @@
             <li class="bill" data-i="2">
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
-                <h3 class="name">Монро</h3>
-                <p class="say">Белое платье приветствуется.</p>
-                <button class="cta" type="button" data-book data-place="c3">Забронировать «Монро»</button>
+                <h3 class="name">Хьюстон</h3>
+                <p class="say">Для тех, кто берёт&nbsp;высокие.</p>
+                <button class="cta" type="button" data-book data-place="c3">Забронировать «Хьюстон»</button>
               </div>
             </li>
             <li class="bill" data-i="3">
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
                 <h3 class="name">Шанель</h3>
-                <p class="say">Маленькое чёрное платье и&nbsp;большой припев.</p>
+                <p class="say">Маленькое чёрное платье и&nbsp;большой&nbsp;припев.</p>
                 <button class="cta" type="button" data-book data-place="c4">Забронировать «Шанель»</button>
               </div>
             </li>
@@ -136,7 +149,7 @@
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
                 <h3 class="name">Цой</h3>
-                <p class="say">Песни, которые знают все.</p>
+                <p class="say">Песни, которые знают&nbsp;все.</p>
                 <button class="cta" type="button" data-book data-place="c10">Забронировать «Цой»</button>
               </div>
             </li>
@@ -144,7 +157,7 @@
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
                 <h3 class="name">Каллас</h3>
-                <p class="say">Для тех, кому мало одной октавы.</p>
+                <p class="say">Для тех, кому мало одной&nbsp;октавы.</p>
                 <button class="cta" type="button" data-book data-place="c11">Забронировать «Каллас»</button>
               </div>
             </li>
@@ -152,7 +165,7 @@
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
                 <h3 class="name">Хайям</h3>
-                <p class="say">Для тех, кто говорит стихами.</p>
+                <p class="say">Для тех, кто говорит&nbsp;стихами.</p>
                 <button class="cta" type="button" data-book data-place="c12">Забронировать «Хайям»</button>
               </div>
             </li>
@@ -160,7 +173,7 @@
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
                 <h3 class="name">Токтогул</h3>
-                <p class="say">Для песен, которые помнит дедушка.</p>
+                <p class="say">Для песен, которые помнит&nbsp;дедушка.</p>
                 <button class="cta" type="button" data-book data-place="c13">Забронировать «Токтогул»</button>
               </div>
             </li>
@@ -168,7 +181,7 @@
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
                 <h3 class="name">VIP Lounge</h3>
-                <p class="say">На&nbsp;8–10 человек. Имя придумайте сами.</p>
+                <p class="say">На&nbsp;8–10 человек. Имя придумайте&nbsp;сами.</p>
                 <button class="cta" type="button" data-book data-place="c14">Забронировать «VIP Lounge»</button>
               </div>
             </li>
@@ -176,8 +189,8 @@
               <div class="sheet" aria-hidden="true"></div>
               <div class="cap">
                 <h3 class="name">Ещё три</h3>
-                <p class="say">У&nbsp;нас 17&nbsp;кабинок. Про остальные спросите при брони.</p>
-                <button class="cta" type="button" data-book>Выбрать кабинку</button>
+                <p class="say">У&nbsp;нас 17&nbsp;кабинок. Про остальные спросите при&nbsp;брони.</p>
+                <button class="cta" type="button" data-book data-pick="place">Выбрать кабинку</button>
               </div>
             </li>
           </ul>
@@ -187,7 +200,7 @@
           <button type="button" class="arrow next" aria-label="Следующая афиша"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 12h45M35 1c2 6 6 10 11 11-5 1-9 5-11 11"/></svg></button>
         </div>
       </div>
-      <p class="price">Кабинки на&nbsp;4–30 человек, <span class="nb">600–1&nbsp;200&nbsp;сом</span> в&nbsp;час. <span data-v="prices">Цены на декабрь 2026, уточняйте при брони.</span></p>
+      <p class="price">Кабинки на&nbsp;4–30 человек, <span class="nb">600–1&nbsp;200&nbsp;сом</span> в&nbsp;час. <span data-v="prices">Цены на декабрь&nbsp;2026, уточняйте при&nbsp;брони.</span></p>
     </section>
 
     <section class="scene party" id="birthday" aria-labelledby="half">
@@ -199,8 +212,8 @@
       <div class="more">
         <p class="ten"><span class="sr">−10%</span><span class="num" aria-hidden="true"><i class="mn"></i>10%</span></p>
         <div class="rest">
-          <p class="lead">на&nbsp;счёт в&nbsp;день рождения и&nbsp;на&nbsp;девичник.</p>
-          <p>Стол можно украсить к&nbsp;вашему приходу: скажите об&nbsp;этом при брони.</p>
+          <p class="lead">на&nbsp;счёт в&nbsp;день&nbsp;рождения и&nbsp;на&nbsp;девичник.</p>
+          <p>Стол можно украсить к&nbsp;вашему приходу: скажите об&nbsp;этом при&nbsp;брони.</p>
           <button class="cta" type="button" data-book data-occasion="birthday">Отметить день рождения</button>
         </div>
       </div>
@@ -211,9 +224,9 @@
       <div class="notice">
         <h2 id="entry">Служебный вход</h2>
         <p class="ages"><span class="sr">Девушкам с&nbsp;21&nbsp;года, парням с&nbsp;23.</span><span class="age" aria-hidden="true"><small>Девушкам с</small><b>21</b></span><span class="age" aria-hidden="true"><small>парням с</small><b>23</b></span></p>
-        <p class="dress">Дресс-код: как на&nbsp;премьеру.</p>
+        <p class="dress"><span class="nb">Дресс-код:</span> как&nbsp;на&nbsp;премьеру.</p>
         <div class="fine">
-          <p>Предоплата 3&nbsp;000&nbsp;сом. Не&nbsp;возвращается, но&nbsp;бронь можно перенести в&nbsp;течение месяца.</p>
+          <p>Предоплата 3&nbsp;000&nbsp;сом. Не&nbsp;возвращается, но&nbsp;бронь можно перенести в&nbsp;течение&nbsp;месяца.</p>
           <p>Ждём 30&nbsp;минут, потом бронь снимается.</p>
           <p>Каждый день с&nbsp;18:00 до&nbsp;06:00.</p>
         </div>
@@ -239,13 +252,13 @@
     </div>
     <div class="also">
       <a class="plain" data-insta href="https://www.instagram.com/soulist_bishkek/" target="_blank" rel="noopener">@soulist_bishkek</a>
-      <p>4,9 в&nbsp;2ГИС, около 1&nbsp;640&nbsp;оценок, декабрь&nbsp;2026</p>
+      <p>4,9 в&nbsp;2ГИС, около&nbsp;1&nbsp;640&nbsp;оценок, декабрь&nbsp;2026</p>
     </div>
     <a class="encore" href="#start">На&nbsp;бис</a>
   </footer>
 
   <aside class="ticket" aria-label="Бронь">
-    <div class="stub"><p data-hours>Поём с&nbsp;18:00 до&nbsp;06:00</p></div>
+    <a class="stub" data-ring href="tel:+996990998998"><b>Позвонить</b> <span>0990&nbsp;998&nbsp;998</span></a>
     <button class="tear" type="button" data-book>Забронировать</button>
   </aside>
 

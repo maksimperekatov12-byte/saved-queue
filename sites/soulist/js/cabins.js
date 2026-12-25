@@ -23,7 +23,7 @@ export function createCabins(root) {
     return { el, sheet, dark, cap, name, btn: el.querySelector('button'), lit: new Lit(name, { r: .46 }), near: null };
   });
 
-  const state = { index: 0, tint: colors[0].tint, gel: colors[0].gel, cx: 0, cy: 0, poster: { w: 0, h: 0 }, visible: false };
+  const state = { index: 0, tint: colors[0].tint, gel: colors[0].gel, cx: 0 };
   let aside = 0, pitch = 1, x = 0, current = -1, top = 0, height = 0, dirty = true;
 
   track.addEventListener('scroll', () => { x = track.scrollLeft; dirty = true; }, { passive: true });
@@ -37,13 +37,11 @@ export function createCabins(root) {
     items.forEach((it, i) => { it.name.style.fontSize = sizes[i].toFixed(1) + 'px'; it.name.style.marginBottom = ((top1 - sizes[i]) * .48).toFixed(1) + 'px'; });
     for (const it of items) it.lit.size();
     pitch = Math.max(1, bills[1].offsetLeft - bills[0].offsetLeft);
-    aside = view.w >= 1000 ? view.w * .2 : 0;     // справа от афиши на широком экране стоит текст
+    aside = view.wide ? view.w * .2 : 0;     // справа от афиши на широком экране стоит текст
     x = track.scrollLeft;
-    const r = root.getBoundingClientRect(), s = track.getBoundingClientRect(), p = items[0].sheet;
+    const r = root.getBoundingClientRect(), p = items[0].sheet;
     top = r.top + scrollY; height = r.height;
-    state.poster = { w: p.offsetWidth, h: p.offsetHeight };
     state.cx = bills[0].offsetLeft + p.offsetWidth / 2;
-    state.top = s.top + scrollY + bills[0].offsetTop;
     dirty = true;
   });
 
@@ -66,8 +64,7 @@ export function createCabins(root) {
   items.forEach((it, i) => it.btn.addEventListener('focus', () => { if (i !== at()) go(i); }));
 
   onFrame(() => {
-    state.visible = view.y + view.h > top - 100 && view.y < top + height + 100;
-    if (!state.visible || !dirty) return;
+    if (!dirty || view.y + view.h < top - 100 || view.y > top + height + 100) return;
     dirty = false;
     const f = clamp(x / pitch, 0, last), a = Math.floor(f), b = Math.min(last, a + 1), t = f - a;
     state.index = f;

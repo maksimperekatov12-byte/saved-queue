@@ -12,7 +12,12 @@
 <meta property="og:site_name" content="40×40">
 <meta property="og:title" content="40×40. Едем петь">
 <meta property="og:description" content="1000 поводов, место одно. Живой зал и 16 кабинок на Сухэ-Батора, 3/3. Каждый день с 18:00 до 06:00.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/touch.png">
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
@@ -35,6 +40,7 @@
 <body>
 <a class="skip" href="#booking-link">К брони</a>
 <canvas class="wall" aria-hidden="true"></canvas>
+<div class="board" aria-hidden="true"><i></i></div>
 
 <header class="head">
   <a class="brand" href="#top" aria-label="40×40, в начало">40×40</a>
@@ -48,7 +54,7 @@
       <h1 class="big flex" aria-label="Едем петь"><span class="line">Едем</span> <span class="line">петь</span></h1>
       <div class="under">
         <p class="lead">Караоке на&nbsp;Сухэ-Батора,&nbsp;3/3. Живой зал, 16&nbsp;кабинок, с&nbsp;2017&nbsp;года.</p>
-        <p class="hint" data-hint>Проведите пальцем по&nbsp;трибуне.</p>
+        <p class="hint">Проведите пальцем по&nbsp;трибуне.</p>
       </div>
     </div>
   </section>
@@ -112,7 +118,6 @@
 
   <section class="step step-long" id="hall" style="--all:5.2" data-ground="sun" data-pic="hall" data-cta="стол" data-place="hall">
     <div class="poster">
-      <div class="board" aria-hidden="true"></div>
       <div class="pair"><h2 class="big" aria-label="Зал"><span class="line">Зал</span></h2><a class="big other" href="#cabin" aria-label="Показать кабинку"><span class="line">Кабинка</span></a></div>
       <div class="under">
         <p class="lead">Вы&nbsp;начинаете, соседние столы подхватывают припев.</p>
@@ -185,7 +190,7 @@
 
 <nav class="bar" aria-label="Связаться" id="booking-link" tabindex="-1">
   <div class="strip" aria-hidden="true"><i></i></div>
-  <a class="tile t-call" href="tel:+996700404040" aria-label="Позвонить: 0700 40 40 40"><span>Позвонить</span></a>
+  <a class="tile" href="tel:+996700404040" aria-label="Позвонить: 0700 40 40 40"><span>Позвонить</span></a>
   <a class="tile t-way" href="#end"><span>Адрес</span></a>
   <button class="tile t-book" type="button" data-book data-main><span data-label>Забронировать</span></button>
 </nav>
@@ -209,11 +214,11 @@
         <div class="tiles times" role="radiogroup" aria-label="Время"></div>
         <p class="bk-late" data-late hidden>Бронь на&nbsp;сегодня закрыта в&nbsp;22:00, но&nbsp;мы открыты до&nbsp;06:00. Спросите по&nbsp;телефону, есть&nbsp;ли место.</p>
       </section>
-      <section class="bk-part p-where">
+      <section class="bk-part">
         <h2 class="bk-h">Где?</h2>
         <div class="tiles places" role="radiogroup" aria-label="Где"></div>
       </section>
-      <section class="bk-part p-why">
+      <section class="bk-part">
         <h2 class="bk-h">Повод?</h2>
         <div class="tiles occasions" role="radiogroup" aria-label="Повод"></div>
         <label class="bk-guest" data-guest hidden><span>Имя именинника</span><input type="text" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>

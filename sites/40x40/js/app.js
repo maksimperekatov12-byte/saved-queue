@@ -142,6 +142,7 @@ function go(i, calm) {
   if (document.activeElement?.id === 'name' && s.id !== 'birthday') document.activeElement.blur();
   words(i, prev, src, calm);
   picture(s, src, calm);
+  shield(s.id, s.wall || s.ground, calm);
   paintTheme(s, src, calm);
   extras(s, src, calm);
 }
@@ -166,7 +167,7 @@ const timers = new Map();
 function kick(el, delay, change) {
   clearTimeout(timers.get(el));
   timers.set(el, setTimeout(() => {
-    if (reduce) { change(); return; }
+    if (reduce || el.closest('.off')) { change(); return; }
     el.animate([
       { transform: 'perspective(600px) rotateX(0deg)', easing: 'cubic-bezier(.5,0,.9,.6)' },
       { transform: 'perspective(600px) rotateX(90deg)', offset: .36, easing: 'steps(1)' },
@@ -200,6 +201,17 @@ function paintTheme(s, src, calm) {
   setTimeout(() => { if (steps[cur] === s) ground(); }, 420);
 }
 
+/* ---------- щит перед трибуной ---------- */
+const board = $('.board'); let boardOff = 0;
+function shield(id, ground, calm) {
+  clearTimeout(boardOff);
+  if (id === 'hall' && wall.people()) { board.classList.remove('turn'); board.classList.add('up'); return; }
+  if (!board.classList.contains('up')) return;
+  if (calm) { board.className = 'board'; return; }
+  board.dataset.ground = ground; board.classList.add('turn');
+  boardOff = setTimeout(() => { board.className = 'board'; }, 2100);
+}
+
 /* ---------- жизнь на шаге ---------- */
 let extra = 0;
 const every = (ms, fn) => { clearInterval(extra); extra = setInterval(() => { if (!document.hidden && !root.classList.contains('booked')) fn(); }, ms); };
@@ -211,7 +223,7 @@ function extras(s, src, calm) {
     const list = ['heart', 'gift', 'mic', 'pin']; let k = 0;
     const next = () => {
       const name = list[k];
-      wall.show(wall.pic(name), { ground: s.ground, colours: { heart: ['pink', 'ultra', 'paper'] }[name], from: k ? side(k * 2.4) : src, speed: k ? 1.6 : 1 });
+      wall.show(wall.pic(name), { ground: s.ground, colours: { heart: ['pink', 'paper'], gift: ['ultra', 'pink', 'sky'], mic: ['sun', 'ink', 'pink'] }[name], from: k ? side(k * 2.4) : src, speed: k ? 1.6 : 1 });
       if (++k === list.length) clearInterval(extra);
     };
     next(); every(720, next);
@@ -225,8 +237,9 @@ function extras(s, src, calm) {
     });
   }
   if (s.id === 'end') {                                           // в конце трибуна играет сама
-    const list = ['heart', 'friends', 'mic', 'friday', 'pin', 'late', 'cake', 'logo', 'phone']; let k = 0;
-    every(3000, () => wall.show(wall.pic(list[k++ % list.length]), { ground: s.ground, from: side(Math.random() * 6.28) }));
+    // цвета свои, чтобы рисунок не терялся на синем
+    const list = [['heart', ['pink', 'paper']], ['mic', ['sun', 'ink', 'pink']], ['pin', ['pink', 'paper']], ['toi'], ['logo', ['paper', 'pink']], ['phone']]; let k = 0;
+    every(3400, () => { const [name, colours] = list[k++ % list.length]; wall.show(wall.pic(name), { ground: s.ground, colours, from: side(Math.random() * 6.28) }); });
   }
 }
 
@@ -357,12 +370,12 @@ function still(el, pic) {
 /* ---------- запуск ---------- */
 const booking = createBooking({
   now,
-  wall(src) { clearInterval(extra); root.classList.add('booked'); root.dataset.ground = 'sun'; theme.content = HEX.sun; if (live) wall.show(null, { ground: 'sun', from: src }); },
+  wall(src) { clearInterval(extra); root.classList.add('booked'); root.dataset.ground = 'sun'; theme.content = HEX.sun; if (live) { wall.show(null, { ground: 'sun', from: src }); shield('', 'sun'); } },
   back(src) {
     root.classList.remove('booked');
     const s = steps[Math.max(0, cur)];
     root.dataset.ground = s.ground; theme.content = HEX[s.ground];
-    if (live) { origin = src; const at = from(1); picture(s, at, false); extras(s, at, true); }
+    if (live) { origin = src; const at = from(1); picture(s, at, false); shield(s.id, s.wall || s.ground); extras(s, at, true); }
   },
 });
 
@@ -405,7 +418,7 @@ if (reduce) {
   let away = false, n = -1, seen = scrollY, v = 0;
   onFrame((t, dt) => {
     const y = view.y, i = which(y);
-    if (begun && i !== cur && (Math.abs(i - cur) > 1 || Math.abs(y - steps[Math.max(i, cur)].at) > 8)) {
+    if (begun && i !== cur && !root.classList.contains('booked') && (Math.abs(i - cur) > 1 || Math.abs(y - steps[Math.max(i, cur)].at) > 8)) {
       curtain(); go(i, (i === gap() && cur < i) || (cur === gap() && i < cur));
     }
     const over = y > g.factsTop - g.head * .7 && y < g.factsEnd - g.head * .6;

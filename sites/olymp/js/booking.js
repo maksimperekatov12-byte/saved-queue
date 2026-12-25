@@ -20,6 +20,7 @@ function build() {
   built = true;
   const track = `<svg viewBox="0 0 ${KEYS * 8} 7" preserveAspectRatio="none" aria-hidden="true"><path d="${meanderPath(KEYS, 1, .5, .5)}" fill="none" stroke="currentColor" stroke-linecap="square"/></svg>`;
   box.innerHTML = `
+  <div class="book__top" aria-hidden="true"></div>
   <div class="book__scroll">
     <div class="book__form">
       <h2 id="book-h" tabindex="-1">Кого ждать на&nbsp;Олимпе?</h2>
@@ -55,45 +56,38 @@ function build() {
     </section>
   </div>
   <button class="book__x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M20 4L4 20"/></svg></button>
-  <div class="book__bar"><p></p><button class="btn" type="button">К сообщению</button></div>
+  <div class="book__bar"><p></p><button class="btn" type="button">К сообщению</button><span class="book__go"></span></div>
   <p class="vh" role="status" aria-live="polite" data-live></p>`;
   if (emblem) paintEmblems();
 
   box.addEventListener('input', e => {
     const { name, value, id, checked } = e.target;
-    if (id === 'people') { touchedPeople = true; S.people = +value; }
+    if (id === 'people') count(+value);
     else if (name === 'date') { S.date = value; late = false; days(); }
-    else if (name === 'time') { if (value === 'late') { late = true; S.time = lateSlots()[0]; } else { S.time = value; } times(); }
-    else if (name === 'occasion') S.occasion = value;
+    else if (name === 'time') { if (value === 'late') { late = true; S.time = lateSlots()[0]; } else S.time = value; }
+    else if (name === 'occasion') { S.occasion = value; if (value === 'duo') { touchedPeople = true; S.people = 2; } }
     else if (name === 'place') S.place = value || null;
     else if (name === 'wish') { const w = venue.wishes.find(w => w.id === value).text; S.wishes = checked ? [...S.wishes, w] : S.wishes.filter(t => t !== w); }
     render();
   });
   box.addEventListener('click', e => {
     const st = e.target.closest('[data-step]');
-    if (st) { touchedPeople = true; S.people = Math.min(MAX, Math.max(MIN, S.people + +st.dataset.step)); render(); }
+    if (st) { count(S.people + +st.dataset.step); render(); }
     if (e.target.closest('.book__x')) close();
     if (e.target.closest('.ans__better')) { S.place = null; render(); $('.ans__t').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
     if (e.target.closest('.book__bar .btn')) { $('.ans').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); $('.ans').focus({ preventScroll: true }); }
     const c = e.target.closest('[data-copy]');
-    if (c) said(c, put(message(S, now())));
+    if (c) said(c, copy(message(S, now())));
     const i = e.target.closest('.ans__inv');
-    if (i) said(i, put(invite(S, now())));
+    if (i) said(i, copy(invite(S, now())));
   });
   box.addEventListener('cancel', e => { e.preventDefault(); close(); });
   box.addEventListener('close', () => { if (open) finish(); });
   $('.days').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.shiftKey) $('.days').scrollLeft += e.deltaY; }, { passive: true });
-  new IntersectionObserver(([x]) => box.classList.toggle('seen', x.isIntersecting), { root: $('.book__scroll'), rootMargin: '0px 0px -35% 0px' }).observe($('.ans'));
+  // Планка внизу: сначала ведёт к сообщению, у сообщения сама становится кнопкой отправки, пока на экран не выйдет большая
+  const watch = (el, cls, rootMargin, threshold = 0) => new IntersectionObserver(([x]) => box.classList.toggle(cls, x.isIntersecting), { root: $('.book__scroll'), rootMargin, threshold }).observe(el);
+  watch($('.ans'), 'seen', '0px 0px -35% 0px'); watch($('.ans__do'), 'done', '0px 0px -56px 0px'); watch($('.ans'), 'top', '0px 0px -99.5% 0px');
   new ResizeObserver(frame).observe($('.msg'));
-}
-// Пока окно открыто, всё за ним недоступно для выделения, поэтому поле для копирования кладём внутрь окна
-function put(text) {
-  const t = document.createElement('textarea'), back = document.activeElement; let ok = false;
-  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
-  box.append(t); t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, text.length);
-  try { ok = t.selectionEnd > 0 && document.execCommand('copy'); } catch { ok = false; }
-  t.remove(); back?.focus?.({ preventScroll: true });
-  return ok || copy(text);
 }
 function said(b, ok) {
   const was = b._was ||= b.innerHTML; b.textContent = ok ? 'Скопировано' : 'Выделите текст вручную';
@@ -105,6 +99,9 @@ function frame() {
   const c = w < 520 ? 2.4 : 3, nx = Math.max(2, Math.round((w / c - 7) / 8)), ny = Math.max(2, Math.round((h / c - 7) / 8)), f = meanderFrame(nx, ny);
   const s = $('.msg__f'); s.setAttribute('viewBox', `-.5 -.5 ${f.W + 1} ${f.H + 1}`); s.setAttribute('preserveAspectRatio', 'none'); s.innerHTML = `<path d="${f.d}"/>`;
 }
+
+// Гостей меняют руками: «вдвоём» остаётся, только пока вас двое
+function count(n) { touchedPeople = true; S.people = Math.min(MAX, Math.max(MIN, n)); if (S.occasion === 'duo' && S.people !== 2) S.occasion = 'just'; }
 
 /* ---------- даты и часы ---------- */
 const list = () => nights(now(), 21);
@@ -157,25 +154,25 @@ function render() {
   $('[data-day]').textContent = day.full[0].toUpperCase() + day.full.slice(1) + (show ? '. В этот вечер греческое шоу' : '');
 
   const fit = suggest(S);
-  // Своя кабинка без известной вместимости: не показываем пояснение от чужого варианта
-  const own = fit.chosen && !fit.better && !fit.place.line && (venue.suggest(S).many || venue.suggest(S).place.id !== fit.place.id);
   $('.ans__t').textContent = fit.title;
   $('.ans__t').classList.toggle('long', fit.title.length > 11);
-  $('.ans__why').textContent = (own ? 'Вместимость подтвердит администратор.' : fit.why).replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+  $('.ans__why').textContent = fit.why.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
   const bt = $('.ans__better'); bt.hidden = !fit.better; if (fit.better) bt.textContent = 'Подобрать другую';
   const ids = fit.many ? (n <= 7 ? ['athena', 'aphrodite'] : ['hera', 'zeus', 'poseidon']) : fit.place.kind === 'hall' ? [] : [fit.place.id];
   const em = $('.ans__em'), ek = ids.join(); if (em.dataset.k !== ek + !!emblem) { em.dataset.k = ek + !!emblem; em.innerHTML = emblem ? ids.map(i => `<i class="med">${emblem(i)}</i>`).join('') : ''; em.hidden = !ids.length; }
   const m = money(S);
   $('.ans__money').innerHTML = m.map(x => { const [a, ...b] = x.value.split(','); return `<div><dt>${x.label}</dt><dd><b>${a}</b>${b.length ? `<span>${b.join(',').trim()}</span>` : ''}</dd></div>`; }).join('') + `<div class="ans__pr">${m.length ? venue.prices : 'Цену на\u00a0этот вечер назовёт администратор.'}</div>`;
   $('.ans__entry').textContent = venue.entry;
-  const text = message(S, t); $('.msg__t').textContent = text;
+  const text = message(S, t); $('.msg__t').textContent = text.replace(/(^|[\s«(])([а-яё]{1,2}) (?=\S)/gim, '$1$2\u00a0').replace(/(\d) (?=[а-яё])/gi, '$1\u00a0');     // только на экране: предлоги не висят на конце строки
   const ph = venue.phones[0];
   const wa = c => `<a class="btn ${c}" href="${waLink(text)}" target="_blank" rel="noopener">Написать в&nbsp;WhatsApp</a>`;
   const call = c => `<a class="btn ${c}" href="tel:${ph.tel}">Позвонить<span>${ph.label.replace(/ /g, '\u00a0')}</span></a>`;
   $('.ans__do').innerHTML = (primary(S, t) === 'call' ? call('btn--big') + wa('btn--line') : wa('btn--big') + call('btn--line')) + '<button class="btn btn--line" type="button" data-copy>Скопировать</button>';
+  $('.book__go').innerHTML = primary(S, t) === 'call' ? `<a class="btn" href="tel:${ph.tel}">Позвонить</a>` : `<a class="btn" href="${waLink(text)}" target="_blank" rel="noopener">Написать в&nbsp;WhatsApp</a>`;
   $('.book__bar p').innerHTML = `<b>${n >= MAX ? '30+' : n}\u00a0${words}</b> ${S.time === 'now' ? 'едем сейчас' : `${day.full.split(', ')[1]}, ${S.time}`}`;
 
   const live = `${fit.title}. ${$('.ans__why').textContent}`;
+  if (open) keep();
   if (live !== liveWas) { liveWas = live; clearTimeout(liveT); liveT = setTimeout(() => { $('[data-live]').textContent = live; }, 700); }
 }
 
@@ -188,8 +185,9 @@ export function openBooking(preset = {}, from = document.activeElement) {
   if (preset.occasion) S.occasion = preset.occasion;
   if (preset.date) { S.date = preset.date; if (S.time === 'now') S.time = '19:00'; }
   if (preset.place !== undefined || preset.occasion || preset.date) S.place = placeById(preset.place) ? preset.place : null;
-  if (preset.people) S.people = preset.people;
-  else if (!touchedPeople) S.people = preset.place === 'apollo' ? 4 : preset.place === 'ares' ? 15 : 6;
+  // Число гостей подсказываем вместе с кабинкой или поводом и только пока его не трогали. Просто открыть бронь снова: всё как было
+  if (!touchedPeople && (preset.place || preset.occasion || preset.date)) S.people = preset.people || { apollo: 4, ares: 15 }[preset.place] || 6;
+  if (S.occasion === 'duo' && S.people !== 2) S.occasion = 'just';
   if (preset.wish) { const w = venue.wishes.find(w => w.id === preset.wish); if (w && !S.wishes.includes(w.text)) S.wishes = [...S.wishes, w.text]; }
   late = false; shownPeople = 0; closing = false;
   days(); render();
@@ -198,7 +196,18 @@ export function openBooking(preset = {}, from = document.activeElement) {
   $('.book__scroll').scrollTop = 0; $('#book-h').focus({ preventScroll: true });
   const d = $('[name=date]:checked')?.closest('.day'); if (d) $('.days').scrollLeft = d.offsetLeft - ($('.days').clientWidth - d.offsetWidth) / 2;
   frame();
-  try { history.pushState({ olymp: 'book' }, ''); pushed = true; } catch { pushed = false; }
+  try { if (history.state?.olymp !== 'book') history.pushState({ olymp: 'book' }, ''); pushed = true; } catch { pushed = false; }
+  keep();
+}
+// Страницу обновили при открытой брони: открываем её снова с тем же выбором
+const keep = () => { try { sessionStorage.setItem('olymp-book', JSON.stringify({ ...S, touchedPeople })); } catch { /* без памяти тоже работает */ } };
+export function restoreBooking() {
+  if (history.state?.olymp !== 'book') return;
+  let old = null; try { old = JSON.parse(sessionStorage.getItem('olymp-book')); } catch { /* начнём заново */ }
+  if (!old || !(old.people >= MIN && old.people <= MAX) || !OCCASIONS.some(o => o.id === old.occasion)) { history.replaceState(null, ''); return; }
+  const base = initial(now()); touchedPeople = !!old.touchedPeople;
+  S = { ...base, people: old.people, date: String(old.date), time: String(old.time), occasion: old.occasion, place: placeById(old.place) ? old.place : null, wishes: Array.isArray(old.wishes) ? old.wishes.filter(t => venue.wishes.some(w => w.text === t)) : [] };
+  openBooking({}, null);
 }
 function finish() {
   open = false; closing = false; document.documentElement.classList.remove('locked');

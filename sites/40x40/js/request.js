@@ -51,14 +51,13 @@ export function primary(s, ts) {
 
 export function message(s, ts) {
   const out = ['Здравствуйте! Пишу с сайта.'], fit = suggest(s), hall = fit.place?.kind === 'hall', late = lateBooking(s, ts);
-  const n = s.people === 2 ? 'двое' : s.people >= 30 ? 'больше 30' : s.people;
-  if (s.time === 'now') out.push(`Нас ${n}, хотим приехать ${phase(ts) === 'after' ? 'сейчас, ' + nightWords(s.date) : 'сегодня'}, будем примерно в\u00a0${arrival(ts)}.`);
-  else out.push(`Хотим ${venue.toName} ${when(s.date, s.time)}. Нас ${n}.`);
+  const one = s.people === 1, who = one ? 'Гость один' : `Нас ${s.people === 2 ? 'двое' : s.people >= 30 ? '30 или больше' : s.people}`;
+  if (s.time === 'now') {
+    const day = phase(ts) === 'after' ? 'сейчас, ' + nightWords(s.date) : 'сегодня', at = `примерно в\u00a0${arrival(ts)}`;
+    out.push(one ? `Хочу приехать ${day}, буду ${at}. ${who}.` : `${who}, хотим приехать ${day}, будем ${at}.`);
+  } else out.push(`${one ? 'Хочу' : 'Хотим'} ${venue.toName} ${when(s.date, s.time)}. ${who}.`);
   if (WORD[s.occasion]) out.push(`Повод: ${WORD[s.occasion]}.`);
-  if (hall) out.push('Нужны места в\u00a0общем зале.');
-  else if (fit.chosen) out.push(`Нужна кабинка, понравилась «${fit.title}».`);
-  else if (fit.place && !fit.many) out.push(`Нужна кабинка, думаем про «${fit.title}».`);
-  else out.push('Нужна кабинка.');
+  out.push(!hall ? 'Нужна кабинка.' : one ? 'Нужно место в\u00a0общем зале.' : 'Нужны места в\u00a0общем зале.');
   out.push(...s.wishes);
   if (late) out.push(`Знаем, что бронь на сегодня до\u00a0${venue.bookingUntil}. Есть ли сейчас свободная кабинка или стол?`);
   else out.push(...venue.questions(s, fit, dow(s.date)));
@@ -80,8 +79,9 @@ export const shareLink = text => `https://wa.me/?text=${encodeURIComponent(text)
 export function copy(text) {
   const t = document.createElement('textarea');
   t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
-  const back = document.activeElement; document.body.append(t); t.select(); t.setSelectionRange(0, text.length);
-  let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+  // Поле должно лежать внутри открытого окна брони, иначе браузер не даст его выделить
+  const back = document.activeElement; (document.querySelector('dialog[open]') || document.body).append(t); t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = t.selectionEnd > 0 && document.execCommand('copy'); } catch { ok = false; }
   t.remove(); back?.focus?.({ preventScroll: true });
   if (!ok) try { navigator.clipboard.writeText(text).catch(() => {}); ok = true; } catch { /* остаётся выделить текст вручную */ }
   return ok;

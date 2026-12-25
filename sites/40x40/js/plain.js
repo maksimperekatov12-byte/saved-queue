@@ -33,9 +33,9 @@ export function texture(cell, dpr) {
   const N = 12, px = Math.max(6, Math.round(cell * dpr)), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = N * px;
   for (let i = 0; i < N * N; i++) {
     const a = (i % N) * px, b = (i / N | 0) * px, v = hash(i + 7) - .5, l = Math.max(1, px * .055);
-    x.fillStyle = v > 0 ? `rgba(255,255,255,${(v * .1).toFixed(3)})` : `rgba(10,12,43,${(-v * .07).toFixed(3)})`; x.fillRect(a, b, px, px);
-    x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(a, b, px - l, l);
-    x.fillStyle = 'rgba(10,12,43,.13)'; x.fillRect(a, b + px - l, px, l); x.fillRect(a + px - l, b, l, px - l);
+    x.fillStyle = v > 0 ? `rgba(255,255,255,${(v * .05).toFixed(3)})` : `rgba(10,12,43,${(-v * .04).toFixed(3)})`; x.fillRect(a, b, px, px);
+    x.fillStyle = 'rgba(255,255,255,.13)'; x.fillRect(a, b, px - l, l);
+    x.fillStyle = 'rgba(10,12,43,.09)'; x.fillRect(a, b + px - l, px, l); x.fillRect(a + px - l, b, l, px - l);
   }
   return c.toDataURL();
 }

@@ -11,12 +11,19 @@ const ring = (cx, cy, r, n, a0 = 0) => Array.from({ length: n }, (_, i) => [cx +
 
 const LIGHT = '#FFF3DC';
 
-/* Хьюстон: нота, которая уходит выше нот */
+/* Хьюстон: шпилька на самой верхней линейке нотного стана */
 function houston() {
-  let s = '';
-  for (let i = 0; i < 5; i++) s += line(`M-10 ${372 - i * 17}C90 ${366 - i * 17} 150 ${330 - i * 21} 196 ${238 - i * 26}S252 ${70 - i * 30} 300 ${-6 - i * 34}`, '#8C0E33', 2.8);
-  [[26, 352, 9], [66, 330, 11], [104, 318, 13.5], [138, 276, 17], [168, 226, 22]].forEach(([x, y, r], i) => { s += dot(x, y, r, ['#7A0A2C', '#A3103F', '#F27A92', '#F9AEBB', '#FFDCDD'][i]); });
-  return wrap('#DB3258', s + dot(196, 116, 62, LIGHT));
+  let s = dot(158, 168, 128, '#EC5C7E') + dot(158, 168, 128, 'url(#hu)');
+  for (let i = 0; i < 5; i++) s += path(`M0 ${318 + i * 21}H300V${321.4 + i * 21}H0Z`, '#7A0A2C');
+  s += `<ellipse cx="96" cy="320" rx="84" ry="7" fill="#7A0A2C" opacity=".55"/><ellipse cx="252" cy="319" rx="20" ry="4" fill="#7A0A2C" opacity=".55"/>`
+    // изнанка, каблук, подмётка, верх
+    + path('M96 246C112 208 178 148 240 72C214 160 150 232 96 246Z', '#5C0620')
+    + path('M226 190C240 188 252 180 257 164C262 214 259 266 256 318H248C246 268 240 226 226 190Z', '#F1C4B4') + path('M249 178L257 164C262 214 259 266 256 318H252.5C254 268 254 220 249 178Z', '#C98C84')
+    + path('M20 317C40 321 78 322 104 317C146 308 176 262 206 226C216 214 226 200 236 194L228 184L96 300L18 308Z', '#A3103F')
+    + path('M17 309C22 286 62 274 96 246C150 232 214 160 240 72C262 104 268 150 254 184C246 196 226 200 212 212C180 240 150 296 104 309C78 316 36 317 20 314C17 313 16 312 17 309Z', LIGHT)
+    + path('M254 184C246 196 226 200 212 212C180 240 150 296 104 309C78 316 36 317 20 314C60 310 92 304 118 286C160 256 184 206 218 182C240 168 254 140 252 98C266 126 266 156 254 184Z', '#F3C3B2')
+    + path('M38 298C58 284 84 278 104 264C100 280 72 290 38 298Z', '#fff') + path('M233 110C228 140 212 168 190 192C216 176 236 146 233 110Z', '#fff');
+  return wrap('#D32B54', `<defs><linearGradient id="hu" x1=".8" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#FFC9C4"/><stop offset="1" stop-color="#DB3258" stop-opacity="0"/></linearGradient></defs>` + s);
 }
 
 /* Тиффани: лента и бант */
@@ -153,9 +160,9 @@ function more() {
 }
 
 export const POSTERS = [
-  { id: 'c1', name: 'Хьюстон', tint: '#A3103F', gel: '#FFE9D6', ink: '#FFF3DC', svg: houston },
+  { id: 'c1', name: 'Монро', tint: '#D9537F', gel: '#FFDCE6', ink: '#5E0B2C', svg: monroe },
   { id: 'c2', name: 'Тиффани', tint: '#0E7A68', gel: '#D9FFF0', ink: '#FFF3DC', svg: tiffany },
-  { id: 'c3', name: 'Монро', tint: '#D9537F', gel: '#FFDCE6', ink: '#5E0B2C', svg: monroe },
+  { id: 'c3', name: 'Хьюстон', tint: '#A3103F', gel: '#FFE9D6', ink: '#FFF3DC', svg: houston },
   { id: 'c4', name: 'Шанель', tint: '#3A3437', gel: '#FFF6EA', ink: '#FFF3DC', svg: chanel },
   { id: 'c5', name: 'Синатра', tint: '#23408F', gel: '#DCE6FF', ink: '#FFF3DC', svg: sinatra },
   { id: 'c6', name: 'Джексон', tint: '#8C7F70', gel: '#FFF8EC', ink: '#171316', svg: jackson },

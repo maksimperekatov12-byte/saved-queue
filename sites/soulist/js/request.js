@@ -3,6 +3,10 @@
 import { venue } from './venue.js';
 import { nightNow, addDays, phase, canComeNow, when, arrival, nightWords, dow } from './night.js';
 
+export const MANY = 31;                             // последний шаг счётчика: «больше 30»
+const TOGETHER = { 2: 'двое', 3: 'трое', 4: 'четверо', 5: 'пятеро', 6: 'шестеро', 7: 'семеро', 8: 'восьмеро', 9: 'девятеро', 10: 'десятеро' };
+export const crowd = n => n >= MANY ? 'больше\u00a030' : TOGETHER[n] || String(n);
+
 export const OCCASIONS = [
   { id: 'just', label: 'Просто попеть' },
   { id: 'birthday', label: 'День рождения' },
@@ -30,10 +34,9 @@ export function suggest(s) {
   const small = chosen.max && s.people > chosen.max, big = chosen.min && s.people < chosen.min;
   return {
     place: chosen, title: chosen.name, chosen: true, confirm: !chosen.max,
-    why: small ? `${chosen.name}: ${chosen.size}. Вас ${s.people}, лучше подойдёт ${best.title}.`
-      : big ? `${chosen.name}: ${chosen.size}. Для ${s.people} гостей есть место поменьше: ${best.title}.`
+    why: small || big ? `«${chosen.name}» ${chosen.size}. Вас ${crowd(s.people)}: ` + (best.place ? `лучше подойдёт «${best.title}».` : small ? 'нужна кабинка побольше, администратор подскажет.' : 'можно взять кабинку поменьше, администратор подскажет.')
       : chosen.line || best.why,
-    better: small || big ? best : null,
+    better: small || big ? best : null, small,
   };
 }
 
@@ -51,11 +54,12 @@ export function primary(s, ts) {
 
 export function message(s, ts) {
   const out = ['Здравствуйте! Пишу с сайта.'], fit = suggest(s), hall = fit.place?.kind === 'hall', late = lateBooking(s, ts);
-  const n = s.people === 2 ? 'двое' : s.people >= 30 ? 'больше 30' : s.people;
+  const n = s.people === 2 ? 'двое' : s.people >= MANY ? 'больше\u00a030' : s.people;
   if (s.time === 'now') out.push(`Нас ${n}, хотим приехать ${phase(ts) === 'after' ? 'сейчас, ' + nightWords(s.date) : 'сегодня'}, будем примерно в\u00a0${arrival(ts)}.`);
   else out.push(`Хотим ${venue.toName} ${when(s.date, s.time)}. Нас ${n}.`);
   if (WORD[s.occasion]) out.push(`Повод: ${WORD[s.occasion]}.`);
   if (hall) out.push('Нужны места в\u00a0общем зале.');
+  else if (fit.small) out.push(`Понравилась «${fit.title}», но\u00a0нам нужна кабинка побольше.`);
   else if (fit.chosen) out.push(`Нужна кабинка, понравилась «${fit.title}».`);
   else if (fit.place && !fit.many) out.push(`Нужна кабинка, думаем про «${fit.title}».`);
   else out.push('Нужна кабинка.');
@@ -76,13 +80,20 @@ export function invite(s, ts) {
 export const waLink = text => venue.whatsapp ? `https://wa.me/${venue.whatsapp}?text=${encodeURIComponent(text)}` : null;
 export const shareLink = text => `https://wa.me/?text=${encodeURIComponent(text)}`;
 
-// Копирование без разрешений: работает и во встроенных браузерах
+// Копирование без разрешений: работает и во встроенных браузерах. Обещает true, только если текст правда в буфере.
+// Поле кладётся в открытое окно: всё, что снаружи, браузер в это время не даёт выделить.
 export function copy(text) {
-  const t = document.createElement('textarea');
+  const t = document.createElement('textarea'), back = document.activeElement;
+  let put = false, ok = false;
+  const fill = e => { if (!e.clipboardData) return; e.clipboardData.setData('text/plain', text); e.preventDefault(); put = true; };
   t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
-  const back = document.activeElement; document.body.append(t); t.select(); t.setSelectionRange(0, text.length);
-  let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+  (document.querySelector('dialog[open]') || document.body).append(t);
+  t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, text.length);
+  const ready = document.activeElement === t;
+  document.addEventListener('copy', fill, true);
+  try { ok = document.execCommand('copy') && (put || ready); } catch { ok = false; }
+  document.removeEventListener('copy', fill, true);
   t.remove(); back?.focus?.({ preventScroll: true });
-  if (!ok) try { navigator.clipboard.writeText(text).catch(() => {}); ok = true; } catch { /* остаётся выделить текст вручную */ }
-  return ok;
+  if (ok) return Promise.resolve(true);
+  try { return navigator.clipboard.writeText(text).then(() => true, () => false); } catch { return Promise.resolve(false); }
 }

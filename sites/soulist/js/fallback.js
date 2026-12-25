@@ -40,8 +40,8 @@ export function createFallback(root) {
       const g = hex(s.gel); set(ray, 'color', g); set(pool, 'color', g);
       const b = clamp(s.beam); set(ray, 'opacity', (b * .55).toFixed(3)); set(pool, 'opacity', (b * .8).toFixed(3));
       set(ray, 'transform', `translate3d(${s.mic.x.toFixed(1)}px,0,0)`); set(pool, 'transform', `translate3d(${s.mic.x.toFixed(1)}px,${s.mic.y.toFixed(1)}px,0)`);
-      set(mic, 'opacity', clamp(s.mic.k).toFixed(3));
-      set(mic, 'transform', `translate3d(${(s.mic.x - s.mic.h / 8).toFixed(1)}px,${(s.mic.y - s.mic.h).toFixed(1)}px,0) scale(${(s.mic.h / 400).toFixed(4)})`);
+      set(mic, 'opacity', (clamp(s.mic.k) * (s.mic.lit ?? 1)).toFixed(3));
+      set(mic, 'transform', `translate3d(${(s.mic.x + (s.mic.dx || 0) - s.mic.h / 8).toFixed(1)}px,${(s.mic.y - s.mic.h).toFixed(1)}px,0) scale(${(s.mic.h / 400).toFixed(4)})`);
     },
     touch() {},
   };
