@@ -58,10 +58,10 @@ export function mesh(gl, prog, attrs, index) {
   };
 }
 
-export function textureFrom(gl, source, { mip = true, wrap = 'CLAMP_TO_EDGE', srgb = false } = {}) {
+export function textureFrom(gl, source, { mip = true, wrap = 'CLAMP_TO_EDGE', srgb = false, flip = true } = {}) {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
   gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl[wrap]);

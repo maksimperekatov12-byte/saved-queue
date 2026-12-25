@@ -129,6 +129,10 @@ const css = (el, k, v) => { const c = el._c ||= {}; if (c[k] !== v) { c[k] = v; 
 const move = (el, y, o, extra = '') => { css(el, 'transform', `translate3d(0,${y.toFixed(1)}px,0)${extra}`); css(el, 'opacity', o < .004 ? '0' : o > .996 ? '1' : o.toFixed(3)); };
 const window4 = (u, a, b, c, d) => smooth(seg(u, a, b)) * (1 - smooth(seg(u, c, d)));     // появилось и ушло
 
+// Объёмная тарелка: программа и роспись качаются вместе, картинку браузер раскрывает в стороне от страницы
+const bitmap = b => createImageBitmap(b).catch(() => { const im = new Image(); im.src = URL.createObjectURL(b); return im.decode().then(() => im); });
+const reload = () => fetch(matchMedia('(min-width: 900px)').matches ? 'img/paint.webp' : 'img/paint-s.webp').then(r => { if (!r.ok) throw Error('роспись ' + r.status); return r.blob(); }).then(bitmap);
+const threeD = opts => Promise.all([import('./plate.js'), reload()]).then(([m, paint]) => m.createPlate(canvas, { ...opts, paint, reload }));
 // Плоская тарелка: без WebGL и без движения
 const flat = () => $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = '<img class="flat" src="img/plate.webp" width="900" height="900" alt="">'; });
 function sizeCanvas(w, h) { plate?.size(w, h, view.dpr); }
@@ -328,13 +332,13 @@ function live() {
   finGo.addEventListener('focus', () => { if (z.target * z.run < z.h * 1.5) scrollTo({ top: z.top + z.h * 1.6, behavior: 'smooth' }); });
   if (location.hash === '#cabins') go(0);
 
-  import('./plate.js').then(m => { plate = m.createPlate(canvas, { knock }); if (!plate) throw 0; spare(); const s = a.visible || !z.visible ? a : z; take(s.stage); sizeCanvas(s.w, s.h); })
+  threeD({ knock }).then(made => { plate = made; if (!plate) throw 0; spare(); const s = a.visible || !z.visible ? a : z; take(s.stage); sizeCanvas(s.w, s.h); })
     .catch(e => { if (e) console.info('Тарелка без объёма:', e.message || e); plate = null; flat(); root.classList.add('nogl'); born = performance.now() / 1000; });
 }
 if (!reduce) live();
-else flat(), import('./plate.js').then(m => {
+else flat(), threeD().then(made => {
   // Без движения: один готовый кадр
-  plate = m.createPlate(canvas); if (!plate) return;
+  plate = made; if (!plate) return;
   root.classList.add('one'); let left = 0;
   onResize(() => { left = 90; sizeCanvas(canvas.clientWidth, canvas.clientHeight); });
   onFrame((t, dt) => { if (left-- <= 0) return; const h = rel($('.hero__slot'), $('.act .stage')); plate.draw({ t: 1, dt: 0, x: h.x, y: h.y, r: Math.min(h.w, h.h) / 2 * .98, tilt: [.24, .08], spin: .25, burst: 0, fk: 0, focus: 0, fx: 0, fy: 0, fr: 100, join: 0, light: [-.35, -.4], dark: 0 }); });

@@ -1,6 +1,9 @@
 // Тарелка Олимпа: настоящий объёмный предмет на WebGL2.
 //
-// createPlate(canvas, opts?) → null, если WebGL2 нет. opts: { adaptive: false } отключает снижение чёткости на медленных телефонах.
+// createPlate(canvas, opts) → null, если WebGL2 нет.
+//   opts.paint         роспись img/paint.webp, уже раскрытая браузером (ImageBitmap или Image); рисует её art/plate.mjs
+//   opts.reload()      обещание той же картинки: понадобится, если видеокарта потеряет текстуры
+//   opts.adaptive      false отключает снижение чёткости на медленных телефонах
 //   .size(w, h, dpr)   размер сцены в CSS px, можно звать сколько угодно
 //   .draw(s)           каждый видимый кадр; s может перепрыгнуть куда угодно
 //        t, dt, x, y, r, tilt: [ax, ay], spin, burst, fk, focus, fx, fy, fr, join, light: [lx, ly], dark
@@ -21,12 +24,11 @@
 //   .stop()            прервать бросок или падение, сразу целая тарелка
 //   .crash()           звук бьющегося фарфора, только после касания
 import { Surface, program, mesh, textureFrom, M4 } from './gl.js';
-import { paintEmblem } from './emblems.js';
 
 export const GODS = ['apollo', 'aphrodite', 'athena', 'hera', 'zeus', 'poseidon', 'ares'];
 
 const { sin, cos, min, max, abs, sqrt, exp, hypot, floor, PI } = Math;
-const TAU = PI * 2, STEP = TAU / 7, EC = .478, ES = .47;                // угол сектора, центр и размер знака
+const TAU = PI * 2, STEP = TAU / 7, EC = .478;                           // угол сектора и его середина
 const clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const seg = (p, a, b) => clamp((p - a) / (b - a)), smooth = t => t * t * (3 - 2 * t);
 const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -57,7 +59,7 @@ const R0 = .25, LAYERS = 4;
 const RADII = [1, .9993, .997, .993, .988, .983, .976];
 for (let r = .966; r > R0 + .004; r -= .0118) RADII.push(r);
 RADII.push(R0);
-const OFF = [-.02, .05, -.06, 0, .07, -.01, -.07], PH = [43, 37, 31, 14, 39, 18, 25];   // подобраны так, чтобы трещины обходили знаки
+const OFF = [.07, -.02, -.02, .05, .05, -.01, .01], PH = [29, 80, 33, 69, 76, 54, 17];   // подобраны так, чтобы трещины обходили богов: art/fit.mjs
 const theta = (j, r) => {
   const k = j % 7;
   const d = .046 * kink(k, r * 2.6 + 3 + PH[k]) + .021 * kink(k + 9, r * 8.5 + PH[k]) + .007 * kink(k + 20, r * 26) + .0028 * kink(k + 30, r * 74);
@@ -201,49 +203,6 @@ const PIECES = [], piece = i => PIECES[i] ||= buildPiece(...KIND[i]);
 const geometry = () => GEO ||= { whole: buildWhole(), chips: buildChips(), dust: buildDust() };
 
 /* ================= роспись ================= */
-const SIZE = 2048;
-function paintPlate() {
-  const c = document.createElement('canvas'); c.width = c.height = SIZE;
-  const g = c.getContext('2d'), R = SIZE / 2, F = '#f00', K = '#000';
-  g.fillStyle = K; g.fillRect(0, 0, SIZE, SIZE); g.translate(R, R);
-  const circle = (r, w) => { g.lineWidth = w * R; g.strokeStyle = F; g.beginPath(); g.arc(0, 0, r * R, 0, TAU); g.stroke(); };
-  // край и меандр: по сектору три ключа, квадрат над знаком, три ключа зеркально
-  const cell = .0146, mid = .906, N = 49, unitA = TAU / N, ca = unitA / 8, top = mid + cell * 3;
-  const run = (pts, a0, dir) => {
-    g.lineWidth = cell * R; g.strokeStyle = F; g.lineJoin = 'miter'; g.lineCap = 'butt'; g.beginPath();
-    pts.forEach(([u, v], i) => {
-      const A = a0 + dir * u * ca - PI / 2, r = (top - v * cell) * R;
-      if (!i) { g.moveTo(cos(A) * r, sin(A) * r); return; }
-      const [pu, pv] = pts[i - 1];
-      if (pv === v) { const n = Math.ceil(abs(u - pu) / 2); for (let s = 1; s <= n; s++) { const B = a0 + dir * lerp(pu, u, s / n) * ca - PI / 2; g.lineTo(cos(B) * r, sin(B) * r); } }
-      else g.lineTo(cos(A) * r, sin(A) * r);
-    });
-    g.stroke();
-  };
-  const key = [[0, 6], [0, 0], [6, 0], [6, 4], [2, 4], [2, 2], [4.5, 2]];
-  for (let s = 0; s < 7; s++) {
-    const a = s * STEP;
-    for (const d of [-1, 1]) for (let k = 0; k < 3; k++) run(key.map(([u, v]) => [u + 5 + k * 8, v]), a, d);
-    run([[-3, 0], [3, 0], [3, 6], [-3, 6], [-3, -.5]], a, 1);
-    g.save(); g.rotate(a); g.translate(0, -mid * R); g.fillStyle = F; const q = cell * R; g.rotate(PI / 4); g.fillRect(-1.35 * q, -1.35 * q, 2.7 * q, 2.7 * q); g.restore();
-    run([[-28.2, 6], [28.2, 6]], a, 1);
-  }
-  circle(.9735, .0085); circle(.838, .0075);
-  // язычки
-  const T = 98;
-  g.fillStyle = F;
-  for (let i = 0; i < T; i++) {
-    g.save(); g.rotate((i + .5) / T * TAU); const w = .0165 * R, a = .816 * R, b = .765 * R;
-    g.beginPath(); g.moveTo(-w, -a); g.lineTo(w, -a); g.lineTo(w * .92, -b); g.arc(0, -b, w * .92, 0, PI); g.closePath(); g.fill(); g.restore();
-  }
-  circle(.7335, .006);
-  // розетка
-  circle(.205, .0065); circle(.046, .010);
-  for (let i = 0; i < 14; i++) { g.save(); g.rotate(i / 14 * TAU); g.beginPath(); g.moveTo(0, -.066 * R); g.bezierCurveTo(.034 * R, -.10 * R, .034 * R, -.176 * R, 0, -.182 * R); g.bezierCurveTo(-.034 * R, -.176 * R, -.034 * R, -.10 * R, 0, -.066 * R); g.fill(); g.restore(); }
-  g.beginPath(); g.arc(0, 0, .02 * R, 0, TAU); g.fill();
-  GODS.forEach((id, i) => { const a = i * STEP; paintEmblem(g, id, sin(a) * EC * R, -cos(a) * EC * R, ES * R, a, F, K); });
-  return c;
-}
 // Карта трещин: R волосная линия, G близость к излому (по ней отлетает лак)
 function paintCracks() {
   const c = document.createElement('canvas'), S = 1024, R = S / 2; c.width = c.height = S;
@@ -419,10 +378,10 @@ const DFS = 'in float vA; out vec4 o; uniform vec3 uTone; void main() { float d 
 const QUAD = 'in vec2 aPos; out vec2 vUv; void main() { vUv = aPos * .5 + .5; gl_Position = vec4(aPos, 0.0, 1.0); }';
 const BAKE = `
 in vec2 vUv; out vec4 o; uniform sampler2D uT;
+float at(float x, float y) { return texture(uT, vec2(vUv.x + x, 1.0 - vUv.y - y)).r; }
 void main() {                                                           // маска и рельеф: лак лежит чуть выше глины
-  vec2 e = 1.6 / vec2(textureSize(uT, 0));
-  float m = texture(uT, vUv).r, x = texture(uT, vUv - vec2(e.x, 0.0)).r - texture(uT, vUv + vec2(e.x, 0.0)).r, y = texture(uT, vUv - vec2(0.0, e.y)).r - texture(uT, vUv + vec2(0.0, e.y)).r;
-  o = vec4(m, .5 + .5 * x, .5 + .5 * y, 1.0);
+  const float e = .00078;
+  o = vec4(at(0.0, 0.0), .5 + .5 * (at(-e, 0.0) - at(e, 0.0)), .5 + .5 * (at(0.0, -e) - at(0.0, e)), 1.0);
 }`;
 const SVS = `
 in vec3 aPos; uniform mat4 uP; uniform mat3 uR; uniform vec3 uT, uC, uSun; uniform vec2 uZ; uniform float uS; out float vA;
@@ -458,7 +417,7 @@ const SOFT = .45, LAND = .62;                                                   
 const SH = 190;                                                         // длинная сторона карты теней
 const pose = () => ({ z: 0, q: Q(), m: new Float32Array(9), t: new Float32Array(3), c: new Float32Array(3), g: new Float32Array(4), s: 1, fog: 0, flash: 0, on: false });
 
-export function createPlate(canvas, { adaptive = true, knock = () => {} } = {}) {
+export function createPlate(canvas, { paint: art, reload, adaptive = true, knock = () => {} } = {}) {
   const geo = geometry();
   let proj = null, eye = new Float32Array([0, 0, 1]), W = 1, H = 1, D = 1;
   const surface = new Surface(canvas, build);
@@ -487,9 +446,13 @@ export function createPlate(canvas, { adaptive = true, knock = () => {} } = {}) 
     const blank = (w, h, wrap = gl.CLAMP_TO_EDGE) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     const target = t => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; };
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-    const raw = textureFrom(gl, paintPlate(), { mip: false }), paint = blank(SIZE, SIZE), fb = target(paint);
-    gl.viewport(0, 0, SIZE, SIZE); gl.useProgram(P.bake.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, raw); gl.uniform1i(P.bake.u.uT, 0); quad.bake.draw();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(raw); mipped(paint);
+    let paint = blank(1, 1);                                            // пока роспись не готова: чёрный лак
+    const dress = src => {
+      const S = src.width, raw = textureFrom(gl, src, { mip: false, flip: false }), t = blank(S, S), fb = target(t);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, S, S); gl.useProgram(P.bake.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, raw); gl.uniform1i(P.bake.u.uT, 0); quad.bake.draw();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(raw); gl.deleteTexture(paint); mipped(t); paint = t;
+    };
+    if (art) { dress(art); art.close?.(); art = null; } else reload?.().then(b => { if (!gl.isContextLost()) dress(b); b.close?.(); }).catch(() => {});
     let crack = null, idle = 0; const nd = noiseData(), noise = blank(1, 1, gl.REPEAT);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, nd.S, nd.S, 0, gl.RGBA, gl.UNSIGNED_BYTE, nd.out); mipped(noise);
     let sh = null;
