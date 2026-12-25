@@ -66,13 +66,17 @@ function typeset() {
   for (const s of steps) {
     if (s.id === 'gap') continue;
     const p = s.poster, big = $('.big:not(.other)', p), lines = $$('.line', big), under = $('.under', p), loud = $$('.loud .line', p), pair = $('.pair', p);
-    if (pair && !g.wide) {
-      const f = Math.min(g.zw / (width('Зал') + width('Кабинка') + .42), g.cell * 8);
-      $$('.line', pair).forEach(e => put(e, f, 0)); continue;
-    }
     const rest = under ? [...under.children].filter(e => !e.matches('.loud') && e.offsetHeight) : [], gap = g.cell * (g.wide ? 1.1 : .95);
     let h = g.zh - rest.reduce((a, e) => a + e.offsetHeight + g.cell * 1.3, 0) - (loud.length || g.wide ? g.cell * 1.3 : 0);
-    if (pair) h -= g.cell * 6;
+    if (pair) {                                                  // «Зал» и «Кабинка»: столбиком на широком экране, в строку на телефоне и на низком экране
+      const row = !g.wide || g.lvh < 520;
+      pair.classList.toggle('row', row);
+      if (row) {
+        const f = Math.min(g.zw / (width('Зал') + width('Кабинка') + .42), g.wide ? Math.max(26, h / .86) : g.cell * 8);
+        $$('.line', pair).forEach(e => put(e, f, 0)); continue;
+      }
+      $('.other .line', pair).removeAttribute('style'); h -= g.cell * 6;
+    }
     const tail = loud.map((e, i) => ({ text: textOf(e), k: g.wide ? .5 : .8, gap: i ? .8 : 1.5 })), max = g.zh * (g.wide ? .62 : 1.2);
     let r = stack([...lines.map(e => ({ text: textOf(e) })), ...tail], g.zw, h, gap, max), one = false;
     if (big.matches('.flex') && !g.wide) {                       // в одну строку или в две: где буквы крупнее

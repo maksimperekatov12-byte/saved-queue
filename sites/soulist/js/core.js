@@ -32,9 +32,26 @@ function resized() {
   const root = document.documentElement, w = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1), h = root.scrollHeight;
   view.h = innerHeight;
   // Панель браузера выехала или спряталась: вёрстка от этого не меняется, пересчитывать посреди прокрутки нечего
-  if (!forced && w === view.w && dpr === view.dpr && h === tall) return;
+  if (!forced && w === view.w && dpr === view.dpr && h === tall) { stay = null; return; }
   view.wide = broad.matches; view.w = w; view.dpr = dpr; tall = h; forced = false;
   for (const fn of sizers) fn();
+  settle();
+}
+/* ---------- телефон повернули: остаёмся на том же месте страницы ---------- */
+let places = [], stay = null;
+function mark() {
+  const y = window.scrollY;
+  places = [...document.querySelectorAll('main > *, main ~ *')].filter(el => el.offsetHeight && getComputedStyle(el).position !== 'fixed')
+    .map(el => { const r = el.getBoundingClientRect(); return { el, top: r.top + y, size: r.height }; });
+}
+addEventListener('resize', () => {
+  if (stay || view.y < 8 || document.documentElement.clientWidth === view.w) return;   // сменилась только высота: это панель браузера
+  const mid = view.y + view.h / 2, p = places.find(p => mid < p.top + p.size) || places.at(-1);
+  if (p) stay = { el: p.el, part: (mid - p.top) / p.size };
+});
+function settle() {
+  if (stay) { const r = stay.el.getBoundingClientRect(); window.scrollTo({ top: r.top + window.scrollY + r.height * stay.part - view.h / 2, behavior: 'instant' }); stay = null; }
+  mark();
 }
 const later = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(resized); };
 addEventListener('resize', later);

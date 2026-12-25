@@ -209,14 +209,16 @@ html:not(.live) .name-box{display:none}
 /* ---------- широкий экран: слева слова, справа квадрат ---------- */
 .wide{--body:clamp(18px,calc(var(--cell)*1.05),30px)}
 .wide .head{width:var(--bx)}
+.wide .head .plate{background:none;box-shadow:none}                           /* слева и так жёлтый щит */
 .wide .lead:not(.loud){font-size:1.25em;line-height:1.2}
+@media (max-height:440px){.wide .lead:not(.loud){font-size:1.05em}}
 .wide .price{font-size:1em}
 .wide .price dd{font-size:1.45em}
 .wide .note{font-size:max(17px,.85em)}
-.wide .pair{display:block}
-.wide .other{width:max-content}
-.wide .big.other .line{font-size:calc(var(--cell)*3.6);padding:.12em .2em;margin:0}
-.wide .pair>*+*{margin-top:calc(var(--cell)*1)}
+.wide .pair:not(.row){display:block}
+.wide .pair:not(.row) .other{width:max-content}
+.wide .pair:not(.row) .other .line{font-size:calc(var(--cell)*3.6);padding:.12em .2em;margin:0}
+.wide .pair:not(.row)>*+*{margin-top:calc(var(--cell)*1)}
 .wide .face span{font-size:clamp(20px,calc(var(--cell)*1.15),32px)}
 .wide .face{padding:calc(var(--cell)*1.4)}
 .wide .facts ul{grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-rows:max(25vw,calc(var(--lvh)*.5))}
