@@ -9,7 +9,7 @@ import * as wall from './wall.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, g = window.grid, live = !reduce;
-clearTimeout(g.guard);
+clearTimeout(g.guard); g.guard = 0;
 root.classList.add('js', live ? 'live' : 'still');
 
 const head = $('.head'), facts = $('#facts'), strip = $('.strip i'), theme = $('meta[name=theme-color]');

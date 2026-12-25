@@ -77,6 +77,7 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 .live .cry{top:0;height:100vh;height:100svh;display:grid;align-content:center;font-size:calc(var(--w)/5.05);color:var(--bone);will-change:transform}
 .live .seven{top:0;height:100vh;height:100svh;display:grid;align-content:center;font-size:calc(var(--w)/5.7);color:var(--bone);gap:.12em}
 .live .gods{position:absolute;left:0;right:0;top:0;height:100vh;height:100svh;padding:max(10px,env(safe-area-inset-top)) 0 calc(var(--bar) + var(--safe) + 6px);background:none;display:grid;grid-template:minmax(0,1fr) auto auto/100%;pointer-events:none}
+.live:not(.up) .gods,.live:not(.up) .fin{visibility:hidden}
 .live .gods__slot{grid-area:1/1}
 .live .god{position:relative;grid-area:2/1;align-self:start;align-content:start;padding-block:0;pointer-events:none;background:none}
 .live .god h3{height:17.6vw;display:flex;align-items:flex-end;clip-path:inset(-.21em -50vw -.14em);line-height:.72}

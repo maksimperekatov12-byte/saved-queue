@@ -25,7 +25,15 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/page.css">
 <link rel="stylesheet" href="css/booking.css">
-<script>document.documentElement.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'live')</script>
+<script>
+// Скрипты не пришли: сразу после ошибки или через семь секунд остаётся обычная читаемая страница
+(function (r) {
+  r.classList.add('js', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'live');
+  function plain() { if (r.classList.contains('up') || !r.classList.contains('js')) return; r.className = ''; document.querySelectorAll('noscript').forEach(function (n) { n.outerHTML = n.textContent; }); }
+  setTimeout(plain, 7000);
+  addEventListener('error', function (e) { if (e.target && e.target.type === 'module') plain(); }, true);
+})(document.documentElement);
+</script>
 <link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/plate.js"><link rel="modulepreload" href="js/shape.js"><link rel="modulepreload" href="js/emblems.js"><link rel="modulepreload" href="js/gl.js"><link rel="modulepreload" href="js/friezes.js"><link rel="modulepreload" href="js/booking.js"><link rel="modulepreload" href="js/dish.js"><link rel="modulepreload" href="js/venue.js"><link rel="modulepreload" href="js/night.js"><link rel="modulepreload" href="js/request.js">
 <script type="module" src="js/app.js"></script>
 </head>

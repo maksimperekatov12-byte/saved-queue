@@ -45,6 +45,8 @@
     return true;
   };
   g.update();
-  // Если основной скрипт так и не пришёл, остаётся обычная страница
-  g.guard = setTimeout(function () { root.classList.remove('live', 'still', 'js', 'opening'); }, 6000);
+  // Если основной скрипт так и не пришёл, остаётся обычная страница: сразу после ошибки или через шесть секунд
+  function plain() { if (g.guard) root.classList.remove('live', 'still', 'js', 'opening'); }
+  g.guard = setTimeout(plain, 6000);
+  addEventListener('error', function (e) { if (e.target && e.target.type === 'module') plain(); }, true);
 })();

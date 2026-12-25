@@ -9,6 +9,9 @@ import { openBooking, restoreBooking, isBooking, setEmblems } from './booking.js
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, now = () => Date.now();
 const px = n => n.toFixed(2) + 'px';
+// Скрипты приехали, когда страница уже решила обойтись без них: возвращаем всё как было задумано
+if (!root.classList.contains('js')) { root.classList.add('js', reduce ? 'still' : 'live'); $$('img.flat').forEach(i => i.remove()); }
+requestAnimationFrame(() => root.classList.add('up'));                  // первый кадр расставил слова по местам, их можно показать
 
 /* ---------- время: открыто ли, какие вечера шоу ещё впереди ---------- */
 const ahead = () => { const first = nights(now(), 1)[0].date; return venue.showDates.filter(d => d >= first); };

@@ -33,6 +33,7 @@ html:not(.live) .hint{display:none}
 
 /* без скрипта и без движения: обычные листы друг за другом */
 html:not(.live) .step{background:var(--g)}
+html:not(.js) .t-book,html:not(.js) .name,html:not(.js) .btn,html:not(.js) .booking{display:none}
 html:not(.js) .poster{min-height:calc(var(--svh)*.62);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--bar) + var(--strip) + var(--sab) + var(--cell)*2)}
 html:not(.js) .step-first .poster{min-height:var(--svh);padding-top:var(--head)}
 html:not(.js) .loud{font-size:min(7vw,44px);white-space:normal}
@@ -51,6 +52,7 @@ html:not(.js) .f-pay b,html:not(.js) .f-hours b{font-size:min(17vw,100px)}
 .live .step-last{height:calc(var(--lvh)*1.12)}
 
 .live .poster{position:fixed}
+.live:not(.ready) .step:not(.step-first) .poster{visibility:hidden}      /* скрипт ещё едет: на экране только слова первого листа */
 .js .poster{z-index:0;left:calc(var(--cell)*2);top:var(--top);width:var(--zw);height:var(--zh);padding:0;display:flex;flex-direction:column}
 .live .poster{pointer-events:none}
 .js .under{flex:0 0 auto;margin-top:auto}
