@@ -1,5 +1,5 @@
 // Стена: выбирает живую трибуну или запасную, следит за размером, плавностью и покоем.
-import { onFrame, onResize, view, reduce } from './core.js';
+import { onFrame, onResize, view, reduce, wake } from './core.js';
 import { createPlain, textPicture } from './plain.js';
 
 const g = window.grid;
@@ -10,7 +10,11 @@ export const ready = (async () => {
   if (reduce) return;
   const [c, p] = await Promise.allSettled([import('./crowd.js'), import('./pictures.js')]);
   if (p.status === 'fulfilled') pics = p.value;
-  if (c.status === 'fulfilled') try { crowd = c.value.createCrowd(canvas); } catch { crowd = null; }
+  if (c.status === 'fulfilled') try {
+    const made = c.value.createCrowd(canvas);
+    made?.size(g.w, g.lvh, view.dpr, g.box);
+    if (await made?.ready) crowd = made;
+  } catch { crowd = null; }
   if (!crowd) await spare();
   onResize(size);
   onFrame(frame);
@@ -59,7 +63,8 @@ export function after(sec, fn) { jobs.add({ at: (crowd?.time ?? real) + sec, lim
 function frame(t, dt) {
   if (document.hidden || !crowd) return;
   real += dt;
-  if (!covered) try { crowd.draw({ t, dt, lean }); } catch (e) { if (!('alive' in crowd)) throw e; dead = 9; }
+  if (crowd.hurry) wake(150);                                  // волне нужны все кадры, дыханию в покое хватит половины
+  if (!covered) try { crowd.draw({ t, dt, lean, rest: view.rest }); } catch (e) { if (!('alive' in crowd)) throw e; dead = 9; }
   dead = dead < 9 && crowd.alive !== false ? 0 : dead + dt;
   for (const j of jobs) if ((crowd.time ?? real) >= j.at || real > j.limit) { jobs.delete(j); j.fn(); }
   if (dead > 1.6) { dead = 0; spare(); }                       // полторы секунды ждём, вдруг видеопамять вернут

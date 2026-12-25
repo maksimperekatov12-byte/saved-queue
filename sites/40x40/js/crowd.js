@@ -9,14 +9,16 @@
 //   crowd.aim(area)                              свободная часть экрана изменилась
 //   crowd.touch(x, y)                            палец прошёл: карточки опускаются, из-за них выглядывают люди
 //   crowd.tap(x, y)                              нажали: от точки разбегается цветное кольцо
-//   crowd.draw({ t, dt, lean })                  lean до .12: лёгкий наклон на прокрутке. true, пока что-то движется
+//   crowd.draw({ t, dt, lean, rest })            lean до .12: лёгкий наклон на прокрутке; rest: кадры нарочно редкие. true, пока что-то движется
+//   crowd.ready                                  обещание: true, когда сцена собрана, false, если не вышло
+//   crowd.hurry                                  true, пока идёт волна: ей нужны все кадры
 //   crowd.redraw(), crowd.time, crowd.life       нарисовать кадр; время сцены в секундах; false: без дыхания
-//   crowd.alive                                  false, пока у сцены отобрали WebGL
+//   crowd.alive                                  false, если у сцены отобрали WebGL
 //   show(…, { crest: 'sun' | ['sun', 'paper'] }) по краю волны бежит цветной гребень
 //   show(…, { snow: true })                      по стене падает снег из белых карточек
 //   у рисунков могут быть кадры (pic.frames, pic.beat): после волны стена сама их листает; { loop: false } выключает
 // draw можно звать каждый кадр: если ничего не движется, он ничего не рисует и возвращает false.
-import { Surface, program, mesh, M4 } from './gl.js';
+import { Surface, programs, mesh, M4 } from './gl.js';
 import { COLORS } from './pictures.js';
 
 const NAMES = Object.keys(COLORS), PI = Math.PI, NONE = 255, FORCE = 64, LOW = 8;
@@ -46,6 +48,7 @@ in vec4 a_pos;                  // x, y от -.5 до .5; торец; 0 лист
 in float a_id;                  // какая карточка
 out vec3 v_q, v_n, v_col, v_shade, v_lite, v_up, v_left, v_diag, v_me;
 out vec4 v_uv;                  // координаты на карточке, вид детали, случайное
+flat out float v_calm;          // 1: и карточка, и соседи лежат ровно, теней на листе нет
 vec3 near(ivec2 c) {
   vec4 s = texelFetch(u_state, clamp(c, ivec2(0), ivec2(u_grid.xy) - 1), 0);
   s.x += bow(s.w) * 1.38;
@@ -91,11 +94,14 @@ void main() {
   v_up = near(id + ivec2(0, -1)); v_left = near(id + ivec2(-1, 0)); v_diag = near(id + ivec2(-1, -1));
   v_me = vec3(st, ct, q.z);
   if (kind > 1.5) v_me.z = s.z + arc * .42;
+  vec3 stir = max(max(abs(v_up), abs(v_left)), max(abs(v_diag), vec3(arc, 0., abs(s.z))));
+  v_calm = kind < 1.5 && stir.x < .008 && stir.z < .008 ? 1. : 0.;
 }`;
 const FS = COMMON + `
 uniform float u_px;             // зёрна бумаги на клетку
 in vec3 v_q, v_n, v_col, v_shade, v_lite, v_up, v_left, v_diag, v_me;
 in vec4 v_uv;
+flat in float v_calm;
 out vec4 outColor;
 const vec3 L = vec3(-.38, .66, .648);
 // Луч к свету сквозь соседнюю карточку: мягкая тень, чем дальше карточка, тем мягче
@@ -111,7 +117,8 @@ float shade(vec3 c, vec3 s) {
 }
 vec3 at(float x, float y, float z) { return vec3(x, y * u_tilt.x, z - y * u_tilt.y); }
 void main() {
-  float dark = 1. - (1. - shade(at(0., 1., v_up.z), v_up)) * (1. - shade(at(-1., 0., v_left.z), v_left)) * (1. - shade(at(-1., 1., v_diag.z), v_diag));
+  float dark = 0.;
+  if (v_calm < .5) dark = 1. - (1. - shade(at(0., 1., v_up.z), v_up)) * (1. - shade(at(-1., 0., v_left.z), v_left)) * (1. - shade(at(-1., 1., v_diag.z), v_diag));
   vec3 c;
   if (v_uv.z > 1.5) {
     dark = max(dark, shade(vec3(0., 0., v_me.z), v_me));
@@ -214,7 +221,7 @@ const FACES = [1, 1], HALL = [.9, .66], WALL = [0, 0];
 
 /* ---------- сцена ---------- */
 export function createCrowd(canvas) {
-  let W = 0, H = 0, dpr = 1, sharp = 1, slow = .016, slowN = 0, before = 0, locked = false, cell = 10, box = { x: 0, y: 0, s: 400 };
+  let W = 0, H = 0, dpr = 1, sharp = navigator.deviceMemory <= 4 ? .8 : 1, slow = 0, slowN = -12, before = 0, locked = false, hurry = 0, cell = 10, box = { x: 0, y: 0, s: 400 };
   let cols = 0, rows = 0, c0 = 0, r0 = 0, n = 0;
   // карточка: th угол, om скорость, hh и hv высота, turn полуобороты, ca и cb стороны, ly и lv поклон, low куда кланяться, pk до какого времени кланяется сама
   let th, om, hh, hv, turn, ca, cb, own, q0c, q0t, q1c, q1t, ov, ovT, rnd, st, ly, lv, low, pk;
@@ -228,8 +235,8 @@ export function createCrowd(canvas) {
   const pose = { s: FACES[0], c: FACES[1], vs: 0, vc: 0, to: FACES, wait: 0, area: null };
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const surface = new Surface(canvas, gl => {
-    const card = program(gl, VS, FS), fan = program(gl, VS_FAN, FS_FAN), cm = cardMesh(), fm = fanMesh();
+  const surface = new Surface(canvas, async gl => {
+    const [card, fan] = await programs(gl, [[VS, FS], [VS_FAN, FS_FAN]]), cm = cardMesh(), fm = fanMesh();
     const make = (p, v, size, ix, id) => mesh(gl, p, { a_pos: { data: v, size }, a_id: { data: id, size: 1, divisor: 1, dynamic: true } }, ix), every = Float32Array.from({ length: MAX }, (_, i) => i);
     const cards = make(card, cm.v, 4, cm.ix, every), some = make(card, cm.v, 4, cm.ix, idCard), fans = make(fan, fm.v, 3, fm.ix, idNear), heads = make(fan, fm.v, 3, fm.far, idFar);
     const tones = [flat(COLORS), flat(SHADE), flat(LITE)], tex = gl.createTexture();
@@ -321,10 +328,10 @@ export function createCrowd(canvas) {
 
   function size(w, h, ratio = 1, square = { x: 0, y: 0, s: Math.min(w, h) }) {
     if (!(w > 0 && h > 0 && square.s > 0)) return api;
-    const same = w === W && h === H && square.x === box.x && square.y === box.y && square.s === box.s && n;
-    if (same && Math.min(2, ratio) === dpr) return api;
-    W = w; H = h; dpr = Math.min(2, ratio); dirty = true;
-    surface.size(W, H, Math.max(1, dpr * sharp));
+    const same = w === W && h === H && square.x === box.x && square.y === box.y && square.s === box.s && n, fine = Math.min(2, ratio, Math.sqrt(4e6 / (w * h)));
+    if (same && fine === dpr) return api;
+    W = w; H = h; dpr = fine; dirty = true;
+    surface.size(W, H, Math.max(Math.min(1, dpr), dpr * sharp));
     if (same) return api;
     box = { x: square.x, y: square.y, s: square.s }; cell = square.s / 40;
     return lay();
@@ -401,7 +408,7 @@ export function createCrowd(canvas) {
       else if (q0c[i] !== NONE && q0t[i] < when - .12) { q1c[i] = c; q1t[i] = when; }
       else { q0c[i] = c; q0t[i] = when; q1c[i] = NONE; }
     });
-    busy = true;
+    busy = true; hurry = last + 1;
     if (pic?.frames) plan.next = last + .7;
     breathe = Math.max(breathe, last - now + 2.5);
     return api;
@@ -412,7 +419,7 @@ export function createCrowd(canvas) {
     if (!n) return api;
     if (!wide) { wide = true; lay(); }
     const last = sweep(from, speed, (i, when) => { q0c[i] = plan.ground | LOW; q0t[i] = when; q1c[i] = NONE; });
-    plan.next = last - .1; busy = true;
+    plan.next = last - .1; busy = true; hurry = last + 1.2;
     return api;
   }
   function aim(area) { if (plan.cheer && area) { pose.area = area; dirty = true; } return api; }
@@ -424,7 +431,7 @@ export function createCrowd(canvas) {
       const c = i % cols, r = (i / cols) | 0, when = now + ((right ? cols - c : c) + (rows - r) * slope) / 40 - .3 + rnd[i] * .1;
       q0c[i] = tones[(rnd[i] * 977 | 0) % tones.length]; q0t[i] = when; q1c[i] = plan.ground | LOW; q1t[i] = when + .5;
     }
-    busy = true;
+    busy = true; hurry = now + 1.6;
   }
   function reset(d) {
     for (let i = 0; i < n; i++) own[i] = ca[i] = cb[i] = tone(i);
@@ -445,7 +452,7 @@ export function createCrowd(canvas) {
     makePlan(null, { ground: opts.ground || pic?.ground || 'ultra' }); isDown = true;
     pose.area = null; if (!wide) { wide = true; lay(); }
     if (n) reset(1);
-    opening = { at: now, pic, opts, shown: false };
+    opening = { at: now, pic, opts, shown: false }; hurry = now + 4;
     return api;
   }
   const OPEN = { wave: .72, move: 2.5 };
@@ -644,7 +651,7 @@ export function createCrowd(canvas) {
     }
   }
 
-  function draw({ t = 0, dt = 0, lean = 0 } = {}) {
+  function draw({ t = 0, dt = 0, lean = 0, rest = false } = {}) {
     if (!n || !surface.scene) return false;
     dt = clamp(dt, 0, .05); lean = lean > 0 ? Math.min(lean, .15) : 0;
     let turned = movePose(dt);
@@ -665,7 +672,7 @@ export function createCrowd(canvas) {
     if (!moving && !dirty && !lastRun) return false;
     // последний кадр после остановки рисуем всегда: карточки легли ровно
     lastRun = moving ? 1 : 0; dirty = false;
-    if (dt > 0 && moving) watch(dt);
+    if (dt > 0 && moving && !rest) watch(dt);
     pack();
     const cam = camera(s, pose.c); choose(cam, s);
     surface.draw({ cam, s, t });
@@ -673,16 +680,16 @@ export function createCrowd(canvas) {
   }
   // Телефон не успевает: снижаем чёткость, а не плавность. Не помогло (экран сам держит 30 кадров): возвращаем как было.
   function watch(dt) {
-    slow += (dt - slow) * .06;
-    if (++slowN < 50 || locked) return;
-    if (before && slow > before * .85) { sharp = 1; locked = true; }
-    else if (slow > .0235 && dpr * sharp > 1.01) { before = slow; sharp = Math.max(1 / dpr, sharp - .25); }
+    if (locked) return;
+    slow += slowN < 0 ? 0 : dt;
+    if (++slowN < 32) return;
+    const mean = slow / slowN; slow = slowN = 0;
+    if (before && mean > before * .88) { sharp = Math.min(1, sharp + .22); locked = true; }
+    else if (mean > .0225 && dpr * sharp > 1.01) { before = mean; sharp = Math.max(1 / dpr, sharp - .22); }
     else { before = 0; return; }
-    slowN = 0; surface.size(W, H, Math.max(1, dpr * sharp));
+    surface.size(W, H, Math.max(Math.min(1, dpr), dpr * sharp));
   }
 
-  canvas.addEventListener('webglcontextrestored', () => { dirty = true; draw({ t: now }); });
-
-  const api = { size, open, show, set, cheer, aim, touch, tap, draw, redraw() { dirty = true; return api; }, life: !calm, lean: 0, get alive() { return !!surface.scene; }, get time() { return now; }, get cell() { return cell; }, get pose() { return pose; } };
+  const api = { size, open, show, set, cheer, aim, touch, tap, draw, redraw() { dirty = true; return api; }, life: !calm, lean: 0, get ready() { return surface.ready.then(() => surface.ok); }, get alive() { return surface.ok && !surface.gl.isContextLost(); }, get hurry() { return now < hurry; }, get time() { return now; }, get cell() { return cell; }, get pose() { return pose; } };
   return api;
 }

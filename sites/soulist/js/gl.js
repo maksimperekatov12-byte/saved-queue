@@ -19,8 +19,8 @@ export async function programs(gl, list) {
     return s;
   };
   const made = list.map(([vs, fs]) => { const p = gl.createProgram(), s = [make(p, gl.VERTEX_SHADER, vs), make(p, gl.FRAGMENT_SHADER, fs)]; gl.linkProgram(p); return { p, s }; });
-  const side = gl.getExtension('KHR_parallel_shader_compile');
-  if (side) while (!gl.isContextLost() && !made.every(m => gl.getProgramParameter(m.p, side.COMPLETION_STATUS_KHR))) await soon();
+  const side = gl.getExtension('KHR_parallel_shader_compile'), limit = performance.now() + 4000;     // дольше не ждём: спросим прямо
+  if (side) while (!gl.isContextLost() && performance.now() < limit && !made.every(m => gl.getProgramParameter(m.p, side.COMPLETION_STATUS_KHR))) await soon();
   return made.map(({ p, s }) => {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(s.map(x => gl.getShaderInfoLog(x) || '').join('') + (gl.getProgramInfoLog(p) || ''));
     const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
