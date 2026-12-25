@@ -9,7 +9,7 @@ export function textPicture(text, colour = 'paper') {
   const c = document.createElement('canvas'), W = 40, x = c.getContext('2d', { willReadFrequently: true }), cells = new Uint8Array(1600);
   c.width = c.height = W;
   const t = (text || '40×40').toUpperCase(); let s = 44;
-  do { s--; x.font = `900 ${s}px "Sofia Plakat", Impact, sans-serif`; } while (x.measureText(t).width > 38 && s > 6);
+  do { s--; x.font = `900 ${s}px "Sofia Plakat", Zapas, sans-serif`; } while (x.measureText(t).width > 38 && s > 6);
   x.fillText(t, (W - x.measureText(t).width) / 2, 20 + s * .33);
   const d = x.getImageData(0, 0, W, W).data;
   for (let i = 0; i < 1600; i++) cells[i] = d[i * 4 + 3] > 120 ? 1 : 0;

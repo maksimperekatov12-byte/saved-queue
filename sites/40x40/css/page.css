@@ -7,7 +7,7 @@ main{position:relative;z-index:1}
 .head{position:absolute;z-index:4;left:0;top:0;width:100%;height:var(--head);padding:var(--sat) calc(var(--cell)*2) 0;display:flex;align-items:center;justify-content:space-between;color:var(--t);pointer-events:none}
 .live .head{position:fixed}
 .head>*{pointer-events:auto}
-.brand{font:900 30px/1 "Sofia Plakat",sans-serif;padding:7px 0;margin:-7px 0}
+.brand{font:900 30px/1 "Sofia Plakat",Zapas,sans-serif;padding:7px 0;margin:-7px 0}
 .status{font-weight:700;font-size:17px;line-height:1}
 .head>*{transition:transform .5s var(--land),color 0s .12s}
 .head.off>*,.opening .head>*{transform:translateY(-300%);transition:transform .3s var(--leave)}
@@ -16,7 +16,7 @@ main{position:relative;z-index:1}
 /* ---------- плакаты ---------- */
 .step{position:relative;color:var(--t)}
 .poster{--fs:calc(var(--zw)/var(--all));position:relative;padding:calc(var(--cell)*2)}
-.big,.loud{font:900 var(--fs)/.74 "Sofia Plakat",Impact,sans-serif;text-transform:uppercase;letter-spacing:0;white-space:nowrap;font-kerning:none}
+.big,.loud{font:900 var(--fs)/.74 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase;letter-spacing:0;white-space:nowrap;font-kerning:none}
 .big{color:var(--f)}
 .line{display:block}
 .line+.line{margin-top:.14em}
@@ -29,7 +29,7 @@ main{position:relative;z-index:1}
 .hint{font-weight:700}
 html:not(.live) .hint{display:none}
 .under{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--cell)*1.3);margin-top:calc(var(--cell)*1.3)}
-.btn{min-height:52px;padding:0 24px;background:var(--c);color:var(--d);font:900 26px/1 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.btn{min-height:52px;padding:0 24px;background:var(--c);color:var(--d);font:900 26px/1 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
 
 /* без скрипта и без движения: обычные листы друг за другом */
 html:not(.live) .step{background:var(--g)}
@@ -90,10 +90,10 @@ html:not(.js) .f-pay b,html:not(.js) .f-hours b{font-size:min(17vw,100px)}
 .name{width:100%}
 .name-box{position:relative}
 html:not(.live) .name-box{display:none}
-.name input{display:block;width:100%;height:60px;padding:0 14px;background:var(--paper);color:var(--ultra);font:900 40px/1 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.name input{display:block;width:100%;height:60px;padding:0 14px;background:var(--paper);color:var(--ultra);font:900 40px/1 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
 .live .name input{position:absolute;left:0;top:calc(var(--by) + var(--cell)*16 - var(--top));width:60%;height:44px;opacity:0;pointer-events:none;z-index:-1;caret-color:transparent;outline:0}
 .name-show{display:flex;align-items:center;height:max(56px,calc(var(--cell)*6));padding:0 calc(var(--cell)*1.5);background:var(--paper);color:var(--ultra);overflow:hidden}
-.name-text{display:flex;align-items:center;font:900 calc(var(--cell)*4.6)/1 "Sofia Plakat",sans-serif;font-size:max(40px,calc(var(--cell)*4.6));white-space:pre;transform-origin:0 50%}
+.name-text{display:flex;align-items:center;font:900 calc(var(--cell)*4.6)/1 "Sofia Plakat",Zapas,sans-serif;font-size:max(40px,calc(var(--cell)*4.6));white-space:pre;transform-origin:0 50%}
 .name-text::after{content:"";width:max(8px,calc(var(--cell)*.9));height:.72em;margin-left:.06em;background:var(--ultra);opacity:0}
 .name-text.empty{color:#6b74d8}
 .name-text.empty::after{order:-1;margin:0 .1em 0 0}
@@ -120,11 +120,11 @@ html:not(.live) .name-box{display:none}
 .price div{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:3px solid var(--f);padding:4px 0}
 .price dt{line-height:1.12;white-space:nowrap}
 .price{font-size:17px}
-.price dd{font:900 28px/1 "Sofia Plakat",sans-serif;white-space:nowrap;color:var(--f)}
+.price dd{font:900 28px/1 "Sofia Plakat",Zapas,sans-serif;white-space:nowrap;color:var(--f)}
 
 /* ---------- даты Деда Мороза ---------- */
 .days{display:flex;width:100%;gap:calc(var(--cell)*.5)}
-.days button{flex:1;max-width:calc(var(--cell)*14);height:max(46px,calc(var(--cell)*5.6));background:var(--paper);color:var(--ultra);display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 30px/.8 "Sofia Plakat",sans-serif}
+.days button{flex:1;max-width:calc(var(--cell)*14);height:max(46px,calc(var(--cell)*5.6));background:var(--paper);color:var(--ultra);display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 30px/.8 "Sofia Plakat",Zapas,sans-serif}
 .days small{font:700 14px/1 "Sofia Text",sans-serif;margin-top:4px}
 .days button:active{background:var(--sun);color:var(--ink)}
 
@@ -146,7 +146,7 @@ html:not(.live) .name-box{display:none}
 .flip canvas{transform:rotateX(180deg);object-fit:cover}
 .face{display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--cell)*1.8);color:var(--tt)}
 .face span{line-height:1.15;font-weight:700}
-.face b{font:900 8vw/.74 "Sofia Plakat",Impact,sans-serif;text-transform:uppercase;white-space:nowrap}
+.face b{font:900 8vw/.74 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase;white-space:nowrap}
 .face i{display:block}
 .face i+i{margin-top:.14em}
 .f-age{--tg:var(--sun);--tt:var(--ink)}
@@ -164,7 +164,7 @@ html:not(.live) .name-box{display:none}
 
 /* ---------- конец ---------- */
 .doors{display:flex;width:100%;gap:calc(var(--cell)*.5);flex-wrap:wrap}
-.doors a{flex:1 1 40%;min-height:max(48px,calc(var(--cell)*5));display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--ultra);font:900 25px/1 "Sofia Plakat",sans-serif;white-space:nowrap}
+.doors a{flex:1 1 40%;min-height:max(48px,calc(var(--cell)*5));display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--ultra);font:900 25px/1 "Sofia Plakat",Zapas,sans-serif;white-space:nowrap}
 .doors a:first-child{flex-basis:100%}
 .doors a:active{background:var(--sun);color:var(--ink)}
 
@@ -174,7 +174,7 @@ html:not(.live) .name-box{display:none}
 .strip i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--c) 0,var(--c) calc(var(--cell) - 1.5px),transparent calc(var(--cell) - 1.5px),transparent var(--cell));clip-path:inset(0 calc(100% - var(--cell)*var(--n,0)) 0 0)}
 .tile{padding:0 4px var(--sab);display:flex;align-items:center;justify-content:center;background:var(--e);color:var(--h);font-weight:700;font-size:17px;line-height:1;text-align:center;transform-origin:50% 50%}
 .t-way{box-shadow:inset 2px 0 0 var(--g)}
-.t-book{background:var(--c);color:var(--d);font:900 34px/.84 "Sofia Plakat",sans-serif;text-transform:uppercase}
+.t-book{background:var(--c);color:var(--d);font:900 34px/.84 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
 .t-book.long{font-size:28px}
 .tile:focus-visible{outline-offset:-7px}
 .tile:active span{transform:translateY(3px)}

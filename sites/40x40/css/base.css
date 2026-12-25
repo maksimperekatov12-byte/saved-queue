@@ -1,5 +1,7 @@
 /* Буквы, цвета, клетка. Всё на странице кратно --cell. */
 @font-face{font-family:"Sofia Plakat";src:url(../fonts/display.woff2) format("woff2");font-weight:900;font-display:swap}
+/* пока шрифт плаката едет, его место держит обычный системный, сжатый до той же ширины */
+@font-face{font-family:Zapas;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto Regular"),local("Helvetica Neue"),local("Liberation Sans");size-adjust:65%}
 @font-face{font-family:"Sofia Text";src:url(../fonts/text.woff2) format("woff2");font-weight:400 800;font-display:swap}
 
 :root{

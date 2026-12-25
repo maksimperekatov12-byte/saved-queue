@@ -3,7 +3,7 @@
 const pen = document.createElement('canvas').getContext('2d'), known = new Map();
 export const width = text => {
   const t = text.toUpperCase().replace(/\u00a0/g, ' ');
-  if (!known.has(t)) { pen.font = '900 200px "Sofia Plakat", Impact, sans-serif'; if ('fontKerning' in pen) pen.fontKerning = 'none'; known.set(t, Math.max(.1, pen.measureText(t).width / 200)); }
+  if (!known.has(t)) { pen.font = '900 200px "Sofia Plakat", Zapas, sans-serif'; if ('fontKerning' in pen) pen.fontKerning = 'none'; known.set(t, Math.max(.1, pen.measureText(t).width / 200)); }
   return known.get(t);
 };
 export const forget = () => known.clear();
