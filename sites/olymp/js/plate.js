@@ -501,7 +501,8 @@ export function createPlate(canvas, { paint: painting, adaptive = true, knock = 
   function hit(px, py) { const p = free() && local(px, py); return !!p && hypot(p[0], p[1]) < 1.03; }
 
   const pace = pacer(!adaptive ? [1] : navigator.deviceMemory <= 4 ? [.82, .67] : [1, .82, .67], () => apply2());                // скромный телефон сразу начинает с чуть меньшей чёткости
-  function apply2() { surface.size(want[0], want[1], min(want[2], sqrt(4e6 / (want[0] * want[1]))) * pace.k); }        // не больше четырёх миллионов точек
+  // Не больше четырёх миллионов точек. На обычном мониторе (одна точка на пиксель) сильно не мельчим: тонкие линии росписи поплывут
+  function apply2() { const top = min(want[2], sqrt(4e6 / (want[0] * want[1]))); surface.size(want[0], want[1], max(top * pace.k, min(top, 1) * .8)); }
 
   let audio = null;
   return {
