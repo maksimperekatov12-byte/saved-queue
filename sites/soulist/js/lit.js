@@ -21,7 +21,11 @@ export class Lit {
     el.classList.add('lit');
     this.size();
   }
-  size(w = parseFloat(getComputedStyle(this.el).width) || this.el.offsetWidth, h = this.el.offsetHeight) {
+  // Сначала меряем все слова, потом пишем: иначе вёрстка пересчитывается заново на каждом
+  static fit(all) { const m = all.map(l => l.measure()); all.forEach((l, i) => l.size(...m[i])); }
+  measure() { return [parseFloat(getComputedStyle(this.el).width) || this.el.offsetWidth, this.el.offsetHeight]; }
+  size(w = 0, h = 0) {
+    if (!w) [w, h] = this.measure();
     this.w = w; this.h = h;
     // окно и копия внутри стоят ровно на точках экрана, иначе буквы двоятся
     this.q = Math.min(2, devicePixelRatio || 1);

@@ -1,5 +1,5 @@
 // Главный файл: один холст на весь сайт, а прокрутка говорит ему, что сейчас на сцене.
-import { clamp, lerp, seg, smooth, outCubic, damp, onFrame, onResize, reduce, view } from './core.js';
+import { clamp, lerp, seg, smooth, outCubic, damp, onFrame, onResize, reduce, view, wake } from './core.js';
 import { venue } from './venue.js';
 import { status } from './night.js';
 import { copy } from './request.js';
@@ -75,7 +75,7 @@ onResize(() => {
   word.sy = parseFloat(getComputedStyle(wordEl).getPropertyValue('--sy')) || 1;
   fifty.sy = parseFloat(getComputedStyle(fifty.el).getPropertyValue('--sy')) || 1;
   fifty.r = G.wide ? .3 : .46;
-  for (const l of [word, half, yours, fifty, ten, ...lines.map(l => l.lit), ...sweeps.map(l => l.lit)]) l.size();
+  Lit.fit([word, half, yours, fifty, ten, ...lines.map(l => l.lit), ...sweeps.map(l => l.lit)]);
   for (const [k, el] of Object.entries({ act, cab: cabEl, party, door, exit, foot })) G[k] = box(el);
   for (const k of ['act', 'party', 'exit']) G[k].stage = { act, party, exit }[k].querySelector('.stage').offsetHeight;
   G.word = flat(ink, $('.act .stage')); G.word.sy = word.sy;
@@ -93,17 +93,20 @@ for (const l of [half, yours, ten, ...lines.map(l => l.lit), ...sweeps.map(l => 
 
 // Слово вышито на самой ткани: рисуем его один раз на прозрачном листе, дальше оно живёт в шейдере занавеса.
 // Обычные буквы под ним остаются для чтения вслух и на случай, если WebGL нет.
+let wovenAs = '', cutSheet = null, cutAs = '';       // для какого размера слово и цифры уже нарисованы: второй раз не рисуем
 function weave() {
   if (!stage?.word || !document.fonts.check('italic 900 40px "Solist Display"')) return;
   const cs = getComputedStyle(wordEl), fs = parseFloat(cs.fontSize), at = flat(wordEl, $('.act .stage')).y + parseFloat(cs.transformOrigin.split(' ')[1]);
   const pad = fs * .16, q = Math.min(3, view.dpr * 1.25), sy = word.sy, w = G.word.w + pad * 2, h = (G.word.h + pad * 2) * sy;
-  const sheet = document.createElement('canvas'), c = sheet.getContext('2d');
-  sheet.width = Math.round(w * q); sheet.height = Math.round(h * q);
-  c.scale(q, q * sy); c.font = `italic 900 ${fs}px "Solist Display"`; c.fillStyle = '#fff';
-  const m = c.measureText('С'), up = m.fontBoundingBoxAscent, base = (G.word.h - up - m.fontBoundingBoxDescent) / 2 + up;
-  for (const l of letters) c.fillText(l.text, pad + l.el.offsetLeft, pad + base);
-  const box = { x: G.word.x - pad, y: at + (G.word.y - pad - at) * sy, w, h };
-  stage.word(sheet, box);
+  const box = { x: G.word.x - pad, y: at + (G.word.y - pad - at) * sy, w, h }, as = [q, fs, box.x, box.y, w, h].join();
+  if (as !== wovenAs) {
+    const sheet = document.createElement('canvas'), c = sheet.getContext('2d');
+    sheet.width = Math.round(w * q); sheet.height = Math.round(h * q);
+    c.scale(q, q * sy); c.font = `italic 900 ${fs}px "Solist Display"`; c.fillStyle = '#fff';
+    const m = c.measureText('С'), up = m.fontBoundingBoxAscent, base = (G.word.h - up - m.fontBoundingBoxDescent) / 2 + up;
+    for (const l of letters) c.fillText(l.text, pad + l.el.offsetLeft, pad + base);
+    stage.word(sheet, box); wovenAs = as;
+  }
   if (!woven) { woven = true; ink.classList.add('woven'); style(ink, 'opacity', ''); }
 }
 
@@ -111,20 +114,23 @@ function weave() {
 let carved = false;
 function carve() {
   if (reduce || !stage?.cut || !woven) return;
-  const root = $('.lit-base', fifty.el), o = root.getBoundingClientRect(), pad = 8, q = Math.min(2, view.dpr), sheet = document.createElement('canvas'), c = sheet.getContext('2d'), range = document.createRange();
-  const w = o.width + pad * 2, over = o.width * .06, h = o.height + pad * 2 + over * 2;
-  sheet.width = Math.round(w * q); sheet.height = Math.round(h * q);
-  c.scale(q, q); c.translate(pad - o.left, pad + over - o.top); c.fillStyle = '#fff';
-  for (const line of root.children) {
-    const fs = parseFloat(getComputedStyle(line).fontSize); c.font = `italic 900 ${fs}px "Solist Display"`;
-    const m = c.measureText('5'), up = m.fontBoundingBoxAscent, share = up / (up + m.fontBoundingBoxDescent);
-    for (const n of line.childNodes) {
-      if (n.nodeType === 1) { const b = n.getBoundingClientRect(), k = b.height * .213; c.beginPath(); c.moveTo(b.left + k, b.top); c.lineTo(b.right, b.top); c.lineTo(b.right - k, b.bottom); c.lineTo(b.left, b.bottom); c.fill(); continue; }
-      for (let i = 0; i < n.length; i++) { range.setStart(n, i); range.setEnd(n, i + 1); const b = range.getBoundingClientRect(); c.fillText(n.data[i], b.left, b.top + b.height * share); }
+  const root = $('.lit-base', fifty.el), o = root.getBoundingClientRect(), pad = 8, q = Math.min(2, view.dpr), w = o.width + pad * 2, over = o.width * .06, h = o.height + pad * 2 + over * 2, as = [q, o.left, o.width, o.height].join();
+  if (as !== cutAs) {
+    const sheet = cutSheet = document.createElement('canvas'), c = sheet.getContext('2d'), range = document.createRange();
+    sheet.width = Math.round(w * q); sheet.height = Math.round(h * q);
+    c.scale(q, q); c.translate(pad - o.left, pad + over - o.top); c.fillStyle = '#fff';
+    for (const line of root.children) {
+      const fs = parseFloat(getComputedStyle(line).fontSize); c.font = `italic 900 ${fs}px "Solist Display"`;
+      const m = c.measureText('5'), up = m.fontBoundingBoxAscent, share = up / (up + m.fontBoundingBoxDescent);
+      for (const n of line.childNodes) {
+        if (n.nodeType === 1) { const b = n.getBoundingClientRect(), k = b.height * .213; c.beginPath(); c.moveTo(b.left + k, b.top); c.lineTo(b.right, b.top); c.lineTo(b.right - k, b.bottom); c.lineTo(b.left, b.bottom); c.fill(); continue; }
+        for (let i = 0; i < n.length; i++) { range.setStart(n, i); range.setEnd(n, i + 1); const b = range.getBoundingClientRect(); c.fillText(n.data[i], b.left, b.top + b.height * share); }
+      }
     }
+    cutAs = as;
   }
   G.cut = { x: o.left - pad, y: o.top + scrollY - pad - over, w, h };
-  stage.cut(sheet, G.cut);
+  stage.cut(cutSheet, G.cut);
   if (!carved) { carved = true; fifty.el.classList.add('carved'); }
 }
 
@@ -160,7 +166,7 @@ function heroSpot(t, dt) {
     spot.x = damp(spot.x, tx, 1.9 * f, dt); spot.y = damp(spot.y, ty, 1.9 * f, dt);
     // за занавесом кто-то проходит: по ткани бежит мягкая волна
     const u = ((a + 7.6) % 9) / 1.7;
-    if (u < 1 && S.open < .02) stage?.touch(W * lerp(.12, .9, u), H * (.44 + .1 * Math.sin(a * .7)), 7 * dt * 60 * Math.sin(u * Math.PI), 0);
+    if (u < 1 && S.open < .02) wake(1000), stage?.touch(W * lerp(.12, .9, u), H * (.44 + .1 * Math.sin(a * .7)), 7 * dt * 60 * Math.sin(u * Math.PI), 0);
   } else { spot.x = bez(W * .86, W * .5, -W * .3, W * .56, e); spot.y = bez(H * .2, H * .42, cy + H * .02, cy - w.h * .1, e); }
   spot.k = lerp(.55, 1, smooth(clamp(age / .45)));
   spot.iris = lerp(1.25, 1, smooth(clamp((age - .4) / DUR)));
@@ -284,7 +290,8 @@ function frame(t, dt) {
   style(veil, 'opacity', dark.toFixed(3));
   const shown = dark < .995 && !(inside && (view.y > G.cut.y + G.cut.h || view.y + H < G.cut.y));
   style(scene, 'visibility', shown ? 'visible' : 'hidden');
-  if (shown && !booking.covers) stage.draw(S);
+  S.rest = view.rest;
+  if (shown && !booking.covers) stage?.draw(S);
 
   // Заголовки, которые зажигаются, пока едут вверх
   for (const s of sweeps) {
@@ -369,7 +376,7 @@ function calm() {
 /* ---------- на бис: свет гаснет, занавес уже закрыт, вечер начинается сначала ---------- */
 $('.encore').addEventListener('click', e => {
   e.preventDefault();
-  const again = () => { scrollTo({ top: 0, behavior: 'instant' }); Y = 0; letters.forEach(l => { l.warm = 0; }); hot.fill(0); start = performance.now() / 1000 + .15; spot.k = 0; blackTo = 0; wordEl.tabIndex = -1; setTimeout(() => wordEl.focus({ preventScroll: true }), 120); };
+  const again = () => { scrollTo({ top: 0, behavior: 'instant' }); Y = 0; letters.forEach(l => { l.warm = 0; }); hot.fill(0); start = performance.now() / 1000 + .15; wake(5000); spot.k = 0; blackTo = 0; wordEl.tabIndex = -1; setTimeout(() => wordEl.focus({ preventScroll: true }), 120); };
   if (reduce) return again();
   blackTo = 1; setTimeout(again, 800);
 });
@@ -386,23 +393,34 @@ async function plain() {
   canvas.remove(); stage = createFallback(scene); stage.size(G.W, G.H, view.dpr); pose = '';
 }
 async function raise() {
-  let made = null;
+  let made = null, gone = false, left = 0;
+  const drop = () => { gone = true; return plain(); };
+  // Телефон отобрал видеопамять: ждём её две секунды на глазах у гостя, потом ставим простой занавес
+  const later = () => { left = setTimeout(() => document.hidden ? later() : drop(), 2000); };
   try {
     const { createStage } = await import('./stage.js');
     made = createStage(canvas);
-  } catch (e) { made = null; }
-  if (!made) return plain();
+    if (made) {
+      made.size(G.W, G.H, view.dpr);
+      canvas.addEventListener('webglcontextlost', () => { unweave(); canvas.style.visibility = 'hidden'; clearTimeout(left); later(); });
+      canvas.addEventListener('webglcontextrestored', async () => {
+        clearTimeout(left);
+        const ok = await made.ready;
+        if (gone || made.lost) return;
+        if (!ok) return drop();
+        canvas.style.visibility = ''; weave(); carve(); pose = '';
+      });
+      if (!await made.ready) made = null;
+    }
+  } catch { made = null; }
+  if (gone) return;
+  if (!made) return drop();
   stage = made;
   stage.size(G.W, G.H, view.dpr);
-  // Телефон отобрал видеопамять: ждём её две секунды на глазах у гостя, потом ставим простой занавес
-  let left = 0;
-  const later = () => { left = setTimeout(() => document.hidden ? later() : plain(), 2000); };
-  canvas.addEventListener('webglcontextlost', () => { unweave(); canvas.style.visibility = 'hidden'; later(); });
-  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(left); canvas.style.visibility = ''; weave(); carve(); pose = ''; });
   weave(); carve();
 }
 await wait(Promise.all([raise(), document.fonts.ready]), 2500);
 weave(); carve();
 document.documentElement.classList.add('lit-up');
-start = performance.now() / 1000;
+start = performance.now() / 1000; wake(5000);
 if (reduce) { onResize(calm); onFrame(still); } else onFrame(frame);
