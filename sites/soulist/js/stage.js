@@ -18,7 +18,7 @@
 //   createStage(canvas, { auto: false })   не снижать чёткость, если кадры идут медленно
 //   stage.calm()             сразу остановить ткань (после резкого перехода)
 //   stage.scale              во сколько раз сейчас снижена чёткость (1 = полная)
-import { Surface, programs } from './gl.js';
+import { Surface, programs, idle, pacer } from './gl.js';
 import { PER, ROWS, COLS, hash, prepare } from './bake.js';
 
 const SC = 16, SR = 22;                           // сетка, которая считает движение ткани
@@ -561,10 +561,11 @@ export function createStage(canvas, { auto = true } = {}) {
   const f = { w: 1, h: 1, dpr: 1, gel: new Float32Array(3), tint: new Float32Array(3), body: new Float32Array(3), hi: new Float32Array(3), wash: new Float32Array(3), pale: new Float32Array(3), dusk: new Float32Array(3), warm: new Float32Array(3), hot: new Float32Array(8), word: null, cutout: null, ink: 0, cutK: 0, cutY: 0 };
   const carry = [new Float32Array(SC), new Float32Array(SC)], where = new Float32Array(SC);
   const weak = auto && navigator.deviceMemory <= 4;           // скромный телефон: сразу начинаем с чуть меньшей чёткости
-  let W = 0, H = 0, DPR = 1, scale = weak ? .78 : 1, last = 1, lastOpen = -1, lastW = 0, prev = 0, sum = 0, count = 0, slow = 0, cooling = 12, before = 0, settled = false;
+  let W = 0, H = 0, DPR = 1, lastOpen = -1, lastW = 0, prev = 0;
+  const pace = pacer(weak ? [.78, .6] : [1, .78, .6], () => apply());
 
   // не больше 4 млн точек: на больших экранах плотность 2 не видна, а стоит дорого
-  const apply = () => { const top = Math.min(DPR, Math.sqrt(4e6 / (W * H))); scene.size(W, H, Math.max(Math.min(top, 1), top * scale)); };
+  const apply = () => { const top = Math.min(DPR, Math.sqrt(4e6 / (W * H))); scene.size(W, H, Math.max(Math.min(top, 1), top * pace.k)); };
   // место вдоль ткани → экран (как в шейдере, для середины высоты)
   const place = (s, run) => { const b = run + SQUEEZE * s, k = .55 * run + .5, t = clamp(.5 + .5 * (b - s) / k); return mix(s, b, t) + k * t * (1 - t); };
 
@@ -621,19 +622,8 @@ export function createStage(canvas, { auto = true } = {}) {
     cloth.step(dt, carry, W * .12 + 20);
   }
 
-  // Если телефон не успевает, чёткость снижается в два шага. Если от этого не стало быстрее
-  // (например, система сама держит 30 кадров), возвращаем как было и больше не трогаем.
-  function pace(rest) {
-    const now = performance.now(), d = now - prev; prev = rest ? 0 : now;        // в покое кадры реже нарочно, их не считаем
-    if (!auto || settled || rest || d > 160 || d < 1) return;
-    if (cooling > 0) { cooling--; return; }
-    count++; sum += d; if (d > 21) slow++;
-    if (count < 30) return;
-    const mean = sum / count, late = slow > count * .5; count = sum = slow = 0;
-    if (before && mean > before * .88) { scale = last; settled = true; apply(); return; }
-    if (!late || scene.dpr <= 1.01 || scale < .65) { before = 0; return; }
-    before = mean; last = scale; scale = scale > .9 ? .78 : .6; cooling = 12; apply();
-  }
+  // Если телефон не успевает, снижаем чёткость, а не плавность
+  function watch(rest) { const now = performance.now(), d = now - prev; prev = rest ? 0 : now; if (auto && !rest) pace.frame(d); }      // в покое кадры реже нарочно, их не считаем
 
   // Репетиция: каждый слой один раз рисуется в углу 1×1, чтобы видеокарта подготовила его до того, как занавес пойдёт
   function rehearse() {
@@ -646,13 +636,13 @@ export function createStage(canvas, { auto = true } = {}) {
   const api = {
     ready: null,
     get lost() { return scene.gl.isContextLost(); },
-    get scale() { return scale; },
+    get scale() { return pace.k; },
     size(w, h, dpr = 1) {
       const d = Math.min(2, dpr || 1);
-      if (w === W && h === H && d < DPR) { settled = true; scale = 1; }        // чёткостью управляет страница
+      if (w === W && h === H && d < DPR) pace.stop();        // чёткостью управляет страница
       W = Math.max(1, w); H = Math.max(1, h); DPR = d; apply(); return api;
     },
-    draw(st) { if (!W) return api; layout(st); motion(st); pace(st.rest); scene.draw(f); return api; },
+    draw(st) { if (!W) return api; layout(st); motion(st); watch(st.rest); scene.draw(f); return api; },
     calm() { cloth.calm(); return api; },
     word(src, box) { f.word = { src, ...box }; return api; },
     cut(src, box) { f.cutout = { src, ...box }; return api; },
@@ -670,7 +660,7 @@ export function createStage(canvas, { auto = true } = {}) {
       return api;
     },
   };
-  const wait = () => api.ready = scene.ready.then(() => { if (scene.ok) rehearse(); return scene.ok; });
+  const wait = () => api.ready = scene.ready.then(async () => { if (scene.ok) { rehearse(); await idle(scene.gl); } return scene.ok; });
   canvas.addEventListener('webglcontextrestored', wait);
   wait();
   return api;

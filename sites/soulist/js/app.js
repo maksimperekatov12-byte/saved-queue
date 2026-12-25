@@ -290,7 +290,7 @@ function frame(t, dt) {
   style(veil, 'opacity', dark.toFixed(3));
   const shown = dark < .995 && !(inside && (view.y > G.cut.y + G.cut.h || view.y + H < G.cut.y));
   style(scene, 'visibility', shown ? 'visible' : 'hidden');
-  S.rest = view.rest;
+  S.rest = view.rest || view.capped;
   if (shown && !booking.covers) stage?.draw(S);
 
   // Заголовки, которые зажигаются, пока едут вверх

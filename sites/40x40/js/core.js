@@ -10,8 +10,8 @@ export const damp = (from, to, k, dt) => from + (to - from) * (1 - Math.exp(-k *
 
 /* ---------- кадр ---------- */
 const subs = new Set();
-let last = 0;
-export const view = { w: document.documentElement.clientWidth, h: innerHeight, y: scrollY, dpr: Math.min(2, devicePixelRatio || 1), rest: false };
+let last = 0, raw = 0, quick = 0;
+export const view = { w: document.documentElement.clientWidth, h: innerHeight, y: scrollY, dpr: Math.min(2, devicePixelRatio || 1), rest: false, capped: true };
 // Пока страницу не листают и не трогают, телефону хватает 30 кадров в секунду: глаз разницы не видит, а он не греется
 const thrifty = matchMedia('(pointer: coarse)').matches;
 let awake = 4000;                                                    // первые секунды идёт открытие
@@ -19,6 +19,8 @@ export const wake = (ms = 800) => { awake = Math.max(awake, performance.now() + 
 for (const n of ['scroll', 'wheel', 'touchstart', 'touchmove', 'pointerdown', 'pointermove', 'keydown', 'resize']) addEventListener(n, () => wake(), { passive: true, capture: true });
 function tick(now) {
   requestAnimationFrame(tick);                                     // сначала заказываем следующий кадр: ошибка в этом не остановит страницу
+  if (view.capped && now - raw > 4 && now - raw < 24 && ++quick > 4) view.capped = false;      // экран умеет больше 30 кадров. В режиме экономии таких нет, и скорость по нему не меряем
+  raw = now;
   view.rest = performance.now() > awake && window.scrollY === view.y && (thrifty || !document.hasFocus());
   if (view.rest && now - last < 30) return;
   const dt = clamp(last ? (now - last) / 1000 : .016, .001, .05);  // не ноль: телефон иногда выдаёт два кадра с одной меткой времени

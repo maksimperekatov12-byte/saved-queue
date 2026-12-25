@@ -64,7 +64,7 @@ function frame(t, dt) {
   if (document.hidden || !crowd) return;
   real += dt;
   if (crowd.hurry) wake(150);                                  // волне нужны все кадры, дыханию в покое хватит половины
-  if (!covered) try { crowd.draw({ t, dt, lean, rest: view.rest }); } catch (e) { if (!('alive' in crowd)) throw e; dead = 9; }
+  if (!covered) try { crowd.draw({ t, dt, lean, rest: view.rest || view.capped }); } catch (e) { if (!('alive' in crowd)) throw e; dead = 9; }
   dead = dead < 9 && crowd.alive !== false ? 0 : dead + dt;
   for (const j of jobs) if ((crowd.time ?? real) >= j.at || real > j.limit) { jobs.delete(j); j.fn(); }
   if (dead > 1.6) { dead = 0; spare(); }                       // полторы секунды ждём, вдруг видеопамять вернут

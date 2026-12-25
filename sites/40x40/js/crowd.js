@@ -18,7 +18,7 @@
 //   show(…, { snow: true })                      по стене падает снег из белых карточек
 //   у рисунков могут быть кадры (pic.frames, pic.beat): после волны стена сама их листает; { loop: false } выключает
 // draw можно звать каждый кадр: если ничего не движется, он ничего не рисует и возвращает false.
-import { Surface, programs, mesh, M4 } from './gl.js';
+import { Surface, programs, idle, pacer, mesh, M4 } from './gl.js';
 import { COLORS } from './pictures.js';
 
 const NAMES = Object.keys(COLORS), PI = Math.PI, NONE = 255, FORCE = 64, LOW = 8;
@@ -221,7 +221,7 @@ const FACES = [1, 1], HALL = [.9, .66], WALL = [0, 0];
 
 /* ---------- сцена ---------- */
 export function createCrowd(canvas) {
-  let W = 0, H = 0, dpr = 1, sharp = navigator.deviceMemory <= 4 ? .8 : 1, slow = 0, slowN = -12, before = 0, locked = false, hurry = 0, cell = 10, box = { x: 0, y: 0, s: 400 };
+  let W = 0, H = 0, dpr = 1, hurry = 0, cell = 10, box = { x: 0, y: 0, s: 400 };
   let cols = 0, rows = 0, c0 = 0, r0 = 0, n = 0;
   // карточка: th угол, om скорость, hh и hv высота, turn полуобороты, ca и cb стороны, ly и lv поклон, low куда кланяться, pk до какого времени кланяется сама
   let th, om, hh, hv, turn, ca, cb, own, q0c, q0t, q1c, q1t, ov, ovT, rnd, st, ly, lv, low, pk;
@@ -235,12 +235,21 @@ export function createCrowd(canvas) {
   const pose = { s: FACES[0], c: FACES[1], vs: 0, vc: 0, to: FACES, wait: 0, area: null };
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Телефон не успевает: снижаем чёткость, а не плавность. Скромный телефон сразу начинает с чуть меньшей
+  const pace = pacer(navigator.deviceMemory <= 4 ? [.8, .58] : [1, .78, .56], () => fit()), fit = () => surface.size(W, H, Math.max(Math.min(1, dpr), dpr * pace.k));
   const surface = new Surface(canvas, async gl => {
     const [card, fan] = await programs(gl, [[VS, FS], [VS_FAN, FS_FAN]]), cm = cardMesh(), fm = fanMesh();
     const make = (p, v, size, ix, id) => mesh(gl, p, { a_pos: { data: v, size }, a_id: { data: id, size: 1, divisor: 1, dynamic: true } }, ix), every = Float32Array.from({ length: MAX }, (_, i) => i);
     const cards = make(card, cm.v, 4, cm.ix, every), some = make(card, cm.v, 4, cm.ix, idCard), fans = make(fan, fm.v, 3, fm.ix, idNear), heads = make(fan, fm.v, 3, fm.far, idFar);
     const tones = [flat(COLORS), flat(SHADE), flat(LITE)], tex = gl.createTexture();
     let tw = 0, tr = 0;
+    // Репетиция: каждый слой один раз рисуем в точку и ждём, пока видеокарта всё подготовит. Потом камера трогается без запинки
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 1, 0, gl.RGBA, gl.FLOAT, null);
+    for (const k of ['MIN_FILTER', 'MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl.NEAREST);
+    gl.viewport(0, 0, 1, 1); gl.enable(gl.DEPTH_TEST);
+    for (const [p, list] of [[card, [cards, some]], [fan, [fans, heads]]]) { gl.useProgram(p.p); list.forEach(m => m.draw(1)); }
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    await idle(gl);
     dirty = true;
     return ({ cam, s, t }) => {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -263,7 +272,7 @@ export function createCrowd(canvas) {
         gl.uniform3fv(p.u.u_col, tones[0]); gl.uniform3fv(p.u.u_shade, tones[1]); gl.uniform3fv(p.u.u_lite, tones[2]);
       };
       common(card);
-      gl.uniform1f(card.u.u_px, clamp(Math.round(cell * dpr * sharp / 1.4), 8, 34));
+      gl.uniform1f(card.u.u_px, clamp(Math.round(cell * dpr * pace.k / 1.4), 8, 34));
       if (full) cards.draw(n); else { some.update('a_id', idCard.subarray(0, nCard)); some.draw(nCard); }
       if (nNear + nFar) {
         common(fan);
@@ -331,7 +340,7 @@ export function createCrowd(canvas) {
     const same = w === W && h === H && square.x === box.x && square.y === box.y && square.s === box.s && n, fine = Math.min(2, ratio, Math.sqrt(4e6 / (w * h)));
     if (same && fine === dpr) return api;
     W = w; H = h; dpr = fine; dirty = true;
-    surface.size(W, H, Math.max(Math.min(1, dpr), dpr * sharp));
+    fit();
     if (same) return api;
     box = { x: square.x, y: square.y, s: square.s }; cell = square.s / 40;
     return lay();
@@ -672,24 +681,12 @@ export function createCrowd(canvas) {
     if (!moving && !dirty && !lastRun) return false;
     // последний кадр после остановки рисуем всегда: карточки легли ровно
     lastRun = moving ? 1 : 0; dirty = false;
-    if (dt > 0 && moving && !rest) watch(dt);
+    if (moving && !rest) pace.frame(dt * 1000);
     pack();
     const cam = camera(s, pose.c); choose(cam, s);
     surface.draw({ cam, s, t });
     return moving;
   }
-  // Телефон не успевает: снижаем чёткость, а не плавность. Не помогло (экран сам держит 30 кадров): возвращаем как было.
-  function watch(dt) {
-    if (locked) return;
-    slow += slowN < 0 ? 0 : dt;
-    if (++slowN < 32) return;
-    const mean = slow / slowN; slow = slowN = 0;
-    if (before && mean > before * .88) { sharp = Math.min(1, sharp + .22); locked = true; }
-    else if (mean > .0225 && dpr * sharp > 1.01) { before = mean; sharp = Math.max(1 / dpr, sharp - .22); }
-    else { before = 0; return; }
-    surface.size(W, H, Math.max(Math.min(1, dpr), dpr * sharp));
-  }
-
   const api = { size, open, show, set, cheer, aim, touch, tap, draw, redraw() { dirty = true; return api; }, life: !calm, lean: 0, get ready() { return surface.ready.then(() => surface.ok); }, get alive() { return surface.ok && !surface.gl.isContextLost(); }, get hurry() { return now < hurry; }, get time() { return now; }, get cell() { return cell; }, get pose() { return pose; } };
   return api;
 }

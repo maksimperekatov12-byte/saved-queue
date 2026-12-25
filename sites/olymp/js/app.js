@@ -1,5 +1,5 @@
 // Страница Олимпа: одна тарелка на весь сайт, прокрутка её бьёт, показывает семь осколков и склеивает в конце.
-import { Scene, onFrame, onResize, view, reduce, finePointer, clamp, lerp, seg, smooth, outCubic, damp } from './core.js';
+import { Scene, onFrame, onResize, view, wake, reduce, finePointer, clamp, lerp, seg, smooth, outCubic, damp } from './core.js';
 import { venue } from './venue.js';
 import { status, nights } from './night.js';
 import { mountFriezes, meanderRing } from './friezes.js';
@@ -62,7 +62,7 @@ if (!reduce) {
       else if (d.t >= 0) d.t = Math.min(all, d.t + dt);
       else if (bottom - d.top > view.h * .12 + d.h * .4) d.t = 0;
       if (d.t === d.q) continue;
-      const mv = d.t >= 0 && d.t < all; if (mv !== d.mv) { d.mv = mv; d.el.classList.toggle('moving', mv); }
+      const mv = d.t >= 0 && d.t < all; if (mv) wake(150); if (mv !== d.mv) { d.mv = mv; d.el.classList.toggle('moving', mv); }
       d.q = d.t;
       d.cells.forEach((c, i) => { const a = d.t < 0 ? 0 : seg(d.t - i * d.gap, 0, FALL); c.style.transform = a >= 1 ? 'none' : `translate3d(0,${(d.from * (1 - a * a)).toFixed(2)}%,0)`; });
     }
@@ -131,8 +131,8 @@ const window4 = (u, a, b, c, d) => smooth(seg(u, a, b)) * (1 - smooth(seg(u, c, 
 
 // Объёмная тарелка: программа и роспись качаются вместе, картинку браузер раскрывает в стороне от страницы
 const bitmap = b => createImageBitmap(b).catch(() => { const im = new Image(); im.src = URL.createObjectURL(b); return im.decode().then(() => im); });
-const reload = () => fetch(matchMedia('(min-width: 900px)').matches ? 'img/paint.webp' : 'img/paint-s.webp').then(r => { if (!r.ok) throw Error('роспись ' + r.status); return r.blob(); }).then(bitmap);
-const threeD = opts => Promise.all([import('./plate.js'), reload()]).then(([m, paint]) => m.createPlate(canvas, { ...opts, paint, reload }));
+const painting = () => fetch(matchMedia('(min-width: 900px)').matches ? 'img/paint.webp' : 'img/paint-s.webp').then(r => { if (!r.ok) throw Error('роспись ' + r.status); return r.blob(); }).then(bitmap);
+const threeD = opts => import('./plate.js').then(m => m.createPlate(canvas, { ...opts, paint: painting })).then(async made => { made?.size(view.w, view.h, view.dpr); return made && await made.ready ? made : null; });
 // Плоская тарелка: без WebGL и без движения
 const flat = () => $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = '<img class="flat" src="img/plate.webp" width="900" height="900" alt="">'; });
 function sizeCanvas(w, h) { plate?.size(w, h, view.dpr); }
@@ -141,7 +141,7 @@ function rel(el, stage) { const s = stage.getBoundingClientRect(), r = el.getBou
 function spare() {
   let wait = 0;
   canvas.addEventListener('webglcontextlost', () => { clearTimeout(wait); wait = setTimeout(() => { flat(); root.classList.add('nogl'); held = plate; plate = null; }, 1500); });
-  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(wait); if (!held) return; plate = held; held = null; root.classList.remove('nogl'); $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = ''; }); });
+  canvas.addEventListener('webglcontextrestored', async () => { clearTimeout(wait); if (!held || !await held.ready || !held) return; plate = held; held = null; root.classList.remove('nogl'); $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = ''; }); });
 }
 function circle(btn, x, y, r) { btn.style.width = btn.style.height = px(r * 2); btn.style.left = px(x - r); btn.style.top = px(y - r); }
 
@@ -158,6 +158,7 @@ function frameCommon(t, dt) {
   spinV = damp(spinV, clamp(vel * .0006, -1.6, 1.6), 5, dt);
   if (!drag) dragV = damp(dragV, 0, 1.1, dt);
   spin += dt * (.16 + spinV + dragV);
+  if (plate?.busy || Math.abs(dragV) > .25) wake(150);                                       // бросок и раскрутка идут на всех кадрах
   if (!finePointer) { aimX = -.75 + Math.sin(t * .37) * .35; aimY = -.72 + Math.cos(t * .29) * .24; }
   lx = damp(lx, aimX, 1.5, dt); ly = damp(ly, aimY, 1.5, dt);
 }
@@ -220,7 +221,7 @@ function drawAct(p, t, dt, sc) {
   if (!plate) return;
   const sway = 1 - near * .5;
   plate.draw({
-    t, dt, x, y, r, spin,
+    t, dt, x, y, r, spin, rest: view.rest || view.capped,
     tilt: [(.32 + Math.sin(t * .6) * .07) * sway, (-.06 + Math.sin(t * .43 + 1) * .11) * sway + lx * .05],
     burst, orb: seg(u, 1.98, 2.66), ox: x, oy: A.mid, oa: A.oa, oh: A.oh, or2: A.room, or: A.or,
     fk: seg(u, 2.94, 3.44), focus: f, fx: A.fx, fy: A.fy, fr: A.fr, rx: A.rx, ry: A.ry, join: 0,
@@ -240,12 +241,13 @@ function drawFin(p, t, dt, sc) {
   const own = g > .5 && e < sc.h * .14; if (own !== F.own) { F.own = own; bar.classList.toggle('off', own); }     // своя кнопка на экране, планка не нужна
   css(finGo, 'pointerEvents', g > .5 ? 'auto' : 'none');
   // Целая тарелка не уезжает: поднимается к верхнему краю и нижней половиной висит над телефоном
-  const y = lerp(F.y, F.y2, end), r = lerp(F.r, F.r2, end);
+  F.vh = damp(F.vh ?? view.h, view.h, 9, dt);                                                // строка браузера спряталась: тарелка мягко опускается следом
+  const y = lerp(F.y, F.vh - F.low, end), r = lerp(F.r, F.r2, end);
   css(tapFin, 'visibility', j >= 1 ? 'visible' : 'hidden'); css(tapFin, 'transform', `translate3d(0,${(y - F.y + e).toFixed(1)}px,0) scale(${(r / F.r).toFixed(3)})`);
   if (!plate) { if (root.classList.contains('nogl')) css(finSlot, 'transform', `translate3d(0,${(y - F.y + e).toFixed(1)}px,0) scale(${(r / F.r).toFixed(3)})`); return; }
   const whole = j >= 1;
   plate.draw({
-    t, dt, x: F.x, y, r, spin, tilt: [.3 + Math.sin(t * .6) * .07, -.04 + Math.sin(t * .43 + 1) * .1 + lx * .05],
+    t, dt, x: F.x, y, r, spin, rest: view.rest || view.capped, tilt: [.3 + Math.sin(t * .6) * .07, -.04 + Math.sin(t * .43 + 1) * .1 + lx * .05],
     burst: whole ? 0 : 1, join: whole ? 1 : Math.max(.0001, j), light: [lx, ly], dark: 1,
   });
 }
@@ -317,7 +319,7 @@ function live() {
     const was = finIn.style.transform, ws = finSlot.style.transform; finIn.style.transform = finSlot.style.transform = '';
     const h = rel(finSlot, s.stage), foot = $('.foot').getBoundingClientRect(), tel = $('.foot__tel').getBoundingClientRect(), wide = s.w >= 900 && s.w > s.h;
     F.h = s.h; F.x = h.x; F.y = h.y; F.r = Math.min(h.w, h.h) / 2 * .97; F.go = rel(finGo, s.stage).top + finGo.offsetHeight;
-    F.foot = Math.max(1, s.run - s.h * 1.6); F.r2 = Math.min(s.w * (wide ? .30 : .60), s.h * .62); F.y2 = view.h - (foot.bottom - tel.top) - (wide ? 34 : 26) - F.r2 * .93;
+    F.foot = Math.max(1, s.run - s.h * 1.6); F.r2 = Math.min(s.w * (wide ? .30 : .60), s.h * .62); F.low = (foot.bottom - tel.top) + (wide ? 34 : 26) + F.r2 * .93;
     finIn.style.transform = was; finSlot.style.transform = ws;
     circle(tapFin, F.x, F.y, F.r); if (canvas.parentNode === s.stage) sizeCanvas(s.w, s.h);
   };
@@ -340,7 +342,7 @@ else flat(), threeD().then(made => {
   // Без движения: один готовый кадр
   plate = made; if (!plate) return;
   root.classList.add('one'); let left = 0;
-  onResize(() => { left = 90; sizeCanvas(canvas.clientWidth, canvas.clientHeight); });
+  onResize(() => { left = 3; sizeCanvas(canvas.clientWidth, canvas.clientHeight); });
   onFrame((t, dt) => { if (left-- <= 0) return; const h = rel($('.hero__slot'), $('.act .stage')); plate.draw({ t: 1, dt: 0, x: h.x, y: h.y, r: Math.min(h.w, h.h) / 2 * .98, tilt: [.24, .08], spin: .25, burst: 0, fk: 0, focus: 0, fx: 0, fy: 0, fr: 100, join: 0, light: [-.35, -.4], dark: 0 }); });
 }).catch(() => {});
 

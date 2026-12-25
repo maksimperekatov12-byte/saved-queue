@@ -29,6 +29,13 @@ export async function programs(gl, list) {
   });
 }
 
+// Ждём, пока видеокарта закончит всё, что ей уже поручили: анимация начнётся, когда она свободна
+export async function idle(gl, most = 1500) {
+  const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), limit = performance.now() + most; gl.flush();
+  do await soon(); while (mark && !gl.isContextLost() && performance.now() < limit && gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED);
+  if (mark) gl.deleteSync(mark);
+}
+
 // attrs: { name: { data: Float32Array, size: 3, divisor?: 1, dynamic?: true } }, index?: Uint16Array | Uint32Array
 export function mesh(gl, prog, attrs, index) {
   const vao = gl.createVertexArray(), buffers = {};
@@ -92,6 +99,29 @@ export const M4 = {
     return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w, w];
   },
 };
+
+// Следит за скоростью телефона: кадры идут долго, значит, рисуем мельче. steps: доли чёткости, от полной к самой мелкой.
+// Дошли до самой мелкой, а легче не стало: пробуем полную ещё раз. Разницы нет (экран сам держит 30 кадров): остаёмся на полной
+export function pacer(steps, apply) {
+  let at = 0, skip = 12, count = 0, sum = 0, late = 0, first = 0, trial = 0, done = false;
+  const floor = steps.length - 1, go = i => { at = i; skip = 12; apply(); };
+  return {
+    get k() { return steps[at]; },
+    stop() { at = 0; done = true; },
+    frame(ms) {
+      if (done || !(ms >= 1 && ms <= 160)) return;
+      if (skip) { skip--; return; }
+      count++; sum += ms; if (ms > 21) late++;
+      if (count < 30) return;
+      const mean = sum / count, slow = mean > 22.5 && late > count * .4; count = sum = late = 0;
+      if (trial) { done = true; if (mean > trial * 1.12) go(floor); return; }
+      if (!slow) { first = 0; return; }                                // один рывок не в счёт: долгих кадров должно быть много
+      if (at < floor) { first ||= mean; go(at + 1); return; }
+      if (!first || mean < first * .88) { done = true; return; }       // стало легче, мельче уже некуда
+      trial = mean; go(0);
+    },
+  };
+}
 
 // Сцена с потерей контекста: build(gl) вызывается заново после восстановления. ready: обещание, что сцена собрана.
 export class Surface {
