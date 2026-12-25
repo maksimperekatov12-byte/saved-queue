@@ -1,7 +1,6 @@
 // Знаки семи богов в краснофигурной манере: глиняная фигура на чёрном лаке, внутри тонкие чёрные линии.
-// Одни и те же контуры идут в SVG (страница) и на холст (роспись тарелки).
+// Маленькие значки для меню и брони; большие рисунки на тарелке лежат в art/.
 //   emblem(id)  строка <svg viewBox="0 0 100 100">: фигура currentColor, линии var(--cut, #120A07)
-//   paintEmblem(ctx, id, cx, cy, size, angle, fig, cut)  то же на Canvas2D, size: сторона квадрата
 
 /* ---------- кисть ----------
    Контур: массив звеньев, первое [x, y], дальше кубические [x1, y1, x2, y2, x, y]. */
@@ -250,10 +249,4 @@ function layers(id) {
 }
 export function emblem(id) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${layers(id).map(([k, d]) => `<path fill="${k === 'f' ? 'currentColor' : 'var(--cut, #120A07)'}" d="${d}"/>`).join('')}</svg>`;
-}
-export function paintEmblem(ctx, id, cx, cy, size, angle = 0, fig = '#E2562B', cut = '#120A07') {
-  ctx.save();
-  ctx.translate(cx, cy); ctx.rotate(angle); ctx.scale(size / 100, size / 100); ctx.translate(-50, -50);
-  for (const [k, d] of layers(id)) { ctx.fillStyle = k === 'f' ? fig : cut; ctx.fill(new Path2D(d)); }
-  ctx.restore();
 }
