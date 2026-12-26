@@ -43,7 +43,7 @@
 .times .now[aria-checked=true] { color: var(--ink); }
 .t18 { background: linear-gradient(90deg, #C98C7C, #B58082); } .t19 { background: linear-gradient(90deg, #B58082, #927587); } .t20 { background: linear-gradient(90deg, #927587, #6E6A87); } .t21 { background: linear-gradient(90deg, #6E6A87, #4F5E82); }
 .t22 { background: linear-gradient(90deg, #4F5E82, #3A5175); } .t23 { background: linear-gradient(90deg, #3A5175, #2B4163); } .t00 { background: linear-gradient(90deg, #2B4163, #203351); } .t01 { background: linear-gradient(90deg, #203351, #182741); }
-.t18, .t19 { color: #fff; } .t18 b, .t19 b { font-weight: 600; text-shadow: 0 0 8px rgb(20 34 58 / .65); }
+.t18, .t19 { color: #fff; } .t18 b, .t19 b { font-weight: 600; text-shadow: 0 0 8px rgb(20 34 58 / .65); } .times [aria-checked=true] b { text-shadow: none; }
 .bk-late { margin-top: 14px; padding-left: 14px; border-left: 3px solid var(--lamp); }
 .places { grid-template-columns: repeat(3, 1fr); } .places b { font-size: 18px; }
 .occasions, .wishes { display: flex; flex-wrap: wrap; } .occasions button, .wishes button { padding-inline: 15px; } .occasions b, .wishes b { font-size: 18px; }
