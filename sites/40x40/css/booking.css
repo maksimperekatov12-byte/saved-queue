@@ -1,137 +1,86 @@
-/* Бронь лежит прямо на стене: вся трибуна становится жёлтой, плитки встают поверх. */
-.booking{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden;--g:var(--sun);--f:var(--ink)}
-html:not(.live) .booking{background:var(--sun)}
-.booking::backdrop{background:transparent}
-.booked{overflow:hidden}
-.booked main,.booked .bar,.booked .head{visibility:hidden}
-.bk{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 calc(var(--cell)*2) calc(var(--sab) + var(--cell)*4)}
-.bk-head{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;height:calc(var(--sat) + 56px);padding-top:var(--sat);margin:0 calc(var(--cell)*-2);padding-left:calc(var(--cell)*2);background:var(--sun);opacity:.9999}
-.bk-name{font:900 30px/1 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
-.bk-close{height:56px;padding:0 calc(var(--cell)*2);background:var(--ink);color:var(--sun);font-weight:700}
-.bk-close:focus-visible{outline-offset:-8px}
-.bk-h{font:900 min(calc(var(--bw)*.19),130px)/.8 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase;white-space:nowrap}
-.booking{--bw:calc(100vw - var(--cell)*4)}
-.bk-part{padding-top:calc(var(--cell)*4)}
+/* Бронь: выбранное горит, как окно. */
+.booking { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--warm); background: linear-gradient(#2F5072, #1F3554 38%, var(--ink)); overflow: hidden; }
+.booking::backdrop { background: var(--ink); }
+.booked { overflow: hidden; }
+.bk { height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--side) calc(40px + var(--b)); }
+.booking.in .bk { animation: come .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes come { from { opacity: 0; transform: translateY(26px); } }
+.bk-head { display: flex; align-items: center; justify-content: space-between; padding: calc(12px + var(--t)) 0 6px; }
+.bk-name { font-size: 20px; font-weight: 500; }
+.bk-close { min-height: 48px; padding: 0 0 0 20px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.bk-part { padding: 22px 0 14px; }
+.bk-h { font-size: clamp(31px, 8.7vw, 48px); }
+.p-people { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; }
+.p-people .bk-h { white-space: nowrap; font-size: clamp(28px, 8.2vw, 48px); }
+.bk-many { display: grid; grid-template-columns: 44px 1.36em 44px; font-size: 36px; align-items: center; text-align: center; }
+.bk-many button { height: 46px; border-radius: 3px; border: 1.5px solid rgb(255 243 227 / .5); font-size: 26px; line-height: 1; }
+.bk-many button:disabled { opacity: .35; cursor: default; }
+.bk-count { font-size: 36px; font-weight: 500; letter-spacing: -.03em; line-height: 1; }
 
-/* сколько вас */
-.p-people{position:relative;padding-top:calc(var(--cell)*2)}
-.p-people .bk-h{font-size:min(calc(var(--bw)*.19),110px)}
-.p-people .bk-h span{display:block}
-.bk-count{position:absolute;right:0;top:calc(var(--cell)*2);font:900 min(calc(var(--bw)*.4),228px)/.7 "Sofia Plakat",Zapas,sans-serif;color:var(--ultra);transform-origin:50% 40%;font-variant-numeric:tabular-nums}
-.seats{position:relative;margin-top:calc(var(--cell)*2)}
-.seats input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
-.seats input:focus-visible+.seats-grid{outline:4px solid var(--ink);outline-offset:4px}
-.seats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--gap);touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:pointer}
-.booking{--gap:calc(var(--cell)*.4)}
-.seats-grid i{aspect-ratio:1;display:flex;align-items:flex-end;padding:5px 7px;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(10,12,43,.22)}
-.seats-grid b{font:900 24px/.8 "Sofia Plakat",Zapas,sans-serif}
-/* гость на месте: вместо номера лицо */
-.seats-grid i.on{background:url(faces.svg) 0 0/600% 100%}
-.seats-grid i.on b{visibility:hidden}
-.seats-grid i.on:nth-child(6n+2){background-position:20% 0}
-.seats-grid i.on:nth-child(6n+3){background-position:60% 0}
-.seats-grid i.on:nth-child(6n+4){background-position:100% 0}
-.seats-grid i.on:nth-child(6n+5){background-position:40% 0}
-.seats-grid i.on:nth-child(6n){background-position:80% 0}
-.seats-grid i.on:nth-child(12n+7){background-position:40% 0}
-.seats-grid i.on:nth-child(12n+8){background-position:100% 0}
-.seats-grid i.on:nth-child(12n+10){background-position:0 0}
+.house { position: relative; grid-column: 1 / -1; margin-top: 16px; padding-top: 46px; }
+.house-sign { position: absolute; left: 50%; top: 0; width: 148px; height: 37px; margin-left: -74px; fill: #FFEBC9; filter: drop-shadow(0 0 9px rgb(255 160 80 / .9)); }
+.house::before { content: ''; position: absolute; left: 50%; top: 34px; width: 128px; height: 14px; margin-left: -64px; background: repeating-linear-gradient(90deg, #0D1727 0 2px, transparent 2px 21px); }
+.seats-grid { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); gap: 7px 5px; padding: 13px 10px 14px; background: linear-gradient(#5A5463, #463F50); border-top: 5px solid var(--snow); border-bottom: 5px solid #C5D0E0; touch-action: pan-y; cursor: pointer; }
+.seats-grid i { position: relative; aspect-ratio: 3 / 4; background: #1A2236; box-shadow: 0 0 0 1.5px #2C2430; overflow: hidden; transition: background-color .2s; }
+.seats-grid svg { position: absolute; left: 0; bottom: -4%; width: 100%; height: 76%; fill: #5C2620; opacity: 0; }
+.seats-grid i.on { background: linear-gradient(#FFD9A0, #F39A52); box-shadow: 0 0 0 1.5px #2C2430, 0 0 13px rgb(255 170 92 / .55); }
+.seats-grid i.on svg { opacity: 1; }
+.house input { position: absolute; z-index: -1; opacity: 0; inset: 46px 0 0; width: 100%; }
+.house:has(input:focus-visible) .seats-grid { outline: 3px solid var(--lamp); outline-offset: 3px; }
 
-/* плитки выбора */
-.tiles{display:grid;gap:var(--gap);margin-top:calc(var(--cell)*1.6)}
-.tiles button{min-height:52px;padding:8px 10px;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(10,12,43,.22);text-align:left}
-.tiles b{font:900 28px/.88 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
-.tiles [aria-checked=true],.tiles [aria-pressed=true]{background:var(--ultra);color:var(--paper)}
-.dates{grid-template-columns:repeat(7,1fr)}
-.dates button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 0;min-height:60px}
-.dates b{font-size:30px;line-height:.74}
-.dates small{font:700 14px/1 "Sofia Text",sans-serif}
-.times{grid-template-columns:repeat(4,1fr);margin-top:calc(var(--cell)*2)}
-.times button,.places button{text-align:center}
-.times .now{grid-column:1/-1;background:var(--ink);color:var(--sun)}
-/* выбранное «сейчас» */
-.times .now[aria-checked=true]{background:var(--ultra);color:var(--paper)}
-.places{grid-template-columns:.7fr 1fr 1.25fr}
-.places button{min-height:60px;padding:8px 0}
-.occasions{grid-template-columns:repeat(2,1fr)}
-.bk-picked{font-weight:700;margin-top:calc(var(--cell)*1.4);min-height:2.5em;max-width:22em}
-.bk-late{margin-top:calc(var(--cell)*1.6);padding:14px 16px;background:var(--ink);color:var(--paper);font-weight:700}
-.bk-guest{display:block;margin-top:calc(var(--cell)*1.6);font-weight:700}
-.bk-guest input{display:block;width:100%;height:56px;margin-top:8px;padding:0 14px;background:var(--paper);color:var(--ultra);font:900 34px/1 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
+.tiles { display: grid; gap: 7px; margin-top: 12px; }
+.tiles button { min-height: 54px; padding: 4px 8px 6px; border-radius: 3px; border: 1.5px solid rgb(255 243 227 / .38); line-height: 1.1; transition: background-color .2s, border-color .2s; }
+.tiles b { font-weight: 500; font-size: 19px; }
+.tiles [aria-checked=true], .tiles [aria-pressed=true] { background: linear-gradient(#FFDDAE, #FFBD78) !important; border-color: #FFDDAE; color: var(--ink); box-shadow: 0 0 22px rgb(255 180 104 / .4); }
+.bk-picked { margin-top: 6px; font-size: 19px; }
+.dates { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.dates button { padding: 5px 0 7px; min-height: 62px; }
+.dates b { display: block; font-size: 22px; } .dates small { font-size: 16px; }
+.dates .we:not([aria-checked=true]) { border-color: rgb(255 203 142 / .85); color: var(--lamp); }
+.times { grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 14px; border-radius: 3px; overflow: hidden; }
+.times button { border: 0; border-radius: 0; min-height: 60px; }
+.times .now { grid-column: 1 / -1; border: 1.5px solid var(--lamp); color: var(--lamp); margin-bottom: 8px; border-radius: 3px; }
+.times .now[aria-checked=true] { color: var(--ink); }
+.t18 { background: linear-gradient(90deg, #C98C7C, #B58082); } .t19 { background: linear-gradient(90deg, #B58082, #927587); } .t20 { background: linear-gradient(90deg, #927587, #6E6A87); } .t21 { background: linear-gradient(90deg, #6E6A87, #4F5E82); }
+.t22 { background: linear-gradient(90deg, #4F5E82, #3A5175); } .t23 { background: linear-gradient(90deg, #3A5175, #2B4163); } .t00 { background: linear-gradient(90deg, #2B4163, #203351); } .t01 { background: linear-gradient(90deg, #203351, #182741); }
+.t18, .t19 { color: #fff; } .t18 b, .t19 b { font-weight: 600; text-shadow: 0 0 8px rgb(20 34 58 / .65); }
+.bk-late { margin-top: 14px; padding-left: 14px; border-left: 3px solid var(--lamp); }
+.places { grid-template-columns: repeat(3, 1fr); } .places b { font-size: 18px; }
+.occasions, .wishes { display: flex; flex-wrap: wrap; } .occasions button, .wishes button { padding-inline: 15px; } .occasions b, .wishes b { font-size: 18px; }
+.bk-guest { display: block; margin-top: 16px; } .bk-guest[hidden] { display: none; }
+.bk-guest input { display: block; width: 100%; height: 58px; margin-top: 6px; padding: 0 16px; font: 500 22px var(--f); color: var(--ink); background: var(--warm); border: 0; border-radius: 3px; }
 
-/* ответ */
-.bk-answer{margin:calc(var(--cell)*5) calc(var(--cell)*-2) calc(var(--sab)*-1 - var(--cell)*4);padding:calc(var(--cell)*4) calc(var(--cell)*2) calc(var(--sab) + var(--cell)*4);background:var(--ultra);color:var(--paper);--f:var(--paper)}
-.bk-answer .bk-h{white-space:normal;font-size:min(calc(var(--bw)/4.2),110px)}
-.bk-why{margin-top:calc(var(--cell)*1.6);max-width:26em}
-.bk-money{margin-top:calc(var(--cell)*2);border-top:3px solid currentColor}
-.bk-money div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:9px 0;border-bottom:3px solid currentColor}
-.bk-money dd{font-weight:700;text-align:right;max-width:15em}
-.bk-note{margin-top:calc(var(--cell)*1.4);font-size:17px}
-.bk-rules{margin-top:calc(var(--cell)*1.4);font-weight:700}
-.wishes{grid-template-columns:repeat(2,1fr);margin-top:calc(var(--cell)*1)}
-.wishes button{min-height:48px;background:transparent;color:var(--paper);box-shadow:inset 0 0 0 3px var(--paper)}
-.wishes b{font-size:23px}
-.wishes [aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:none}
-.bk-sub{margin-top:calc(var(--cell)*3);font:900 34px/1 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
-.bk-text{margin-top:calc(var(--cell)*1);padding:16px 18px;background:var(--paper);color:var(--ink);white-space:pre-line;-webkit-user-select:text;user-select:text}
-.bk-go{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:var(--gap)}
-.act{grid-column:1/-1;min-height:64px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);color:var(--ink);text-align:left}
-.act b{font:900 32px/.9 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
-.act span{font-weight:700;white-space:nowrap}
-.act:first-child{background:var(--sun)}
-.act.small{grid-column:auto;min-height:56px}
-.act.small b{font-size:23px}
+.bk-answer { margin: 26px calc(var(--side) * -1) 0; padding: 34px var(--side) 30px; color: var(--ink); background: linear-gradient(#EEF1F6, #DDE4EE); border-top: 6px solid #fff; }
+.bk-why { margin-top: 8px; }
+.bk-money { margin: 18px 0 12px; }
+.bk-money div { display: grid; grid-template-columns: 8.2em 1fr; gap: 12px; padding: 9px 0 10px; border-top: 1px solid rgb(20 34 58 / .3); line-height: 1.25; }
+.bk-money div:last-child { border-bottom: 1px solid rgb(20 34 58 / .3); }
+.bk-money dt { grid-column: 1; } .bk-money dd { font-weight: 500; }
+.bk-note { font-size: 17px; } .bk-rules { margin-top: 6px; font-size: 17px; }
+.bk-sub { margin-top: 28px; font-size: 23px; letter-spacing: -.012em; }
+.bk-answer .tiles button { border-color: rgb(20 34 58 / .45); }
+.bk-text { position: relative; margin: 14px 0 22px; padding: 16px 18px 18px; white-space: pre-line; background: #fff; border-radius: 17px 17px 17px 3px; box-shadow: 0 8px 24px rgb(20 34 58 / .13); }
+.bk-go { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+.act { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 62px; padding: 6px 10px 8px; border-radius: 3px; text-decoration: none; text-align: center; line-height: 1.15; border: 1.5px solid var(--ink); }
+.act b { font-weight: 500; font-size: 20px; } .act span { font-size: 17px; }
+.act:nth-child(1), .act:nth-child(2) { grid-column: 1 / -1; }
+.act:nth-child(1) { background: linear-gradient(#FFDDAE, #FFB56A); border-color: transparent; box-shadow: 0 6px 20px rgb(214 130 56 / .35); min-height: 68px; } .act:nth-child(1) b { font-size: 22px; }
+.act.small b { font-size: 18px; }
+.bk-next { position: absolute; inset: auto 10px calc(10px + var(--b)); display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; padding: 6px 20px 8px; color: var(--ink); background: linear-gradient(#FFDDAE, #FFBD78); border-radius: 3px; box-shadow: 0 8px 30px rgb(8 14 28 / .5); text-align: left; line-height: 1.15; transition: transform .35s cubic-bezier(.3, 0, .1, 1), visibility .35s; }
+.bk-next b { font-weight: 500; font-size: 21px; white-space: nowrap; } .bk-next span { font-size: 17px; }
+.bk-next.gone { transform: translateY(150%); visibility: hidden; }
 
-/* короткий путь к сообщению, пока ответ ещё ниже */
-.bk-next{position:absolute;left:0;bottom:0;z-index:4;width:100%;display:grid;grid-template-columns:45% 1fr;opacity:.9999;transition:transform .34s cubic-bezier(.2,.8,.3,1)}
-.bk-next>*{min-height:calc(56px + var(--sab));padding:0 8px var(--sab);display:flex;align-items:center;justify-content:center}
-.bk-next span{background:var(--ultra);color:var(--paper);font-weight:700;font-size:17px;line-height:1.1}
-.bk-next b{background:var(--ink);color:var(--sun);font:900 32px/1 "Sofia Plakat",Zapas,sans-serif;text-transform:uppercase}
-.bk-next.gone{transform:translateY(105%);visibility:hidden;transition:transform .3s,visibility 0s .3s}
-.bk-next:focus-visible{outline-offset:-7px}
-.wide .bk-next{display:none}
-
-/* плитки встают волной */
-@keyframes stand{from{transform:perspective(700px) translateY(30px) rotateX(-90deg)}}
-.live .booking.in .bk-head>*{animation:stand .5s var(--land) .16s backwards}
-.live .booking.in .p-people .bk-h span,.live .booking.in .bk-count{animation:stand .56s var(--land) .3s backwards}
-.live .booking.in .p-people .bk-h span+span{animation-delay:.36s}
-.live .booking.in .seats-grid{animation:stand .56s var(--land) .42s backwards}
-.live .booking.in .p-when .bk-h{animation:stand .56s var(--land) .55s backwards}
-.live .booking.in .p-when .tiles{animation:stand .56s var(--land) .62s backwards}
-.bk-head{transition:none}
-
-@media (min-width:600px){
-  .seats-grid{grid-template-columns:repeat(10,1fr)}
-  .dates{grid-template-columns:repeat(7,1fr)}
-  .occasions{grid-template-columns:repeat(3,1fr)}
-  .tiles b,.dates b{font-size:38px}
-  .seats-grid b{font-size:30px}
-  .dates small{font-size:17px}
+@media (min-width: 700px) {
+  .dates { grid-template-columns: repeat(14, 1fr); } .times { grid-template-columns: repeat(8, 1fr); }
 }
-@media (max-width:374px){
-  .tiles b{font-size:25px}.dates b{font-size:28px}.act b{font-size:28px}.bk-next b{font-size:28px}.wishes b{font-size:20px}.act.small b{font-size:20px}
+@media (min-width: 1000px) {
+  .bk { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); grid-template-rows: auto 1fr; padding: 0; overflow: hidden; }
+  .bk-head { padding: 18px 36px 6px var(--side); grid-column: 1; } .bk-form { grid-column: 1; overflow-y: auto; padding: 0 36px 40px var(--side); overscroll-behavior: contain; }
+  .bk-answer { grid-column: 2; grid-row: 1 / 3; margin: 0; padding: 40px var(--side) 0 48px; overflow-y: auto; border-top: 0; border-left: 6px solid #fff; overscroll-behavior: contain; }
+  .bk-part { padding: 18px 0 14px; } .bk-h { font-size: 40px; }
+  .dates { grid-template-columns: repeat(7, 1fr); } .times { grid-template-columns: repeat(8, 1fr); } .seats-grid i { aspect-ratio: 1 / 1.05; }
+  .act:nth-child(1), .act:nth-child(2) { grid-column: auto; min-height: 66px; }
+  .bk-answer::after { content: ''; display: block; height: 32px; }                   /* поля снизу у прокрутки нет: иначе из-под кнопок выглядывает текст */
+  .bk-go { position: sticky; bottom: 0; z-index: 1; margin: 0 0 6px; padding: 26px 0 16px; background: linear-gradient(rgb(224 230 239 / 0), #E0E6EF 24px); }
+  .bk-next { display: none; }
 }
-
-/* широкий экран: слева вопросы, справа ответ стоит на месте */
-.wide .booking{--bw:calc(60vw - var(--cell)*4)}
-.wide .bk{display:grid;grid-template-columns:62fr 38fr;column-gap:0;padding:0 0 0 calc(var(--cell)*2);align-items:start}
-.wide .bk-head{grid-column:1/-1;margin:0 0 0 calc(var(--cell)*-2);height:72px}
-.wide .bk-close{height:72px;padding:0 40px}
-.wide .bk-form{padding:0 calc(var(--cell)*2) calc(var(--cell)*3) 0;display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--cell)*2)}
-.wide .p-people,.wide .p-when{grid-column:1/-1}
-.wide .p-people{display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--cell)*1.5);align-items:end}
-.wide .p-people .seats{grid-column:1/-1}
-.wide .bk-count{position:static;text-align:right;font-size:200px}
-.wide .p-people .bk-h{font-size:110px}
-.wide .bk-h{font-size:84px}
-.wide .seats-grid{grid-template-columns:repeat(15,1fr)}
-.wide .seats-grid i{padding:4px 6px}
-.wide .seats-grid b{font-size:22px}
-.wide .dates{grid-template-columns:repeat(14,1fr)}
-.wide .times{grid-template-columns:repeat(8,1fr)}
-.wide .tiles b{font-size:28px}
-.wide .occasions{grid-template-columns:repeat(2,1fr)}
-.wide .bk-picked{min-height:0}
-.wide .bk-answer{position:sticky;top:72px;height:calc(100vh - 72px);overflow:auto;margin:0;padding:calc(var(--cell)*2)}
-.wide .bk-answer .bk-h{font-size:min(5.4vw,100px)}

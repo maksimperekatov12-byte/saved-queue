@@ -1,35 +1,75 @@
-/* Буквы, цвета, клетка. Всё на странице кратно --cell. */
-@font-face{font-family:"Sofia Plakat";src:url(../fonts/display.woff2) format("woff2");font-weight:900;font-display:swap}
-/* пока шрифт плаката едет, его место держит обычный системный, сжатый до той же ширины */
-@font-face{font-family:Zapas;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto Regular"),local("Helvetica Neue"),local("Liberation Sans");size-adjust:65%}
-@font-face{font-family:"Sofia Text";src:url(../fonts/text.woff2) format("woff2");font-weight:400 800;font-display:swap}
+/* 40×40. Вечер в городе: небо петролевое, на снегу и в окнах тёплый свет. */
+@font-face { font-family: Jost; src: url(../fonts/jost.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Zapas; src: local('Arial'), local('Helvetica Neue'), local('Roboto'); size-adjust: 93%; ascent-override: 107%; descent-override: 38%; line-gap-override: 0%; }
 
-:root{
-  --ultra:#2A3CFF;--paper:#FFFDF6;--sun:#FFD400;--pink:#FF8CC6;--ink:#0A0C2B;--sky:#8FD3FF;
-  /* без скрипта; со скриптом их точно считает grid.js */
-  --cell:2.5vw;--s:100vw;--bx:0px;--by:0px;--top:0px;--zw:90vw;--zh:60vh;--svh:100vh;--lvh:100vh;--head:10vw;--bar:56px;--strip:8px;--cards:none;--sat:0px;--sab:env(safe-area-inset-bottom,0px);
-  --land:cubic-bezier(.26,1.5,.46,1);--leave:cubic-bezier(.5,0,.9,.5);
-  --body:18px;
+:root {
+  --ink: #14223A; --wall: #1D3150; --petrol: #2E4B6B; --lamp: #FFCB8E; --warm: #FFF3E3; --snow: #E6EBF3; --paper: #F7F5EF;
+  --f: Jost, Zapas, system-ui, sans-serif;
+  --side: 20px; --bar: 0px;
+  --t: max(0px, env(safe-area-inset-top)); --b: max(0px, env(safe-area-inset-bottom));
 }
-/* цвет экрана: g фон, f буквы, t текст, c главная кнопка, d буквы на ней, e плитки рядом, h буквы на них */
-[data-ground=ultra]{--g:var(--ultra);--f:var(--paper);--t:var(--paper);--c:var(--sun);--d:var(--ink);--e:var(--paper);--h:var(--ultra)}
-[data-ground=paper]{--g:var(--paper);--f:var(--ultra);--t:var(--ink);--c:var(--ultra);--d:var(--paper);--e:var(--pink);--h:var(--ink)}
-[data-ground=sun]{--g:var(--sun);--f:var(--ink);--t:var(--ink);--c:var(--ink);--d:var(--sun);--e:var(--paper);--h:var(--ink)}
-[data-ground=pink]{--g:var(--pink);--f:var(--ultra);--t:var(--ink);--c:var(--ultra);--d:var(--paper);--e:var(--paper);--h:var(--ultra)}
-[data-ground=ink]{--g:var(--ink);--f:var(--sun);--t:var(--paper);--c:var(--sun);--d:var(--ink);--e:var(--ultra);--h:var(--paper)}
-[data-ground=sky]{--g:var(--sky);--f:var(--ink);--t:var(--ink);--c:var(--ink);--d:var(--sky);--e:var(--paper);--h:var(--ink)}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); color: var(--warm); font: 400 18px/1.42 var(--f); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 24px; }
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
+h1, h2, h3, .big { font-weight: 500; letter-spacing: -.024em; line-height: .98; }
+ol { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+address { font-style: normal; }
+canvas, svg { display: block; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 20; left: 12px; top: -80px; background: var(--lamp); color: var(--ink); padding: 12px 18px; }
+.skip:focus { top: 12px; }
 
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--g);color:var(--t);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-body{font:600 var(--body)/1.26 "Sofia Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-a{color:inherit;text-decoration:none}
-button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none}
-button,a,label{touch-action:manipulation}
-button,label{cursor:pointer}
-ul{list-style:none}
-i{font-style:normal}
-[hidden]{display:none!important}
-:focus-visible{outline:4px solid currentColor;outline-offset:3px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip{position:fixed;left:0;top:0;z-index:9;padding:16px 20px;background:var(--sun);color:var(--ink);font-weight:700;transform:translateY(-110%)}
-.skip:focus{transform:none}
+h2 { font-size: clamp(42px, 11.7vw, 92px); }
+.lead { font-size: clamp(19px, 5vw, 25px); line-height: 1.34; text-wrap: pretty; }
+.fine { font-size: 16px; opacity: .82; }
+
+/* Кнопка: освещённое окно */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 26px 2px; color: var(--ink); font-size: 20px; font-weight: 500; letter-spacing: -.005em; text-align: center; border-radius: 3px; background: linear-gradient(#FFDDAE, #FFBD78); box-shadow: 0 0 34px rgb(255 180 104 / .34); transition: filter .25s, box-shadow .25s; }
+@media (hover: hover) { .btn:hover { filter: brightness(1.07); box-shadow: 0 0 56px rgb(255 180 104 / .55); } }
+.btn:active { filter: brightness(.94); }
+html:not(.js) button[data-book] { display: none; }
+
+/* Небо и город всегда позади страницы */
+.sky { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; background: linear-gradient(#35567A 0%, #54708F 22%, #A2929A 34%, #D9A992 43%, #8B8798 50%, #4E5B7C 60%, #2B3B5C 100%); overflow: hidden; }
+.city { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; }
+.on .city { opacity: 1; }
+main { position: relative; }
+
+/* Шапка */
+.head { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: calc(16px + var(--t)) var(--side) 12px; }
+.brand { display: block; padding: 10px 14px 10px 0; margin: -10px 0; }
+.brand svg { width: 104px; aspect-ratio: 2928 / 724; fill: currentColor; }
+.status { font-size: 17px; }
+.menu, .head-call, .head-book { display: none; }
+
+/* Кнопки внизу экрана на телефоне */
+.bar { position: fixed; z-index: 6; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1.62fr; gap: 8px; padding: 0 10px calc(10px + var(--b)); pointer-events: none; transition: transform .4s cubic-bezier(.3, 0, .1, 1); }
+.bar > * { pointer-events: auto; min-height: 60px; }
+.bar .btn { box-shadow: 0 6px 26px rgb(8 14 28 / .38); font-size: 21px; }
+.b-call { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 .3em; border-radius: 3px; background: var(--ink); color: var(--warm); text-decoration: none; font-size: clamp(16px, 4.35vw, 18.5px); line-height: 1.12; text-align: center; font-weight: 500; box-shadow: 0 6px 26px rgb(8 14 28 / .38); }
+.booked .bar { transform: translateY(130%); }
+html:not(.js) .bar { grid-template-columns: 1fr; } html:not(.js) .b-call { font-size: 23px; color: var(--ink); background: linear-gradient(#FFDDAE, #FFBD78); }
+
+@media (min-width: 900px) {
+  :root { --side: clamp(40px, 4.6vw, 88px); }
+  html { font-size: 20px; }
+  .head { position: fixed; padding-block: 20px; justify-content: flex-start; gap: 34px; transition: background-color .4s, color .4s; }
+  .brand svg { width: 132px; }
+  .menu { display: flex; gap: 28px; margin: 0 auto 0 12px; } .menu a, .status { white-space: nowrap; }
+  .menu a, .head-call { text-decoration: none; font-size: 18px; padding: 10px 0; }
+  .menu a:hover, .head-call:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .status { font-size: 18px; }
+  .head-call { display: block; font-weight: 500; font-size: 20px; white-space: nowrap; }
+  .js .head-book { display: inline-flex; min-height: 48px; padding-inline: 22px; font-size: 18px; }
+  .js .bar { display: none; }
+  .bar { left: auto; }
+  [data-ground=wall] .head { background: #23273B; }
+}
+@media (min-width: 900px) and (max-width: 1079px) { .menu { display: none; } .brand { margin-right: auto; } }
+@media (min-width: 1080px) and (max-width: 1379px) { .status { display: none; } }
+[data-ground=dawn] .head { color: var(--ink); }

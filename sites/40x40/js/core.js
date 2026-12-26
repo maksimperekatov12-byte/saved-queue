@@ -4,7 +4,10 @@ export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const outCubic = t => 1 - (1 - t) ** 3;
+export const outCubic = t => 1 - (1 - t) ** 3;
+export const smooth = t => t * t * (3 - 2 * t);
+export const seg = (v, a, b) => clamp((v - a) / (b - a));              // доля пути от a до b
+export const lerp = (a, b, k) => a + (b - a) * k;
 export const inOutCubic = t => (t < .5 ? 4 * t ** 3 : 1 - ((-2 * t + 2) ** 3) / 2);
 export const damp = (from, to, k, dt) => from + (to - from) * (1 - Math.exp(-k * dt));   // плавно, одинаково при 30 и 120 кадрах
 
@@ -39,7 +42,7 @@ function resized() {
   const root = document.documentElement, w = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1), h = root.scrollHeight;
   view.h = innerHeight;
   // Панель браузера выехала или спряталась: вёрстка от этого не меняется, пересчитывать посреди прокрутки нечего
-  if (!window.grid.update() && !forced && w === view.w && dpr === view.dpr && h === tall) { stay = null; return; }
+  if (!forced && w === view.w && dpr === view.dpr && h === tall) { stay = null; return; }
   view.w = w; view.dpr = dpr; tall = h; forced = false;
   for (const fn of sizers) fn();
   settle();
@@ -48,7 +51,7 @@ function resized() {
 let places = [], stay = null;
 function mark() {
   const y = window.scrollY;
-  places = [...document.querySelectorAll('main > *, main ~ *')].filter(el => el.offsetHeight && getComputedStyle(el).position !== 'fixed')
+  places = [...document.querySelectorAll('main > section, .walls > section')].filter(el => el.offsetHeight && getComputedStyle(el).position !== 'fixed')
     .map(el => { const r = el.getBoundingClientRect(); return { el, top: r.top + y, size: r.height }; });
 }
 addEventListener('resize', () => {
@@ -77,4 +80,17 @@ export function tween(ms, fn, ease = outCubic) {
       if (t >= 1) { stop(); done(); }
     });
   });
+}
+
+/* ---------- плавная кривая через точки: без рывков и без перелёта ---------- */
+export function curve(ts, vs) {
+  const n = ts.length, h = [], d = [], m = Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) { h[i] = ts[i + 1] - ts[i]; d[i] = (vs[i + 1] - vs[i]) / h[i]; }
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i]);
+  return t => {
+    if (t <= ts[0]) return vs[0]; if (t >= ts[n - 1]) return vs[n - 1];
+    let i = 0; while (t > ts[i + 1]) i++;
+    const k = (t - ts[i]) / h[i], a = k * k, b = a * k;
+    return (2 * b - 3 * a + 1) * vs[i] + (b - 2 * a + k) * h[i] * m[i] + (3 * a - 2 * b) * vs[i + 1] + (b - a) * h[i] * m[i + 1];
+  };
 }

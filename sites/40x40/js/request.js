@@ -59,7 +59,7 @@ export function message(s, ts) {
   if (WORD[s.occasion]) out.push(`Повод: ${WORD[s.occasion]}.`);
   out.push(!hall ? 'Нужна кабинка.' : one ? 'Нужно место в\u00a0общем зале.' : 'Нужны места в\u00a0общем зале.');
   out.push(...s.wishes);
-  if (late) out.push(`Знаем, что бронь на сегодня до\u00a0${venue.bookingUntil}. Есть ли сейчас свободная кабинка или стол?`);
+  if (late) out.push(`Знаем, что бронь на сегодня до\u00a0${venue.bookingUntil}. Есть ли сейчас свободная кабинка или стол, какой депозит?`);
   else out.push(...venue.questions(s, fit, dow(s.date)));
   return out.join('\n').replace(/\u00a0/g, ' ');
 }

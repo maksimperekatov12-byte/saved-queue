@@ -1,4 +1,4 @@
-// Бронь: полноэкранный лист на той же сетке. Логика заявки лежит в request.js, здесь только вид и касания.
+// Бронь: дом, в котором каждый гость зажигает своё окно. Логика заявки лежит в request.js, здесь только вид и касания.
 import { venue } from './venue.js';
 import { nights, when, minutes, nightNow, isOpen, canComeNow, plural } from './night.js';
 import { OCCASIONS, initial, suggest, money, lateBooking, primary, message, invite, waLink, shareLink, copy } from './request.js';
@@ -10,13 +10,13 @@ const TIMES = ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '0
 const order = t => { const h = +t.slice(0, 2); return (h < 6 ? h + 24 : h) * 60 + +t.slice(3); };
 const nice = n => n.toLowerCase().replace(/(^|[ -])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 
-export function createBooking({ now, wall, back }) {
+export function createBooking({ now }) {
   const dlg = $('#booking'), range = $('#people'), seats = $('.seats-grid'), count = $('.bk-count');
   const guest = $('[data-guest]'), guestInput = $('input', guest), text = $('[data-text]'), go = $('[data-go]'), said = $('[data-said]');
-  let s = null, opener = null, point = null, pushed = false, guestName = '', picked = new Set(), lit = 0, y0 = 0, tick = 0;
+  let s = null, opener = null, pushed = false, guestName = '', picked = new Set(), lit = 0, y0 = 0, tick = 0;
 
-  /* ---------- плитки ---------- */
-  seats.innerHTML = Array.from({ length: 30 }, (_, i) => `<i><b>${i === 29 ? '30+' : i + 1}</b></i>`).join('');
+  /* ---------- окна дома ---------- */
+  seats.innerHTML = Array.from({ length: 30 }, (_, i) => `<i><svg><use href="#g${(i * 5 + (i >> 2)) % 3}"/></svg></i>`).join('');
   const cells = [...seats.children];
 
   function group(el, list, value, pick) {
@@ -45,9 +45,8 @@ export function createBooking({ now, wall, back }) {
     }
     if (!any && el.firstElementChild) el.firstElementChild.tabIndex = 0;
   }
-  const flip = (el, delay = 0) => reduce || el.animate(
-    [{ transform: 'perspective(400px) rotateX(-90deg)' }, { transform: 'perspective(400px) rotateX(14deg)', offset: .6 }, { transform: 'perspective(400px)' }],
-    { duration: 380, delay, fill: 'backwards', easing: 'ease-out' });
+  // свет включили: лампа моргнула и загорелась
+  const flip = (el, delay = 0) => reduce || el.animate([{ filter: 'brightness(.35)' }, { filter: 'brightness(1.5)', offset: .3 }, { filter: 'brightness(.7)', offset: .48 }, { filter: 'brightness(1)' }], { duration: 420, delay, fill: 'backwards', easing: 'ease-out' });
 
   function people(n, silent) {
     n = Math.max(1, Math.min(30, n)); s.people = n; range.value = n;
@@ -57,7 +56,8 @@ export function createBooking({ now, wall, back }) {
       c.classList.toggle('on', i < n);
       if (!silent && i >= a && i < b) flip(c, (n > lit ? i - a : b - 1 - i) * 22);
     });
-    if (lit !== n) { count.textContent = n === 30 ? '30+' : n; if (!silent) flip(count, 60); }
+    if (lit !== n) count.textContent = n === 30 ? '30+' : n;
+    for (const b of $$('[data-step]', dlg)) b.disabled = b.dataset.step < 0 ? n === 1 : n === 30;
     lit = n;
   }
 
@@ -81,7 +81,7 @@ export function createBooking({ now, wall, back }) {
     const t = now(); fix(); s.wishes = names();
     group($('.dates', dlg), nights(t, 14).map(n => ({ v: n.date, k: n.label, cls: n.weekend ? 'we' : '', name: `${n.label}, ${n.full}`, html: `<b>${n.day}</b><small>${n.wd}</small>` })), s.date, v => { s.date = v; render(); });
     const { list, canNow } = timesFor(s.date);
-    group($('.times', dlg), [...(canNow ? [{ v: 'now', html: '<b>Едем сейчас</b>', cls: 'now' }] : []), ...list.map(x => ({ v: x, html: `<b>${x}</b>` }))], s.time, v => { s.time = v; render(); });
+    group($('.times', dlg), [...(canNow ? [{ v: 'now', html: '<b>Едем сейчас</b>', cls: 'now' }] : []), ...list.map(x => ({ v: x, html: `<b>${x}</b>`, cls: 't' + x.slice(0, 2) }))], s.time, v => { s.time = v; render(); });
     group($('.places', dlg), PLACES.map(p => ({ v: p.id, html: `<b>${p.label}</b>` })), s.place || '', v => { s.place = v || null; render(); });
     group($('.occasions', dlg), OCCASIONS.map(o => ({ v: o.id, html: `<b>${o.label}</b>` })), s.occasion, v => { s.occasion = v; render(); });
     guest.hidden = s.occasion !== 'birthday';
@@ -119,6 +119,7 @@ export function createBooking({ now, wall, back }) {
   guestInput.addEventListener('input', () => { guestName = guestInput.value.trim().slice(0, 14); render(); });
   guestInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); guestInput.blur(); } });
   range.addEventListener('input', () => { people(+range.value); render(); });
+  $('.bk-many', dlg).addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) { people(s.people + +b.dataset.step); render(); } });
 
   /* ---------- места: коснуться или провести пальцем ---------- */
   let drag = null;
@@ -145,9 +146,9 @@ export function createBooking({ now, wall, back }) {
   });
 
   /* ---------- открыть и закрыть ---------- */
-  function open(p = {}, from = null, xy = null) {
+  function open(p = {}, from = null) {
     if (dlg.open) return;
-    opener = from; point = xy; const t = now();
+    opener = from; const t = now();
     if (!s) { s = initial(t); if (p.occasion === undefined) s.occasion = 'just'; }
     if (p.date) { s.date = p.date; if (s.time === 'now') s.time = '19:00'; }
     if (s.date < nightNow(t)) Object.assign(s, { date: initial(t).date, time: initial(t).time });
@@ -156,12 +157,12 @@ export function createBooking({ now, wall, back }) {
     if (p.santa) picked.add('santa');
     if (p.name) { guestName = p.name; guestInput.value = nice(p.name); }
     lit = 0; people(s.people, true); render();
-    y0 = scrollY; wall(xy);
+    y0 = scrollY;
     document.documentElement.classList.add('booked');
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
     dlg.scrollTop = 0; $('.bk', dlg).scrollTop = 0;
     dlg.classList.remove('in'); void dlg.offsetWidth; dlg.classList.add('in');
-    if (!reduce) cells.slice(0, s.people).forEach((c, i) => flip(c, 420 + i * 45));
+    if (!reduce) cells.slice(0, s.people).forEach((c, i) => flip(c, 260 + i * 70));
     $('[data-close]', dlg).focus({ preventScroll: true });
     try { history.pushState({ booking: 1 }, ''); pushed = true; } catch { pushed = false; }
     clearInterval(tick); tick = setInterval(() => { if (!document.hidden) render(); }, 30000);
@@ -171,7 +172,7 @@ export function createBooking({ now, wall, back }) {
     clearInterval(tick); page.remove('booked');
     if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
     if (Math.abs(scrollY - y0) > 2) scrollTo({ top: y0, behavior: 'instant' });
-    back(point); (opener?.isConnected ? opener : $('[data-main]')).focus({ preventScroll: true });
+    (opener?.isConnected ? opener : $('[data-main]')).focus({ preventScroll: true });
   }
   // Любое закрытие идёт через историю, чтобы кнопка «Назад» и крестик вели себя одинаково
   function close() { if (pushed) { pushed = false; const y = y0; try { history.scrollRestoration = 'manual'; history.back(); } catch { shut(); } setTimeout(() => { shut(); if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' }); }, 60); } else shut(); }
