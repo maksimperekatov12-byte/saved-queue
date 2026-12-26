@@ -78,18 +78,21 @@ export function createFilm(giveUp) {
   canvas.addEventListener('webglcontextrestored', () => { clearTimeout(gone); city.whole.then(ok => { if (ok && ready) { wave = 999; sign = 1; root.classList.add('on'); } }); });
 
   const go = Array(6).fill(0), lit = Array(6).fill(0);
-  let before = 0, seen = 0, spent = 0;
+  let before = 0, seen = 0, spent = 0, early = false;
   function frame(t, dt) {
     const y = view.y, inFilm = y < end1, inDawn = y + view.h > top2; if (!ready || !(inFilm || inDawn)) return;
     if (seen < 14 && y < 8) { if (before && ++seen) spent += Math.min(.35, t - before); before = t; if (seen === 14 && spent > 2) return quit(); }      // видеокарты нет, рисует процессор: лучше готовые кадры, чем рывки
     if (!view.capped) city.pace.frame(dt * 1000);
     mx = damp(mx, tx, 3, dt); my = damp(my, ty, 3, dt);
-    const night = inDawn && !inFilm; if (night && !city.done) return; let c, sg = sign, home, cars, fall = 1, photo = 0, grow = 1, flow = 0;
+    const night = inDawn && !inFilm;
+    if (night && !city.done) { early = true; root.classList.remove('on'); q = clamp((y - top2 + view.h) / (len2 + view.h)); return words(q, last); }      // город ещё загружается, а человек уже у адреса: адрес виден сразу, на рассветном небе
+    if (early) { early = false; root.classList.add('on'); }
+    let c, sg = sign, home, cars, fall = 1, photo = 0, grow = 1, flow = 0;
     if (night) {
       q = damp(q, clamp((y - top2 + view.h) / (len2 + view.h)), 7, dt); c = end(q); words(q, last);
       sg = 1 - smooth(seg(q, .60, .62)) * .6 + smooth(seg(q, .63, .64)) * .4 - smooth(seg(q, .655, .67)) * .8; home = lerp(1, .06, smooth(seg(q, .56, .74))); cars = .3 * seg(q, .66, .86); fall = 1 - seg(q, .56, .84); go.fill(0); lit.fill(0);
     } else {
-      p = damp(p, Math.min(clamp((y - top1) / len1), city.done ? 1 : .074), 8, dt); c = way(p); let come = 0;
+      if (!city.done) p = Math.min(p, .074); p = damp(p, Math.min(clamp((y - top1) / len1), city.done ? 1 : .074), 8, dt); c = way(p); let come = 0;
       for (let i = 0; i < 6; i++) { const g = seg(p, LEAVE(i), ARRIVE(i)); go[WHO[i]] = lerp(g, smooth(g), .7); come += seg(p, ARRIVE(i) - .02, ARRIVE(i)); lit[WHO[i]] = seg(p, .10, .18) * (.4 + .9 * seg(p, SAY(i) - .012, SAY(i))) * (1 - seg(p, LEAVE(i), LEAVE(i) + .012)); }
       home = .35 + .65 * come / 6; cars = 1 - seg(p, .5, .72); photo = 1 - smooth(seg(p, .075, .135)); grow = lerp(1.16, 1, smooth(seg(p, .1, .4))); flow = lerp(1, .20, smooth(seg(p, .09, .22))); words(p);
     }
@@ -100,10 +103,10 @@ export function createFilm(giveUp) {
 
   return {
     async start() {
-      const here = () => { p = clamp((scrollY - top1) / len1); q = clamp((scrollY - top2 + view.h) / (len2 + view.h)); return p > .04 || scrollY > end1; };
+      const here = () => { p = clamp((scrollY - top1) / len1); q = clamp((scrollY - top2 + view.h) / (len2 + view.h)); return p > .04 && scrollY < end1; };      // открыли страницу посреди полёта: там без всего города не обойтись
       if (!(await city.ready) || here() && !(await city.whole)) return false;
       here(); ready = true; onFrame(frame); city.whole.then(ok => { if (!ok && ready && !city.lost) quit(); });      // первый кадр уже виден, а дальше него камера ждёт весь город
-      root.classList.add('on');
+      if (city.done || scrollY < end1) root.classList.add('on'); else early = true;
       if (p > .04 || scrollY > end1) { wave = 999; sign = 1; return true; }
       wake(4200); tween(3000, k => { wave = k * 250; }, inOutCubic).then(() => { wave = 999; });                                // фонари и окна загораются от нас к горам
       const flick = [[0, 0], [.55, 0], [.57, .8], [.60, .15], [.66, .15], [.68, 1], [.74, .35], [.78, 1], [1, 1]], f = curve(flick.map(v => v[0]), flick.map(v => v[1])); tween(3300, (_, k) => { sign = f(k); });      // вывеска мигнула и зажглась

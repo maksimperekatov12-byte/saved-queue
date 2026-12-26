@@ -39,6 +39,7 @@ html:not(.js) button[data-book] { display: none; }
 @media (min-aspect-ratio: 191/200) { .sky { background: linear-gradient(#4D84C3, #638CC6 8%, #8896C1 16%, #877EA5 26%, #807EA6 36%, #635B67 44%, #645966 55%, #574A53 75%, #493E47); } }
 .city { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; }
 .on .city { opacity: 1; }
+html[data-ground=dawn]:not(.on) .sky { background: linear-gradient(#A7C6E2, #D6CADC 26%, #E9C8D0 42%, #DDD4D7 62%, #E3DEDC); }      /* город ещё загружается, а мы уже у адреса */
 main { position: relative; }
 
 /* Шапка */
