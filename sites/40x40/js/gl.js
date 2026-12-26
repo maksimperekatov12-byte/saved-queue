@@ -29,13 +29,6 @@ export async function programs(gl, list) {
   });
 }
 
-// Ждём, пока видеокарта закончит всё, что ей уже поручили: анимация начнётся, когда она свободна
-export async function idle(gl, most = 1500) {
-  const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), limit = performance.now() + most; gl.flush();
-  do await soon(); while (mark && !gl.isContextLost() && performance.now() < limit && gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED);
-  if (mark) gl.deleteSync(mark);
-}
-
 // attrs: { name: { data: Float32Array, size: 3, divisor?: 1, dynamic?: true } }, index?: Uint16Array | Uint32Array
 export function mesh(gl, prog, attrs, index) {
   const vao = gl.createVertexArray(), buffers = {};
@@ -69,36 +62,6 @@ export function mesh(gl, prog, attrs, index) {
     },
   };
 }
-
-/* ---------- матрицы 4×4, по столбцам ---------- */
-export const M4 = {
-  mul(a, b) {
-    const o = new Float32Array(16);
-    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
-    return o;
-  },
-  lookAt(e, c, up = [0, 1, 0]) {
-    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
-    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const z = norm(sub(e, c)), x = norm(cross(up, z)), y = cross(z, x);
-    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
-  },
-  invert(m) {
-    const o = new Float32Array(16), b = [], a = m;
-    b[0] = a[0] * a[5] - a[1] * a[4]; b[1] = a[0] * a[6] - a[2] * a[4]; b[2] = a[0] * a[7] - a[3] * a[4]; b[3] = a[1] * a[6] - a[2] * a[5]; b[4] = a[1] * a[7] - a[3] * a[5]; b[5] = a[2] * a[7] - a[3] * a[6];
-    b[6] = a[8] * a[13] - a[9] * a[12]; b[7] = a[8] * a[14] - a[10] * a[12]; b[8] = a[8] * a[15] - a[11] * a[12]; b[9] = a[9] * a[14] - a[10] * a[13]; b[10] = a[9] * a[15] - a[11] * a[13]; b[11] = a[10] * a[15] - a[11] * a[14];
-    const d = 1 / (b[0] * b[11] - b[1] * b[10] + b[2] * b[9] + b[3] * b[8] - b[4] * b[7] + b[5] * b[6]);
-    o[0] = (a[5] * b[11] - a[6] * b[10] + a[7] * b[9]) * d; o[1] = (a[2] * b[10] - a[1] * b[11] - a[3] * b[9]) * d; o[2] = (a[13] * b[5] - a[14] * b[4] + a[15] * b[3]) * d; o[3] = (a[10] * b[4] - a[9] * b[5] - a[11] * b[3]) * d;
-    o[4] = (a[6] * b[8] - a[4] * b[11] - a[7] * b[7]) * d; o[5] = (a[0] * b[11] - a[2] * b[8] + a[3] * b[7]) * d; o[6] = (a[14] * b[2] - a[12] * b[5] - a[15] * b[1]) * d; o[7] = (a[8] * b[5] - a[10] * b[2] + a[11] * b[1]) * d;
-    o[8] = (a[4] * b[10] - a[5] * b[8] + a[7] * b[6]) * d; o[9] = (a[1] * b[8] - a[0] * b[10] - a[3] * b[6]) * d; o[10] = (a[12] * b[4] - a[13] * b[2] + a[15] * b[0]) * d; o[11] = (a[9] * b[2] - a[8] * b[4] - a[11] * b[0]) * d;
-    o[12] = (a[5] * b[7] - a[4] * b[9] - a[6] * b[6]) * d; o[13] = (a[0] * b[9] - a[1] * b[7] + a[2] * b[6]) * d; o[14] = (a[13] * b[1] - a[12] * b[3] - a[14] * b[0]) * d; o[15] = (a[8] * b[3] - a[9] * b[1] + a[10] * b[0]) * d;
-    return o;
-  },
-  apply(m, x, y, z) {
-    const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1;
-    return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w, w];
-  },
-};
 
 // Следит за скоростью телефона: кадры идут долго, значит, рисуем мельче. steps: доли чёткости, от полной к самой мелкой.
 // Дошли до самой мелкой, а легче не стало: пробуем полную ещё раз. Разницы нет (экран сам держит 30 кадров): остаёмся на полной

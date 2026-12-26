@@ -35,7 +35,8 @@ h2 { font-size: clamp(42px, 11.7vw, 92px); }
 html:not(.js) button[data-book] { display: none; }
 
 /* Небо и город всегда позади страницы */
-.sky { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; background: linear-gradient(#35567A 0%, #54708F 22%, #A2929A 34%, #D9A992 43%, #8B8798 50%, #4E5B7C 60%, #2B3B5C 100%); overflow: hidden; }
+.sky { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; background: linear-gradient(#205498, #2767AD 14%, #437FC0 28%, #6A8EC5 38%, #9784A6 46%, #7E7AA1 54%, #72606A 60%, #6E606B 70%, #635058 85%, #372E38); overflow: hidden; }
+@media (min-aspect-ratio: 191/200) { .sky { background: linear-gradient(#4D84C3, #638CC6 8%, #8896C1 16%, #877EA5 26%, #807EA6 36%, #635B67 44%, #645966 55%, #574A53 75%, #493E47); } }
 .city { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; }
 .on .city { opacity: 1; }
 main { position: relative; }

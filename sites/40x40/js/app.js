@@ -75,7 +75,7 @@ strips.addEventListener('click', e => {
 });
 
 /* ---------- цвет шапки ---------- */
-const theme = $('meta[name=theme-color]'), COLOR = { night: '#2C4A6C', wall: '#1D3150', dawn: '#A9C3D6' }; let ground = '';
+const theme = $('meta[name=theme-color]'), COLOR = { night: '#1F5190', wall: '#1D3150', dawn: '#93BEDD' }; let ground = '';
 onFrame(() => { const g = film ? film.ground : view.y < 40 ? 'night' : 'wall'; if (g !== ground) { ground = g; root.dataset.ground = g; theme.content = COLOR[g]; } });
 
 /* ---------- бронь ---------- */
