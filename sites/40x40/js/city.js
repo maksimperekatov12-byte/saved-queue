@@ -1,10 +1,10 @@
 // Вечерний город под горами: проспект, дома, окна, фонари, машины и дом 40×40 в конце. Город объёмный, а стены, асфальт, снег, деревья и горы взяты
 // с реалистичных картинок (папка art/real). «Снимок» ниже: картинка города img/town-…, на первом экране она натянута прямо на дома.
 import { Surface, programs, pacer, mesh, idle, M4 } from './gl.js';
-import { plan, route, friends, scale, HOME, FRONT, END, CROSS, ALONG, FRONTS } from './town.js';
+import { plan, route, friends, scale, FRONT, END, CROSS, ALONG, FRONTS } from './town.js';
+import { smooth as ease, clamp, picture } from './core.js';
 import { WALLS } from './walls.js';
-
-export const MARK = { w: 2928, h: 724, d: 'M0 569H595V455H452L435 467H188L359 221V513L349 524V700H485V0H399ZM759 350Q759 296 770 251Q780 206 800 173Q819 141 846 123Q874 106 907 106Q942 106 969 123Q996 141 1015 173Q1035 206 1045 251Q1056 296 1056 350Q1056 404 1045 449Q1035 494 1015 527Q996 559 969 577Q942 594 907 594Q874 594 846 577Q819 559 800 527Q780 494 770 449Q759 404 759 350ZM629 350Q629 460 665 541Q700 622 762 667Q825 712 907 712Q991 712 1054 667Q1116 622 1151 541Q1185 460 1185 350Q1185 240 1151 159Q1116 78 1054 33Q991 -12 907 -12Q825 -12 762 33Q700 78 665 159Q629 240 629 350ZM1307 594 1473 423 1639 594 1717 516 1546 350 1717 184 1639 106 1473 277 1307 106 1229 184 1400 350 1229 516ZM1743 569H2338V455H2195L2178 467H1931L2102 221V513L2091 524V700H2228V0H2141ZM2502 350Q2502 296 2512 251Q2523 206 2542 173Q2562 141 2589 123Q2616 106 2650 106Q2684 106 2711 123Q2738 141 2758 173Q2777 206 2788 251Q2798 296 2798 350Q2798 404 2788 449Q2777 494 2758 527Q2738 559 2711 577Q2684 594 2650 594Q2616 594 2589 577Q2562 559 2542 527Q2523 494 2512 449Q2502 404 2502 350ZM2372 350Q2372 460 2407 541Q2442 622 2505 667Q2568 712 2650 712Q2734 712 2797 667Q2859 622 2893 541Q2928 460 2928 350Q2928 240 2893 159Q2859 78 2797 33Q2734 -12 2650 -12Q2568 -12 2505 33Q2442 78 2407 159Q2372 240 2372 350Z' };
+import { K, SHOOT, SIGN, frame, houseMesh, signPic } from './house.js';
 
 /* ---------- свет по времени: время; свет на предметах; дымка; небо и его насыщенность; фонари, доля горящих окон, их сила, рассвет, бок от заката, звёзды, густота дымки ---------- */
 const TIME = [
@@ -28,6 +28,7 @@ const f1 = v => { const s = String(v); return /[.e]/.test(s) ? s : s + '.'; };
 const near = (l, v) => l.map(([z, k], i) => `${i < l.length - 1 ? `${v}>${f1((z + l[i + 1][0]) / 2)}?` : ''}vec2(${f1(z)},${f1(k)})`).join(':');
 const HEAD = `
 uniform mat4 u_vp; uniform vec3 u_eye,u_right,u_up,u_amb,u_haze; uniform vec4 u_lit,u_k,u_pic; uniform float u_t,u_wave,u_cars,u_px;      // u_lit: фонари, доля окон, их сила, рассвет; u_k: дымка, снимок, бок от заката, зима; u_px: точка экрана на расстоянии 1
+float pow2(float v){return v*v;}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float wave(vec3 w){return clamp((u_wave-(10.-w.z)-abs(w.x)*.35)*.22,0.,1.);}      // свет включается от нас к горам
@@ -48,6 +49,7 @@ bool hid(vec3 w){ vec3 e=vec3(0.,5.6,4.), d=w-e; d+=step(abs(d),vec3(1e-4))*2e-4
 float trust(vec2 p,vec3 w){ vec2 q=(p-u_pic.xy)*u_pic.zw; vec2 e=min(q,1.-q); float k=u_k.y*smoothstep(-.035,-.005,min(e.x,e.y*.6+.004))*step(w.z,2.5); if(u_eye.y>5.75&&k>0.&&hid(w))k=0.; return k; }
 // Что на снимке светится, то умеет гаснуть: в окне темно, а на месте следов от фар виден асфальт рядом
 vec3 snap(vec2 p,vec3 w,float street,float road){
+  if(p.x<1300.)p.x=mix(p.x,min(p.x,2515.-p.x),smoothstep(606.,616.,p.y)*(1.-smoothstep(698.,706.,p.y)));      // край прежнего дома на снимке закрываем стеной соседнего
   vec3 c=take(p,-.6); float on=wave(w); vec2 r=p-vec2(1380.,588.);
   float L=max(max(smoothstep(.10,.32,c.r-c.b)*smoothstep(.36,.70,c.r),smoothstep(.80,.93,min(c.g,c.b))),road*max(smoothstep(.62,.84,c.r),smoothstep(.16,.40,c.r-c.g)));
   vec3 off=c; if(u_wave<900.){ vec3 dark=c*vec3(.27,.29,.40)+vec3(.018,.016,.024); float l=dot(take(p,5.5),vec3(.3,.5,.2)); off=mix(dark,vec3(.98,.95,1.08)*min(l,mix(.46,.31,road)),street); if(road>.01)off=mix(off,take(vec2(1374.+r.x*.26,p.y),0.)*vec3(1.02,1.,1.03)+.012,road); }
@@ -113,7 +115,7 @@ void main(){
   if(u_flow>.01&&q<3.2&&p.y>-89.){                                 // следы фар, как на снимке с выдержкой: к нам золотые, от нас красные
     float a=p.x/S, e=length(vec2(dx.x,dy.x))/S, w=max(.042,e*.85), g=0.; bool to=a<0.; vec4 at=to?vec4(1.50,1.78,2.16,2.42):vec4(1.44,1.68,2.10,2.32); for(int i=0;i<4;i++){ float v=(abs(a)-at[i])/w; g+=exp(-v*v)*(i<2?1.:.6); } g*=.042/w;
     float s=fract(.0657*(4.-p.y)+(to?1.:-1.)*u_t*.42), run=.42+.58*smoothstep(0.,.22,s)*smoothstep(1.,.40,s); c=scr(c,min((to?vec3(1.,.80,.46):vec3(1.,.13,.07))*g*run*u_flow*u_lit.x*up,1.)); }
-  vec2 h=vec2(max(X-${f1(HOME.w / 2 - .6)},0.),p.y+${f1(-FRONT)}); if(h.y>0.)c=scr(c,t*vec3(1.,.62,.32)*u_home*(1.-u_lit.w)*(exp(-(h.x*h.x*.22+h.y*h.y*.055))*.50+exp(-(p.x*p.x*.5+h.y*h.y*.10))*.62));
+  vec2 h=vec2(max(X-4.4,0.),p.y+${f1(-FRONT)}); if(h.y>0.&&h.y<18.){ float e=max(0.,X-1.4), s=max(0.,h.y-2.3); float g=u_home*(1.-u_lit.w)*(exp(-(h.x*h.x*.22+h.y*h.y*.055))*.48+exp(-(e*e*.42+s*s*.055))*.78); c*=(1.-.34*exp(-h.y*1.3)*smoothstep(5.4,4.5,X))*mix(vec3(1.),vec3(.96,.84,.62),min(1.,g*1.4)); c=scr(c,t*vec3(1.,.74,.46)*g); }      // свет от входа ложится на снег и дорогу
   if(tr>.002)c=mix(c,snap(g,v_w,street,road),tr);
   o=vec4(done(c,v_w),1.);
 }`;
@@ -162,7 +164,7 @@ void main(){
   vec4 a=u_inv*vec4(v_p,1.,1.); vec3 d=normalize(a.xyz/a.w-u_eye); float f=max(.05,-d.z); vec2 p=vec2(1380.+2284.*d.x/f,588.-2284.*d.y/f), z=p; float el=d.y, out_=max(-p.x,p.x-2752.);
   if(out_>0.){ float h=max(0.,588.-p.y), m=out_*mix(1.9,1.,smoothstep(300.,700.,h)); z.x=p.x<0.?m:2752.-m; z.y=p.y-.42*h/(1.+pow(h/420.,4.))*smoothstep(0.,380.,out_); }      // за краем снимка горы продолжаются шире и ниже
   vec3 c=texture(u_dome,vec2(z.x/2752.,clamp((min(z.y,594.)+668.)/1264.,.002,.998)),-.4).rgb; float r0=smoothstep(.62,1.,u_k.y)*(1.-smoothstep(1930.,2116.,p.x)*smoothstep(270.,334.,p.y)), over=smoothstep(-420.,-660.,p.y); if(over>0.)c=mix(c,textureLod(u_dome,vec2(z.x/2752.,max((p.y+668.)/1264.,.05)),6.).rgb*(1.-.16*clamp((-668.-p.y)/500.,0.,1.)),over);
-  if(r0>.002&&p.y>400.){ vec2 q=(p-u_pic.xy)*u_pic.zw, e=min(q,1.-q); vec2 b=smoothstep(vec2(1242.,520.),vec2(1262.,534.),p)*(1.-smoothstep(vec2(1496.,720.),vec2(1516.,740.),p)); c=mix(c,take(p,-.4),r0*smoothstep(400.,450.,p.y)*smoothstep(.0,.03,e.x)*(1.-b.x*b.y)); }      // выше небо и горы те же, что на снимке
+  if(r0>.002&&p.y>400.){ vec2 q=(p-u_pic.xy)*u_pic.zw, e=min(q,1.-q); vec2 b=smoothstep(vec2(1212.,484.),vec2(1234.,506.),p)*(1.-smoothstep(vec2(1510.,722.),vec2(1532.,742.),p)); c=mix(c,take(p,-.4),r0*smoothstep(400.,450.,p.y)*smoothstep(.0,.03,e.x)*(1.-b.x*b.y)); }      // выше небо и горы те же, что на снимке
   c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,u_sky.a)*u_sky.rgb;
   if(u_s.x>.01&&el>.13){ vec2 q=vec2(atan(d.x,-d.z),el)*vec2(70.,64.), i=floor(q), g=fract(q)-.5; float r=h21(i), st=step(.90,r)*smoothstep(.09,.0,length(g-(vec2(fract(r*31.),fract(r*57.))-.5)*.7)); c+=vec3(.9,.94,1.)*st*(.3+.7*fract(r*91.))*u_s.x*smoothstep(.17,.42,el)*(.8+.2*sin(u_t*2.+r*90.))*.42; }
   if(u_lit.w>0.)c=mix(c,scr(c,mix(vec3(.52,.60,.66),vec3(.80,.60,.50),smoothstep(-520.,560.,p.y))),u_lit.w);
@@ -173,36 +175,47 @@ const SNOW_VS = HEAD + `
 in vec2 a_pos; in vec4 i_a; out vec2 v_p; out float v_a;
 void main(){ vec3 b=vec3(16.,12.,20.), v=vec3(sin(u_t*.35+i_a.w*30.)*.5+u_t*.22,-u_t*(.55+i_a.w*.5),u_t*.05), w=mod(i_a.xyz*b+v-u_eye,b)-b*.5; float d=length(w); w+=u_eye; v_p=a_pos; v_a=smoothstep(.6,2.2,d)*(1.-smoothstep(6.,9.5,d)); w+=(u_right*a_pos.x+u_up*a_pos.y)*(.013+.015*i_a.w); gl_Position=u_vp*vec4(w,1.); }`;
 const SNOW_FS = HEAD + `in vec2 v_p; in float v_a; out vec4 o; uniform float u_fall; void main(){ float k=smoothstep(1.,.15,length(v_p))*v_a*u_fall; o=vec4((vec3(.80,.82,.94)*u_amb+vec3(.08,.07,.07))*k*.8,k*.6); }`;
-/* Дом 40×40. a_uv.z: 0 камень, 1 фасад, 2 снег, 3 тёмный металл, 4 буквы, 5 торец букв */
-const HOME_VS = HEAD + `in vec3 a_pos,a_nrm,a_uv; out vec3 v_w,v_n; out vec2 v_uv; flat out float v_m; uniform float u_grow; void main(){ vec3 p=a_pos; p.xy*=u_grow; v_w=p; v_n=a_nrm; v_uv=a_uv.xy; v_m=a_uv.z; gl_Position=u_vp*vec4(p,1.); }`;
-const HOME_FS = HEAD + TAIL + `in vec3 v_w,v_n; in vec2 v_uv; flat in float v_m; out vec4 o; uniform sampler2D u_face,u_sign,u_snow; uniform float u_home,u_on;
-float rc(vec2 p,vec4 r){ vec2 d=max(r.xy-p,p-r.zw); return 1.-smoothstep(-2.,1.,max(d.x,d.y)); }
-void main(){ vec3 c; float al=1., em=0.;
-  if(v_m>3.5){ vec2 uv=vec2(v_uv.x,1.-v_uv.y); float m=texture(u_sign,uv).r, aw=fwidth(m)*.8+.001; al=smoothstep(.45-aw,.45+aw,m); if(al<.02)discard; float in_=smoothstep(.5,1.,texture(u_sign,uv,2.5).r), cap=1.-texture(u_sign,uv-vec2(0.,.04)).r;
-    em=u_on; if(v_m>4.5)c=mix(vec3(.30,.27,.33)*u_amb,vec3(.86,.55,.34),u_on); else { c=mix(vec3(.60,.57,.64)*u_amb,mix(vec3(1.,.90,.74),vec3(1.,.975,.93),in_),u_on); c=mix(c,vec3(.74,.72,.82)*u_amb+vec3(.45,.36,.26)*u_on,smoothstep(.35,.8,cap)*.7*u_k.w); } }
-  else { float y=v_w.y; vec3 a=vec3(.56,.49,.53); float hot=0.; vec3 e=vec3(0.);
-    if(v_m>2.5)a=vec3(.17,.155,.19); else if(v_m>1.5)a=texture(u_snow,v_w.xz*.3).rgb*1.12;
-    else if(v_m>.5){ vec2 p=vec2(v_uv.x*1120.,(1.-v_uv.y)*376.); vec3 t=texture(u_face,vec2(v_uv.x,1.-v_uv.y),-.5).rgb; float j=p.y<135.?0.:p.y<255.?1.:2., i=clamp(floor((p.x-5.)/185.),0.,5.), mid=97.5+185.*i, hw=j<1.5?72.:82.; bool door=j>1.5&&i>1.5&&i<3.5;
-      vec4 r=door?vec4(408.,262.,727.,374.):vec4(mid-hw,j<.5?27.:j<1.5?144.:265.,mid+hw,j<.5?125.:j<1.5?245.:359.); hot=rc(p,r); float q=h21(vec2(i,j)+3.7), k=smoothstep(q*.86,q*.86+.12,u_home); if(j>1.5)k=max(k,min(1.,u_home*3.)); vec2 l=(p-r.xy)/(r.zw-r.xy);
-      vec3 glass=mix(vec3(.24,.27,.38),vec3(.12,.13,.19),l.y)*u_amb; glass*=1.-.55*step(.06,l.x)*step(l.x,.94)*(1.-smoothstep(.005,.012,abs(l.x-.5))); float beat=1.+.05*sin(u_t*2.1+i*2.7+j*4.1)*sin(u_t*.7+i*1.3); e=mix(glass,min(t*1.04*beat,1.),k); a=t; }
-    vec3 s=v_n.y>.5?vec3(1.):v_n.z>.5?vec3(.98):vec3(.72,.72,.84); c=a*u_amb*s; 
-    c=scr(c,a*vec3(1.,.62,.34)*(u_home*.30*exp(-y*.45)*step(.5,v_n.z)*step(v_m,1.5)*(1.-u_lit.w)+u_on*.42*smoothstep(${f1(HOME.h - .8)},${f1(HOME.h + .3)},y)*max(v_n.y,.3))); if(v_m>2.5)c=mix(c,vec3(.55,.36,.30),u_on*.28*smoothstep(${f1(HOME.h)},${f1(HOME.h + .9)},y)); c=mix(c,e,hot); em=hot*.8*min(1.,u_home*2.); }
-  o=vec4(done(c,v_w,em),al); }`;
-/* Дорога друга: две тонкие нити света и мягкое зарево на асфальте */
-const TRAIL_VS = HEAD + `in vec4 a_pos; in vec3 a_way; out vec2 v_s; flat out float v_id; out float v_far; void main(){ vec3 w=vec3(a_pos.x,.07,a_pos.y); float d=distance(w,u_eye), h=max(.34,d*.0105); w.xz+=a_pos.zw*a_way.y*h; v_s=vec2(a_way.x,a_way.y); v_far=d*.0105/.34; v_id=a_way.z; gl_Position=u_vp*vec4(w,1.); gl_Position.z-=.0012*gl_Position.w; }`;
-const TRAIL_FS = HEAD + `in vec2 v_s; in float v_far; flat in float v_id; out vec4 o; uniform float u_go[6];
-void main(){ int i=int(v_id+.5); float go=u_go[i], s=v_s.x; if(s>go)discard; float a=abs(v_s.y), two=1.-smoothstep(.55,1.25,v_far); float line=mix(exp(-a*a*42.),exp(-pow((a-.24)*13.,2.)),two), halo=exp(-a*a*4.6)*.30*(1.-min(1.,a*a)); float back=go-s, tail=.62+.38*exp(-back*.05), head=exp(-back*back*.5);
-  vec3 col=mix(vec3(1.,.62,.24),vec3(1.,.72,.38),mod(v_id,2.)); vec3 c=(mix(col,vec3(1.,.94,.80),line*.85)*line+col*halo)*tail+vec3(1.,.88,.66)*head*(line+halo*2.2); o=vec4(min(c,1.)*smoothstep(0.,1.2,s),0.); }`;
+/* Дом 40×40, грани и их номера смотрите в house.js. Картинка фасада натянута с той точки, откуда она снята: сверху дом без огней, снизу одни огни */
+const HOME_VS = HEAD + `in vec3 a_pos,a_nrm; in float a_kind; out vec3 v_w,v_n,v_p; out vec2 v_uv; flat out int v_m; uniform float u_grow,u_big;
+void main(){ vec3 p=a_pos; v_m=int(a_kind+.5); v_p=p; v_uv=vec2(0.);
+  if(v_m==4||v_m==5){ v_uv=(p.xz-vec2(${f1(frame.x0)},${f1(frame.z0)}))/vec2(${f1(frame.x1 - frame.x0)},${f1(frame.z1 - frame.z0)}); vec3 c=vec3(${f1((frame.x0 + frame.x1) / 2)},${f1(SIGN.deep)},${f1(SIGN.z)}); p=c+(p-c)*u_big; p.y-=(u_big-1.)*.4; p.z+=(u_big-1.)*.42; }      // издалека вывеска крупнее: её должно быть видно с другого конца проспекта
+  vec3 w=vec3(p.x*${f1(K)},p.z*${f1(K)},${f1(FRONT)}-p.y*${f1(K)}); w.xy*=u_grow; v_w=w; v_n=vec3(a_nrm.x,a_nrm.z,-a_nrm.y); gl_Position=u_vp*vec4(w,1.); }`;
+const HOME_FS = HEAD + TAIL + `in vec3 v_w,v_n,v_p; in vec2 v_uv; flat in int v_m; out vec4 o; uniform sampler2D u_face,u_sign,u_snow; uniform float u_home,u_on,u_big;
+void main(){ vec3 c, day=mix(vec3(1.),vec3(.76,.71,.82),u_k.y); float al=1., em=0., dusk=1.-u_lit.w;
+  if(v_m==4||v_m==5){ vec2 uv=vec2(v_uv.x,1.-v_uv.y); float m=texture(u_sign,uv).r, aw=fwidth(m)*.8+.001, th=mix(.36,.24,clamp(u_big-1.,0.,1.)); al=smoothstep(th-aw,th+aw,m); float leg=abs(uv.y-.5)-mix(.62,.2405,smoothstep(0.,.5,u_big-1.)); if(leg>0.)al=0.; if(al<.02)discard; float in_=smoothstep(.5,1.,texture(u_sign,uv,2.).r);
+    em=u_on; c=v_m==5?mix(vec3(.40,.37,.38)*u_amb,vec3(.80,.52,.32),u_on):mix(vec3(.66,.64,.66)*u_amb,mix(vec3(1.,.91,.76),vec3(1.,.98,.94),in_),u_on); }
+  else {
+    float k=min(1.,u_home*3.)*dusk; vec3 a;
+    if(v_m==1||v_m>5&&v_m<9){ float s=${f1(SHOOT.far)}/(${f1(SHOOT.far)}+v_p.y); vec2 b=vec2(v_p.x*s,${f1(SHOOT.eye)}+(v_p.z-${f1(SHOOT.eye)})*s);
+      if(v_m==1&&v_p.y>2.1&&v_p.z<8.9&&b.x>-7.04&&b.y>7.9)b.x=-14.08-b.x; if(v_m==1&&abs(v_p.y)<.05&&v_p.z<1.68&&abs(b.x)>2.5&&abs(b.x)<3.62)b.x=sign(b.x)*7.24-b.x;      // отпечатки свеса крыши на эркере и столбов на цоколе закрываем соседним камнем
+      vec2 q=vec2(.5+b.x/${f1(SHOOT.w)},(.5-(b.y-${f1(SHOOT.mid)})/${f1(SHOOT.h)})*.5);
+      a=texture(u_face,q,-.5).rgb; vec3 g=texture(u_face,q+vec2(0.,.5),-.5).rgb;
+      if(v_m==6){ k*=.45+.55*smoothstep(.35,.95,u_home); k*=1.+.035*sin(u_t*1.9+v_p.x*1.3)*sin(u_t*.8); em=.7*k; }                      // за стеклом светлеет, пока все съезжаются
+      if(v_m==7){ float i=floor((abs(v_p.x)-3.12)*5.208)+step(0.,v_p.x)*20., r=h11(i*7.3+2.), lamp=smoothstep(.55,.9,max(g.r,g.g)); g=mix(g,textureLod(u_face,q+vec2(0.,.5),4.5).rgb*.8,lamp*(1.-smoothstep(r*.8,r*.8+.16,u_home))); k*=mix(.62+.38*u_home,.90+.14*sin(u_t*(.9+r)+r*40.+v_p.z*1.7),lamp); em=.5*k; }      // лампочки загораются нитка за ниткой, тёплый свет на камне общий
+      if(v_m==8){ vec2 b=(v_p.xz-vec2(${f1(frame.x0)},${f1(frame.z0)}))/vec2(${f1(frame.x1 - frame.x0)},${f1(frame.z1 - frame.z0)}); b.y=1.-b.y; g=scr(g,vec3(1.,.70,.38)*(textureLod(u_sign,b,3.6).r*.55+textureLod(u_sign,b,5.2).r*.75)*clamp(2.-u_big,0.,1.)); k=u_on; em=.35*k; }      // ореол букв на камне
+      c=scr(a*u_amb*day,g*k); }
+    else {
+      a=v_m==2?texture(u_snow,v_w.xz*.3).rgb*vec3(1.26,1.30,1.14):v_m==3?vec3(.15,.25,.40):v_m==9?mix(vec3(.17,.30,.47),texture(u_snow,v_w.xz*.3).rgb*1.05,.45):v_m==10?vec3(.72,.64,.57):vec3(.60,.51,.42);
+      c=a*u_amb*day*(v_n.y>.4?1.:.74); c=scr(c,a*vec3(1.,.64,.36)*k*(v_m==10?.9:v_n.y>.4?.10+.34*exp(-pow2((length(v_p.xy)-2.)*.42)):.16)); }
+  }
+  o=vec4(done(c,v_w,max(em,.9*u_k.y)),al);
+  if(u_k.y>.01&&v_m!=4&&v_m!=5){ vec2 p=spot(v_w); float x=smoothstep(66.,90.,abs(p.x-1380.)), low=u_k.y*smoothstep(mix(716.,694.,x),mix(721.,708.,x),p.y); if(low>.01)o.rgb=mix(o.rgb,done(snap(p,v_w,0.,0.),v_w),low); }      // на первом экране низ дома закрывают деревья и фонари самого снимка
+}`;
+/* Дорога друга: две тонкие нити света и мягкое зарево на асфальте, в конце по ступеням к дверям */
+const TRAIL_VS = HEAD + `in vec4 a_pos; in vec3 a_way; out vec2 v_s; flat out float v_id; out float v_far,v_up; void main(){ vec3 w=vec3(a_pos.x,.07,a_pos.y); float d=distance(w,u_eye), h=max(.34,d*.0105); w.xz+=a_pos.zw*a_way.y*h; v_up=clamp((-95.2-w.z)/2.04,0.,1.); w.y+=v_up*1.115; v_s=vec2(a_way.x,a_way.y); v_far=d*.0105/.34; v_id=a_way.z; gl_Position=u_vp*vec4(w,1.); gl_Position.z-=.0012*gl_Position.w; }`;
+const TRAIL_FS = HEAD + `in vec2 v_s; in float v_far,v_up; flat in float v_id; out vec4 o; uniform float u_go[6];
+void main(){ int i=int(v_id+.5); float go=u_go[i], s=v_s.x; if(s>go)discard; float a=abs(v_s.y), two=1.-smoothstep(.55,1.25,v_far); float line=mix(exp(-a*a*42.),exp(-pow2((a-.24)*13.)),two), halo=exp(-a*a*4.6)*.30*(1.-min(1.,a*a)); float back=go-s, tail=.62+.38*exp(-back*.05), head=exp(-back*back*.5)*(1.-smoothstep(0.,.12,v_up));
+  vec3 col=mix(vec3(1.,.62,.24),vec3(1.,.72,.38),mod(v_id,2.)); vec3 c=(mix(col,vec3(1.,.94,.80),line*.85)*line+col*halo)*tail+vec3(1.,.88,.66)*head*(line+halo*2.2); o=vec4(min(c,1.)*smoothstep(0.,1.2,s)*(1.-.72*v_up)*mix(1.,smoothstep(0.,.9,back),smoothstep(0.,.04,v_up)),0.); }`;      // на ступенях конец следа тает
 
 /* ---------- сетки ---------- */
 function box(x0, x1, y0, y1, z0, z1, faces = 'xXYzZ') {              // грани: x левая, X правая, Y верх, y низ, z дальняя, Z ближняя
-  const p = [], n = [], uv = [], lo = [x0, y0, z0], hi = [x1, y1, z1];
+  const p = [], n = [], lo = [x0, y0, z0], hi = [x1, y1, z1];
   for (const f of faces) {
     const ax = 'xyz'.indexOf(f.toLowerCase()), s = f === f.toLowerCase() ? -1 : 1, u = ax === 0 ? 2 : 0, v = ax === 1 ? 2 : 1, q = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]];
     const cross = ax === 0 ? -1 : ax === 1 ? -1 : 1; if (cross * s < 0) q.reverse();
-    for (const [a, b] of q) { const c = [0, 0, 0], m = [0, 0, 0]; c[ax] = s > 0 ? hi[ax] : lo[ax]; c[u] = a ? hi[u] : lo[u]; c[v] = b ? hi[v] : lo[v]; m[ax] = s; p.push(...c); n.push(...m); uv.push(a, b); }
+    for (const [a, b] of q) { const c = [0, 0, 0], m = [0, 0, 0]; c[ax] = s > 0 ? hi[ax] : lo[ax]; c[u] = a ? hi[u] : lo[u]; c[v] = b ? hi[v] : lo[v]; m[ax] = s; p.push(...c); n.push(...m); }
   }
-  return { p, n, uv };
+  return { p, n };
 }
 function car(wheels = true) {
   const side = [[-.232, .026], [-.236, .112], [-.165, .126], [-.105, .175], [.040, .178], [.122, .125], [.214, .109], [.232, .026]], half = y => y > .15 ? .070 : .097, p = [], n = [];
@@ -216,17 +229,6 @@ function car(wheels = true) {
 const join = (...b) => ({ p: new Float32Array(b.flatMap(v => v.p)), n: new Float32Array(b.flatMap(v => v.n)) });
 const QUAD = new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), CARD = new Float32Array([-1, 0, 1, 0, 1, 1, -1, 0, 1, 1, -1, 1]);
 
-export const SIGN = { w: 9.4, h: 9.4 * 300 / 1140, y: HOME.h + .55, z: FRONT - .5 };   // вывеска вместе с полями картинки
-function homeMesh() {
-  const P = [], N = [], U = [], { x, w, h } = HOME, z0 = HOME.z - HOME.d / 2, z1 = FRONT, put = (b, m) => { P.push(...b.p); N.push(...b.n); for (let i = 0; i < b.uv.length; i += 2) U.push(b.uv[i], b.uv[i + 1], m); };
-  put(box(x - w / 2, x + w / 2, 0, h + .16, z0, z1, 'xXz'), 0); put(box(x - w / 2, x + w / 2, 0, h + .16, z0, z1, 'Z'), 1); put(box(x - w / 2 - .03, x + w / 2 + .03, h, h + .175, z0 - .03, z1 + .03, 'Y'), 2);
-  put(box(-1.56, 1.56, 1.03, 1.10, z1, z1 + .55, 'xXZ'), 3); put(box(-1.56, 1.56, 1.03, 1.13, z1, z1 + .55, 'Y'), 2); for (const s of [-1.5, 1.5]) put(box(s - .03, s + .03, 0, 1.04, z1 + .48, z1 + .54), 3);
-  const { w: sw, h: sh, y, z } = SIGN;                              // каркас вывески
-  for (let i = 0; i <= 8; i++) { const a = -sw * .44 + sw * .88 * i / 8; put(box(a - .022, a + .022, h + .1, y + sh * .84, z - .42, z - .37), 3); put(box(a - .02, a + .02, h + .1, h + .19, z - .9, z - .37), 3); }
-  for (const k of [.2, .5, .8]) put(box(-sw * .46, sw * .46, y + sh * k - .02, y + sh * k + .02, z - .42, z - .37), 3);
-  for (let i = 0; i < 5; i++) put(box(-sw / 2, sw / 2, y, y + sh, z - .06 * i, z - .06 * i, 'Z'), i ? 5 : 4);      // спереди назад: закрытое не рисуется дважды
-  return { p: new Float32Array(P), n: new Float32Array(N), u: new Float32Array(U) };
-}
 /* Ряды балконов на картинке стены: лицо от и до, бок от стены к лицу (доли ширины), верх и низ (доли высоты) */
 const STACKS = [
   [[.029, .112, .001, .029], [.272, .362, .241, .272], [.533, .614, .490, .533], [.788, .876, .739, .788]].map(v => [...v, .062, 1]),
@@ -257,14 +259,6 @@ function boxes(town) {
 const EDGES = [-14, -32, -52, -76, -108, -190, -1e4];
 function bands(list, z, make) { return EDGES.map((e, i) => { const l = list.filter(v => z(v) >= e && (!i || z(v) < EDGES[i - 1])); return l.length ? { far: Math.min(...l.map(z)), n: l.length, m: make(l) } : null; }).filter(Boolean); }
 
-// Картинки. Понимает ли браузер AVIF, узнаём по картинке в одну точку, без лишней загрузки
-const DOT = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAHgAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAJm1kYXQSAAoIGAAGiAhoNCAyEBlHh4Yhh5555oAAAJBAzeg=';
-const load = async (src, first) => { const i = new Image(); i.fetchPriority = first ? 'high' : 'low'; i.src = src; await i.decode(); return i; };
-const pictures = {}; let format = null;
-const picture = (name, first) => pictures[name] ||= (async () => {
-  const type = await (format ||= load(DOT).then(() => 'avif', () => 'webp'));
-  try { return await load(`img/${name}.${type}`, first); } catch { return load(`img/${name}.${type === 'avif' ? 'webp' : 'avif'}`, first); }
-})().catch(e => { delete pictures[name]; throw e; });
 const SHOT = { tall: ['town-tall', [756, -668, 1 / 1240, 1 / 2204]], wide: ['town-wide', [0, 0, 1 / 2752, 1 / 1536]] };
 
 export function createCity(canvas, { winter = 1, fest = 1 } = {}) {
@@ -280,7 +274,7 @@ export function createCity(canvas, { winter = 1, fest = 1 } = {}) {
     const my = ++round, early = Promise.all([SHOT[kind][0], 'dome', 'snow', 'face'].map(n => picture(n, true))), other = Promise.all(['walls', 'ends', 'lit', 'ave', 'plaza', 'trees'].map(n => picture(n))); done = false; other.catch(() => {});
     const [house, ground, tree, post, body, run, glow, sky, snow, home, trail] = await programs(gl, [[HOUSE_VS, HOUSE_FS], [GROUND_VS, GROUND_FS], [TREE_VS, TREE_FS], [POST_VS, POST_FS], [BODY_VS, BODY_FS], [RUN_VS, RUN_FS], [GLOW_VS, GLOW_FS], [SKY_VS, SKY_FS], [SNOW_VS, SNOW_FS], [HOME_VS, HOME_FS], [TRAIL_VS, TRAIL_FS]]);
     const flat = (l, fn) => new Float32Array(l.flatMap(fn)), inst = (data, size) => ({ data, size, divisor: 1 }), geo = (data, size) => ({ data, size });
-    const unit = join(box(-.5, .5, 0, 1, -.5, .5, 'xXYZ')), own = homeMesh();      // дальней грани не видно никогда: смотрим всегда к горам
+    const unit = join(box(-.5, .5, 0, 1, -.5, .5, 'xXYZ')), own = houseMesh();      // дальней грани не видно никогда: смотрим всегда к горам
     const houses = bands(boxes(town), v => v.z, l => mesh(gl, house, { a_pos: geo(unit.p, 3), a_nrm: geo(unit.n, 3), i_a: inst(flat(l, v => v.v[0]), 4), i_b: inst(flat(l, v => v.v[1]), 4), i_c: inst(flat(l, v => v.v[2]), 4), i_d: inst(flat(l, v => v.v[3]), 4) }));
     const floor = mesh(gl, ground, { a_pos: geo(new Float32Array([-400, 30, 400, 30, 400, -640, -400, 30, 400, -640, -400, -640]), 2) });
     const trees = bands([...town.avenue, ...town.trees].sort((a, b) => a[1] - b[1]), v => v[1], l => mesh(gl, tree, { a_pos: geo(CARD, 2), i_a: inst(flat(l, t => t), 4) })).reverse();      // дальние первыми
@@ -289,14 +283,14 @@ export function createCity(canvas, { winter = 1, fest = 1 } = {}) {
     const HUE = [[1, .70, .38], [1, .80, .55], [1, .62, .30], [.92, .95, 1], [1, .74, .46], [1, .66, .36]], far = mesh(gl, glow, { a_pos: geo(QUAD, 2), i_a: inst(flat(town.sparks, v => [v[0], v[1], v[2], .05]), 4), i_c: inst(flat(town.sparks, v => [...HUE[Math.floor(v[4] * 6)], 2 + .85 * v[3]]), 4) });
     const beads = bands(town.bulbs, v => v[2], l => mesh(gl, glow, { a_pos: geo(QUAD, 2), i_a: inst(flat(l, v => [v[0], v[1], v[2], .030]), 4), i_c: inst(flat(l, v => [1, .58 + .12 * v[4], .16 + .12 * v[4], 2 + v[3]]), 4) }));
     const spots = 12, lit = new Float32Array(spots * 4), where = new Float32Array(spots * 4);
-    friends.forEach((f, i) => { where.set([f.x, f.y, f.z + .06, .80], i * 4); }); for (let i = 0; i < 5; i++) where.set([-SIGN.w * .36 + SIGN.w * .18 * i, SIGN.y + SIGN.h * .5, SIGN.z - .1, 3.1], (6 + i) * 4); where.set([0, .6, FRONT + .5, 2.6], 11 * 4);
-    const marks = mesh(gl, glow, { a_pos: geo(QUAD, 2), i_a: inst(where, 4), i_c: { data: lit, size: 4, divisor: 1, dynamic: true } });
+    friends.forEach((f, i) => { where.set([f.x, f.y, f.z + .06, .80], i * 4); }); where.set([0, 2.1, FRONT + .3, 2.5], 11 * 4);
+    const marks = mesh(gl, glow, { a_pos: geo(QUAD, 2), i_a: { data: where, size: 4, divisor: 1, dynamic: true }, i_c: { data: lit, size: 4, divisor: 1, dynamic: true } });
     const cars4 = flat(town.cars, c => c.slice(0, 4)), cars3 = flat(town.cars, c => c.slice(4));
     const runs = mesh(gl, run, { a_pos: geo(QUAD, 2), i_a: inst(cars4, 4), i_b: inst(cars3, 3) });
     const auto = join(car()), bodies = mesh(gl, body, { a_pos: geo(auto.p, 3), a_nrm: geo(auto.n, 3), i_a: inst(cars4, 4), i_b: inst(cars3, 3) }), plain = join(car(false)), parked = bands(town.parked.filter(c => Math.abs(c[0]) < 36 && c[1] > -112), v => v[1], l => mesh(gl, body, { a_pos: geo(plain.p, 3), a_nrm: geo(plain.n, 3), i_a: inst(flat(l, c => c.slice(0, 4)), 4), i_b: inst(flat(l, c => c.slice(4)), 3) }));
     const dome = mesh(gl, sky, { a_pos: geo(new Float32Array([-1, -1, 3, -1, -1, 3]), 2) });
     const flakes = mesh(gl, snow, { a_pos: geo(QUAD, 2), i_a: inst(new Float32Array(2400).map((_, i) => (Math.sin(i * 127.1 + 311.7) * 43758.5453 % 1 + 1) % 1), 4) });
-    const nest = mesh(gl, home, { a_pos: geo(own.p, 3), a_nrm: geo(own.n, 3), a_uv: geo(own.u, 3) });
+    const nest = mesh(gl, home, { a_pos: geo(own.p, 3), a_nrm: geo(own.n, 3), a_kind: geo(own.m, 1) });
     const line = ribbon(ways), tracks = mesh(gl, trail, { a_pos: geo(line.p, 4), a_way: geo(line.s, 3) });
 
     const ask = gl.getExtension('EXT_texture_filter_anisotropic'), T2 = gl.TEXTURE_2D, TA = gl.TEXTURE_2D_ARRAY;
@@ -309,7 +303,7 @@ export function createCity(canvas, { winter = 1, fest = 1 } = {}) {
     const rest = () => idle(gl, 250), [shot, domeP, snowP, faceP] = await early;                       // отдаём видеокарте по одной, с передышкой: страница в это время листается
     tex(0, T2, rgb(shot), { s: gl.MIRRORED_REPEAT, t: gl.MIRRORED_REPEAT }); let have = kind; await rest();
     tex(7, T2, rgb(domeP), { s: gl.MIRRORED_REPEAT }); tex(5, T2, rgb(snowP), { s: gl.REPEAT, t: gl.REPEAT }); await rest();
-    const [land, paths] = around(town); tex(8, T2, rgb(land)); tex(9, T2, one(paths)); tex(12, T2, rgb(faceP), { sharp: 4 }); tex(13, T2, one(sign())); await rest();
+    const [land, paths] = around(town); tex(8, T2, rgb(land)); tex(9, T2, one(paths)); tex(12, T2, rgb(faceP), { sharp: 4 }); tex(13, T2, one(signPic())); await rest();
     const late = async () => {
       const [wallsP, endsP, litP, aveP, plazaP, treesP] = await other, stale = () => my !== round || gl.isContextLost(); if (stale()) return false;
       const N = 1024, cut = (src, x, y, w, h) => { const [c, g] = sheet(N, N); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, w, h, 0, 0, N, N); return c; }, u = wallsP.naturalWidth / 2;
@@ -338,7 +332,8 @@ export function createCity(canvas, { winter = 1, fest = 1 } = {}) {
         gl.uniformMatrix4fv(u.u_vp, false, cam.vp); gl.uniform3fv(u.u_eye, cam.eye); gl.uniform1f(u.u_t, s.t); gl.uniform1f(u.u_wave, s.wave ?? 999); gl.uniform3fv(u.u_haze, m.haze); gl.uniform3fv(u.u_amb, m.amb);
         gl.uniform4f(u.u_lit, m.lamp, m.win, m.gain, m.dawn); gl.uniform4f(u.u_k, m.thick, shot, m.side, winter); gl.uniform1f(u.u_px, cam.px); gl.uniform1f(u.u_flow, (s.flow ?? 0) * (s.cars ?? 1)); gl.uniform1f(u.u_soft, .52 * Math.min(1, Math.max(0, (cam.eye[1] - 3) / 9))); gl.uniform4fv(u.u_pic, SHOT[have][1]); gl.uniform3fv(u.u_right, cam.right); gl.uniform3fv(u.u_up, cam.up); gl.uniform1f(u.u_home, inside); gl.uniform1f(u.u_on, on); gl.uniform1f(u.u_cars, s.cars ?? 1);
       }
-      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.useProgram(home.p); gl.uniform1f(home.u.u_grow, s.grow ?? 1); nest.draw();
+      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); const grow = s.grow ?? 1, off = Math.hypot(cam.eye[0], cam.eye[1] - 4, cam.eye[2] - FRONT), big = 1 + 2.4 * ease(clamp((off - 30) / 62));
+      gl.useProgram(home.p); gl.uniform1f(home.u.u_grow, grow); gl.uniform1f(home.u.u_big, big); nest.draw();
       if (shot < .99) { gl.useProgram(post.p); see(posts); gl.useProgram(body.p); gl.uniform1f(body.u.u_still, 0); bodies.draw(town.cars.length); gl.uniform1f(body.u.u_still, 1); see(parked); }
       gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.useProgram(house.p); see(houses);
       gl.disable(gl.CULL_FACE); gl.useProgram(ground.p); floor.draw();
@@ -348,7 +343,7 @@ export function createCity(canvas, { winter = 1, fest = 1 } = {}) {
       if (s.go) { s.go.forEach((k, i) => { go[i] = k * ways[i].length; }); gl.useProgram(trail.p); gl.uniform1fv(trail.u.u_go, go); tracks.draw(); }
       if (shot < .99) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(tree.p); gl.uniform1f(tree.u.u_fest, fest ? 1 : 0); see(trees); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE); }
       gl.useProgram(glow.p); if (m.lamp > .01 && shot < .99) { lamps.draw(town.lamps.length + town.doors.length); far.draw(town.sparks.length); if (fest) see(beads); }
-      for (let i = 0; i < 6; i++) { const k = s.friends ? s.friends[i] : 0; lit.set([1, .74, .42, -k * 1.5], i * 4); } for (let i = 6; i < 11; i++) lit.set([1, .60, .48, -on * .30], i * 4); lit.set([1, .62, .32, -inside * .34 * (1 - m.dawn)], 44); marks.update('i_c', lit); marks.draw(spots);
+      for (let i = 0; i < 6; i++) { const k = s.friends ? s.friends[i] : 0; lit.set([1, .74, .42, -k * 1.5], i * 4); } for (let i = 6; i < 11; i++) { lit.set([1, .66, .42, -on * .35 / Math.sqrt(big)], i * 4); where.set([(i - 8) * .66 * big * K * grow, (SIGN.z + (big - 1) * .42) * K * grow, FRONT + (1.6 + big * .4) * K, .82 * big], i * 4); } marks.update('i_a', where); lit.set([1, .62, .32, -inside * .34 * (1 - m.dawn)], 44); marks.update('i_c', lit); marks.draw(spots);
       if (winter) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(snow.p); gl.uniform1f(snow.u.u_fall, s.fall ?? 1); flakes.draw(600); }
       gl.depthMask(true);
       return true;
@@ -410,5 +405,3 @@ function around(town) {
   }
   return [c, p];
 }
-// Вывеска: белая буква на чёрном
-function sign() { const [c, x] = sheet(1140, 300), k = 1040 / MARK.w; x.fillStyle = '#000'; x.fillRect(0, 0, 1140, 300); x.translate(50, 24); x.scale(k, k); x.fillStyle = '#fff'; x.fill(new Path2D(MARK.d)); return c; }

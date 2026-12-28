@@ -94,3 +94,13 @@ export function curve(ts, vs) {
     return (2 * b - 3 * a + 1) * vs[i] + (b - 2 * a + k) * h[i] * m[i] + (3 * a - 2 * b) * vs[i + 1] + (b - a) * h[i] * m[i + 1];
   };
 }
+
+/* ---------- картинки ---------- */
+// Понимает ли браузер AVIF, узнаём по картинке в одну точку, без лишней загрузки
+const DOT = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAHgAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAJm1kYXQSAAoIGAAGiAhoNCAyEBlHh4Yhh5555oAAAJBAzeg=';
+const load = async (src, first) => { const i = new Image(); i.fetchPriority = first ? 'high' : 'low'; i.src = src; await i.decode(); return i; };
+const pictures = {}; let format = null;
+export const picture = (name, first) => pictures[name] ||= (async () => {
+  const type = await (format ||= load(DOT).then(() => 'avif', () => 'webp'));
+  try { return await load(`img/${name}.${type}`, first); } catch { return load(`img/${name}.${type === 'avif' ? 'webp' : 'avif'}`, first); }
+})().catch(e => { delete pictures[name]; throw e; });
