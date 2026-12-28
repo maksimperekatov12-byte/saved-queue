@@ -2,7 +2,7 @@
 // с реалистичных картинок (папка art/real). «Снимок» ниже: картинка города img/town-…, на первом экране она натянута прямо на дома.
 import { Surface, programs, pacer, mesh, idle, M4 } from './gl.js';
 import { plan, route, friends, scale, FRONT, END, CROSS, ALONG, FRONTS } from './town.js';
-import { smooth as ease, clamp, picture } from './core.js';
+import { clamp, picture } from './core.js';
 import { WALLS } from './walls.js';
 import { K, SHOOT, SIGN, frame, houseMesh, signPic } from './house.js';
 
