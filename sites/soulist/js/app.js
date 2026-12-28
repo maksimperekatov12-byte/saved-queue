@@ -42,18 +42,18 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-book]');
   if (b) booking.open({ place: b.dataset.place, occasion: b.dataset.occasion, pick: b.dataset.pick }, b);
 });
+// Прямая ссылка на бронь: адрес сайта и #bron на конце. Годится для Instagram и карточек на картах
+const byLink = () => { if (location.hash === '#bron') { history.replaceState(history.state, '', location.pathname + location.search); booking.open({}, null); } };
+byLink(); addEventListener('hashchange', byLink);
 
 /* ---------- слова и свет ---------- */
-const wordEl = $('#word'), sr = document.createElement('span'), ink = document.createElement('span');
-sr.className = 'sr'; sr.textContent = 'Солист, караоке в\u00a0Бишкеке';
-ink.className = 'ink'; ink.setAttribute('aria-hidden', 'true');
-for (const c of wordEl.textContent) { const l = document.createElement('span'); l.className = 'lt'; l.textContent = c; ink.append(l); }
-wordEl.replaceChildren(sr, ink);
+const wordEl = $('#word'), ink = $('.ink', wordEl);
+ink.replaceChildren(...[...ink.textContent].map(c => { const l = document.createElement('span'); l.className = 'lt'; l.textContent = c; return l; }));
 const word = new Lit(ink, { r: .44 });
 const letters = $$('.lit-base .lt', ink).map(el => {
   const hot = document.createElement('span');
-  hot.className = 'hot'; hot.textContent = el.textContent; el.append(hot);
-  return { el, hot, text: hot.textContent, warm: 0 };
+  const text = el.textContent; hot.className = 'hot'; hot.dataset.c = text; el.append(hot);
+  return { el, hot, text, warm: 0 };
 });
 const HOT = 8, hot = new Float32Array(HOT);          // насколько буквы вдоль слова ещё тёплые после луча
 const you = $('.you'), about = $('.about'), under = $('.under'), hero = $('.hero'), topline = $('.top'), mark = $('.mark');

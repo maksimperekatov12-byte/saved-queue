@@ -10,7 +10,7 @@ export const venue = {
   whatsapp: '996700404040',
   instagram: { label: '@40x40', url: 'https://www.instagram.com/40x40/', direct: 'https://ig.me/m/40x40' },
   address: 'ул.\u00a0Сухэ-Батора, 3/3',
-  map: 'https://2gis.kg/bishkek/search/' + encodeURIComponent('40х40 караоке Сухэ-Батора 3/3'),
+  map: 'https://2gis.kg/bishkek/firm/70000001020156270',
   hours: 'Каждый день 18:00–06:00',
   bookingUntil: '22:00',
   entry: 'Вход с 21 года, без спортивной одежды.',

@@ -153,6 +153,8 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 .laws__list li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:20px;width:7px;height:7px;margin-left:-3.5px;background:currentColor;box-shadow:0 -11px currentColor,0 11px currentColor}
 .laws__list h3{font:900 clamp(38px,10.6vw,72px)/1 Flare,sans-serif}
 .laws__list p{margin:8px auto 0;max-width:21em;font-size:clamp(20px,1.8vw,25px);line-height:1.32;font-weight:600;text-wrap:balance}
+.laws__more{padding:0 var(--pad) clamp(34px,5vw,76px);font-size:clamp(20px,1.8vw,25px);line-height:1.4;font-weight:600}
+.laws__more a{display:inline-block;padding:10px 0;font-weight:700;text-decoration-thickness:2px;text-underline-offset:6px}
 
 /* ---------- конец ---------- */
 .fin__in{display:grid;grid-template-rows:auto minmax(240px,1fr) auto auto;justify-items:center;min-height:100vh;min-height:100svh;padding:max(26px,env(safe-area-inset-top)) var(--pad) calc(var(--bar) + var(--safe) + 22px)}

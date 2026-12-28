@@ -5,7 +5,14 @@ function getGL(canvas, opts = {}) {
   try {
     gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance', ...opts });
   } catch { gl = null; }
-  return gl;
+  return gl && !byHand(gl) ? gl : null;
+}
+// Видеокарты нет, рисует процессор: анимация шла бы рывками. Тогда остаётся спокойная версия страницы.
+function byHand(gl) {
+  let name = String(gl.getParameter(gl.RENDERER));
+  const info = /webkit/i.test(name) && gl.getExtension('WEBGL_debug_renderer_info');
+  if (info) name = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 }
 
 // Все программы собираются разом и в стороне: страница в это время живёт, а мы заглядываем между кадрами, готово ли.

@@ -84,3 +84,6 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-book]'); if (!b) return; e.preventDefault();
   booking.open({ place: b.dataset.place, date: b.dataset.date, santa: b.dataset.santa }, b);
 });
+// Прямая ссылка на бронь: адрес сайта и #bron на конце. Годится для Instagram и карточек на картах
+const byLink = () => { if (location.hash === '#bron') { history.replaceState(history.state, '', location.pathname + location.search); booking.open({}, null); } };
+byLink(); addEventListener('hashchange', byLink);

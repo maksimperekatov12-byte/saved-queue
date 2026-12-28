@@ -81,6 +81,7 @@ html:not(.fest) .flake { display: none; }
 .notice dt { font-size: 34px; font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
 .notice dd { margin-top: 3px; line-height: 1.32; }
 .ask { padding-top: 14px; border-top: 1.5px solid var(--ink); }
+.ask-more { margin-top: 10px; } .ask-more a { display: inline-block; padding: 6px 0; font-weight: 500; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 html:not(.js) .notice { margin-bottom: 40px; }
 .strips { position: absolute; left: 0; right: 0; top: 100%; display: flex; height: 158px; }
 .strips a { flex: 1; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; text-decoration: none; white-space: nowrap; font-weight: 500; font-size: 21px; font-feature-settings: 'tnum'; background: linear-gradient(#F1EEE6, #FAF8F3 24%, #F1EEE5); box-shadow: inset 1px 0 0 rgb(20 34 58 / .32), 0 12px 20px rgb(8 15 30 / .32); transform-origin: 50% 0; }

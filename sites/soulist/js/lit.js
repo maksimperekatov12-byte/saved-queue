@@ -1,6 +1,14 @@
 // Слова, которые зажигает луч. Снизу лежит обычный читаемый текст, сверху его светлая копия
 // в мягком круглом окне. Окно едет за лучом, копия внутри едет обратно: меняются только transform и opacity.
 
+// Текст копии рисуют стили из data-c: иначе поисковики прочтут каждое слово дважды
+export function ghost(el) {
+  for (const n of [...el.childNodes]) {
+    if (n.nodeType === 1) ghost(n);
+    else if (n.nodeType === 3) { const s = document.createElement('span'); s.dataset.c = n.data; n.replaceWith(s); }
+  }
+}
+
 export class Lit {
   // r: радиус света в долях ширины слова; sy: если слово вытянуто по вертикали, круг остаётся кругом
   constructor(el, { r = .5, sy = 1, min = 0 } = {}) {
@@ -16,6 +24,7 @@ export class Lit {
     this.inn.className = 'lit-in';
     this.inn.append(...[...base.childNodes].map(n => n.cloneNode(true)));
     this.inn.querySelectorAll?.('.sr').forEach(n => n.remove());
+    ghost(this.inn);
     this.win.append(this.inn);
     el.append(base, this.win);
     el.classList.add('lit');

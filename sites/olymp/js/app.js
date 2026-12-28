@@ -114,6 +114,9 @@ document.addEventListener('click', e => {
 });
 
 restoreBooking();
+// Прямая ссылка на бронь: адрес сайта и #bron на конце. Годится для Instagram и карточек на картах
+const byLink = () => { if (location.hash === '#bron') { history.replaceState(history.state, '', location.pathname + location.search); openBooking({}, null); } };
+byLink(); addEventListener('hashchange', byLink);
 
 /* ---------- тарелка ---------- */
 const canvas = $('.scene'), actEl = $('.act'), finEl = $('.last');
@@ -137,7 +140,7 @@ const bitmap = b => createImageBitmap(b).catch(() => { const im = new Image(); i
 const painting = () => fetch(matchMedia('(min-width: 900px)').matches ? 'img/paint.webp' : 'img/paint-s.webp').then(r => { if (!r.ok) throw Error('роспись ' + r.status); return r.blob(); }).then(bitmap);
 const threeD = opts => import('./plate.js').then(m => m.createPlate(canvas, { ...opts, paint: painting })).then(async made => { made?.size(view.w, view.h, view.dpr); return made && await made.ready ? made : null; });
 // Плоская тарелка: без WebGL и без движения
-const flat = () => $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = '<img class="flat" src="img/plate.webp" width="900" height="900" alt="">'; });
+const flat = () => $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = '<img class="flat" src="img/plate.webp" srcset="img/plate-s.webp 600w, img/plate.webp 900w" sizes="(max-width: 899px) 80vw, 45vw" width="900" height="900" alt="">'; });
 function sizeCanvas(w, h) { plate?.size(w, h, view.dpr); }
 function rel(el, stage) { const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height, top: r.top - s.top }; }
 // Видеокарта отобрала контекст и не вернула: ставим готовую картинку, вернула: убираем

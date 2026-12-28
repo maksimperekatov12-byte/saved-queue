@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://40x40-karaoke.vercel.app/sitemap.xml

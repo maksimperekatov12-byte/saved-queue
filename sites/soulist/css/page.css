@@ -62,6 +62,7 @@ h1:focus, h3:focus { outline: none; }
 .lit-in { text-shadow: 0 0 .22em rgba(255, 196, 170, .2); }
 .num .lit-in { text-shadow: none; }
 .word .lit-base .lt { text-shadow: .012em .02em .05em rgba(20, 0, 8, .55); }
+[data-c]::before { content: attr(data-c); }
 .hot { position: absolute; left: 0; top: 0; color: var(--cream); opacity: 0; text-shadow: .02em .035em .06em rgba(20, 0, 8, .6); }
 .under { position: absolute; left: var(--side); right: var(--side); bottom: calc(104px + env(safe-area-inset-bottom)); }
 .you { font-size: min(11.6vw, 4rem); text-align: right; white-space: nowrap; }
