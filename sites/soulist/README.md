@@ -9,7 +9,7 @@
 - Телефоны, адрес, Instagram, WhatsApp, цены, дата цен, скидки, кабинки: `js/venue.js`.
 - Часы работы и статус «Открыто»: `js/night.js`.
 - Слова брони и текст готового сообщения: `js/booking.js` и `js/request.js`.
-- Картинка для ссылок в мессенджерах: `img/share.jpg`, значок на экране телефона: `img/touch.png`. Сайт открыт по адресу https://soulist-karaoke.vercel.app. Если поменяете адрес, замените `soulist-karaoke.vercel.app` во всех файлах сайта: `index.html`, `voprosy/index.html`, `robots.txt`, `sitemap.xml`, `llms.txt`.
+- Картинка для ссылок в мессенджерах: `img/share.jpg`, значок на экране телефона: `img/touch.png`. Адрес сайта https://soulist.kg. Если поменяете адрес, замените `soulist.kg` во всех файлах сайта: `index.html`, `voprosy/index.html`, `robots.txt`, `sitemap.xml`, `llms.txt`.
 - Все тексты страницы: `index.html`. Телефоны, адрес, цены и часы продублированы там же для браузеров без скриптов, меняйте их в двух местах.
 - Афиши кабинок: рисунки и цвет света в `js/posters.js`, порядок совпадает со списком в `index.html`.
 - Цвета страницы: первые строки `css/page.css`. Цвет бархата и луча: `VELVET` и `BEAM` в начале `js/app.js`.
@@ -26,6 +26,7 @@
 ## Как разместить
 
 Скопируйте папку целиком на любой хостинг статических файлов и откройте `index.html` через http или https.
+На Cloudflare Pages: Root directory `sites/soulist`, Build command `rm -rf README.md vercel.json .vercelignore`. Заголовки берутся из `_headers`, переходы со старых адресов `/ru`, `/en`, `/ky` из `_redirects`.
 С диска двойным щелчком сайт не откроется полностью: браузер не загружает модули из файла.
 Проверить у себя: `python3 -m http.server` в этой папке, затем `http://localhost:8000`.
 

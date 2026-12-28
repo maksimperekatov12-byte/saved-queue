@@ -30,6 +30,6 @@
 
 ## Страницы
 
-- [Главная](https://soulist-karaoke.vercel.app/): кабинки, день рождения, правила, бронь
-- [Вопросы и ответы](https://soulist-karaoke.vercel.app/voprosy/): цены, скидки, предоплата, часы, вход
-- [Форма брони](https://soulist-karaoke.vercel.app/#bron): собирает готовое сообщение для WhatsApp или Instagram
+- [Главная](https://soulist.kg/): кабинки, день рождения, правила, бронь
+- [Вопросы и ответы](https://soulist.kg/voprosy/): цены, скидки, предоплата, часы, вход
+- [Форма брони](https://soulist.kg/#bron): собирает готовое сообщение для WhatsApp или Instagram
