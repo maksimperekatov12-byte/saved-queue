@@ -8,6 +8,7 @@
 
 - Адрес: ул. Жусупа Абдрахманова, 177, Бишкек, Кыргызстан
 - Телефоны: +996 990 998 998, +996 702 998 998
+- WhatsApp: https://wa.me/996702998998
 - Instagram: https://www.instagram.com/soulist_bishkek/
 - Часы: каждый день с 18:00 до 06:00. Часы на 31 декабря и 1 января уточнять по телефону
 
@@ -31,4 +32,4 @@
 
 - [Главная](https://soulist-karaoke.vercel.app/): кабинки, день рождения, правила, бронь
 - [Вопросы и ответы](https://soulist-karaoke.vercel.app/voprosy/): цены, скидки, предоплата, часы, вход
-- [Форма брони](https://soulist-karaoke.vercel.app/#bron): собирает готовое сообщение для Instagram
+- [Форма брони](https://soulist-karaoke.vercel.app/#bron): собирает готовое сообщение для WhatsApp или Instagram
