@@ -6,9 +6,11 @@ import cv2, numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.normpath(D+'/../../..')+'/'; S = D+'/out/'; BEFORE = open(D+'/before').read().strip()
 import io, subprocess
 JOBS = [('town-wide', 2560, 1429, 1), ('town-tall', 1240, 2204, 1), ('house-wide', 2560, 1429, 1), ('house-tall', 1230, 2630, 1), ('dawn-wide', 1920, 1074, 0), ('dawn-tall', 1000, 1777, 0)]
-def square(a, x, y, s):                                 # квадрат из снимка; за краем снимок продолжается отражением и чем дальше, тем сильнее размыт
+def square(a, x, y, s, lean=None):                      # квадрат из снимка; за краем снимок продолжается отражением и чем дальше, тем сильнее размыт
     w = a.shape[1]; p = w//4; b = cv2.copyMakeBorder(a, p, p, p, p, cv2.BORDER_REFLECT_101).astype(np.float32); far = cv2.distanceTransform(np.pad(np.zeros(a.shape[:2], np.uint8), p, constant_values=1), cv2.DIST_L2, 5)[..., None]/w
-    for d in (.004, .012, .03): b = b+(cv2.GaussianBlur(b, (0, 0), w*d)-b)*np.clip(far/(d*2.4), 0, 1)
+    if lean:                                            # левый край: полоска у самого края растянута вдвое, и линии потолка идут дальше прямо. Наклон, на какой высоте он такой и где линии ровные (доли ширины)
+        k, top, flat = lean; Y, X = np.mgrid[0:b.shape[0], 0:p].astype(np.float32); b[:, :p] = cv2.remap(b, p+(p-X)*.5, Y+1.5*k*(flat*w-(Y-p))/((flat-top)*w)*(p-X), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
+    for d in (.004, .012) if lean else (.004, .012, .03): b = b+(cv2.GaussianBlur(b, (0, 0), w*d)-b)*np.clip(far/(d*(6 if lean else 2.4)), 0, 1)
     x, y, s = p+round(x*w), p+round(y*w), round(s*w); return Image.fromarray(cv2.resize(np.clip(b[y:y+s, x:x+s], 0, 255).astype(np.uint8), (900, 900), interpolation=cv2.INTER_AREA if s > 900 else cv2.INTER_CUBIC)[..., ::-1].copy())
 def was(p): return int(subprocess.run(['git', '-C', R, 'cat-file', '-s', BEFORE+':./'+p], capture_output=True, text=True, check=True).stdout)
 def fit(im, kind, goal, qs):                            # качество подбираем так, чтобы картинка весила как прежняя
@@ -29,10 +31,10 @@ if __name__ == '__main__':
     with ThreadPoolExecutor(4) as ex:
         for r in ex.map(one, [j for j in JOBS if len(sys.argv) < 2 or j[0] in sys.argv[1:]]): print(*r)
     if len(sys.argv) < 2 or 'face' in sys.argv: im = Image.open(S+'face.png').convert('RGB'); im.save(R+'img/face.webp', quality=82, method=6); im.save(R+'img/face.avif', quality=50, speed=3, subsampling='4:2:0'); print('face', im.size)
-    for n, src, x, y, s in (('hall', 'lyudi-zal', -.05, 0, .84), ('cabin', 'lyudi-kabinka', -.15, -.15, 1.15)):      # люди за окнами: какой квадрат снимка берём (левый край, верх, сторона в долях ширины снимка)
+    for n, src, x, y, s, lean in (('hall', 'lyudi-zal', -.05, 0, .84, None), ('cabin', 'lyudi-kabinka', -.15, -.15, 1.15, (.16, .29, .55))):      # люди за окнами: какой квадрат снимка берём (левый край, верх, сторона в долях ширины снимка)
         if len(sys.argv) > 1 and n not in sys.argv: continue
         a = cv2.imread(R+f'art/real/{src}.jpg'); w = a.shape[1]
         if n == 'cabin': m = np.zeros(a.shape[:2], np.uint8); m[round(.925*w):, :round(.05*w)] = 255; a = cv2.inpaint(a, m, 7, cv2.INPAINT_TELEA)      # убираем коробку салфеток в углу
-        sq = square(a, x, y, s); sq.save(R+f'img/{n}.webp', quality=74, method=6); sq.save(R+f'img/{n}.avif', quality=52, speed=3, subsampling='4:2:0'); print(n, *[os.path.getsize(R+f'img/{n}.{e}')//1024 for e in ('webp', 'avif')], 'КБ')
+        sq = square(a, x, y, s, lean); sq.save(R+f'img/{n}.webp', quality=74, method=6); sq.save(R+f'img/{n}.avif', quality=52, speed=3, subsampling='4:2:0'); print(n, *[os.path.getsize(R+f'img/{n}.{e}')//1024 for e in ('webp', 'avif')], 'КБ')
     if len(sys.argv) < 2 or 'touch' in sys.argv: im = Image.open(S+'house-wide.png').convert('RGB').crop((1396, 508, 1990, 1102)).resize((180, 180), Image.LANCZOS); im.save(R+'img/touch.png', optimize=True); print('touch', os.path.getsize(R+'img/touch.png')//1024)      # значок на экране телефона
     if len(sys.argv) < 2 or 'og' in sys.argv: Image.open(S+'og.png').convert('RGB').save(R+'img/og.jpg', quality=90, optimize=True, progressive=True); print('og', os.path.getsize(R+'img/og.jpg')//1024)

@@ -48,7 +48,7 @@ onResize(() => panes.forEach(p => { if (p.near) fit(p); }));
 const soon = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 350 }) : f => setTimeout(f, 60);
 new IntersectionObserver(es => es.forEach(e => { const p = panes.find(p => p.el === e.target); if (e.isIntersecting && !p.near) { p.near = true; soon(() => { fit(p); if (reduce) p.glass.draw(0, 0); }); } }), { rootMargin: '900px 0px' }).observe(panes[0].el);
 const eye = new IntersectionObserver(es => es.forEach(e => {
-  const p = panes.find(p => p.el === e.target); if (e.isIntersecting && !p.near) { p.near = true; fit(p); } p.seen = e.isIntersecting;
+  const p = panes.find(p => p.el === e.target); if (e.isIntersecting) { p.near = true; fit(p); } p.seen = e.isIntersecting;
   if (e.intersectionRatio > .6 && !p.done && !reduce) {              // показываем сами: стекло протирается
     p.done = true; const w = p.el.clientWidth, h = p.el.clientHeight, s = p.el.dataset.glass === 'hall' ? 1 : -1, at = k => [w * (.5 + s * (.03 - .31 * Math.cos(k * Math.PI * 3))), h * (.635 + k * .15 - .05 * Math.sin(k * Math.PI * 3) ** 2)]; let o = at(0);
     p.glass.ready.then(() => setTimeout(() => tween(1900, k => { const n = at(k); p.glass.wipe(...o, ...n, 1.5); o = n; }, inOutCubic), 350));      // ждём, пока загрузится снимок

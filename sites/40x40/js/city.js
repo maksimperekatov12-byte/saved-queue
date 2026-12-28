@@ -332,7 +332,7 @@ export function createCity(canvas, { winter = 1, fest = 1 } = {}) {
         gl.uniformMatrix4fv(u.u_vp, false, cam.vp); gl.uniform3fv(u.u_eye, cam.eye); gl.uniform1f(u.u_t, s.t); gl.uniform1f(u.u_wave, s.wave ?? 999); gl.uniform3fv(u.u_haze, m.haze); gl.uniform3fv(u.u_amb, m.amb);
         gl.uniform4f(u.u_lit, m.lamp, m.win, m.gain, m.dawn); gl.uniform4f(u.u_k, m.thick, shot, m.side, winter); gl.uniform1f(u.u_px, cam.px); gl.uniform1f(u.u_flow, (s.flow ?? 0) * (s.cars ?? 1)); gl.uniform1f(u.u_soft, .52 * Math.min(1, Math.max(0, (cam.eye[1] - 3) / 9))); gl.uniform4fv(u.u_pic, SHOT[have][1]); gl.uniform3fv(u.u_right, cam.right); gl.uniform3fv(u.u_up, cam.up); gl.uniform1f(u.u_home, inside); gl.uniform1f(u.u_on, on); gl.uniform1f(u.u_cars, s.cars ?? 1);
       }
-      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); const grow = s.grow ?? 1, off = Math.hypot(cam.eye[0], cam.eye[1] - 4, cam.eye[2] - FRONT), big = 1 + 2.4 * ease(clamp((off - 30) / 62));
+      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); const grow = s.grow ?? 1, off = Math.hypot(cam.eye[0], cam.eye[1] - 4, cam.eye[2] - FRONT), big = clamp(off / 30, 1, 3.4);
       gl.useProgram(home.p); gl.uniform1f(home.u.u_grow, grow); gl.uniform1f(home.u.u_big, big); nest.draw();
       if (shot < .99) { gl.useProgram(post.p); see(posts); gl.useProgram(body.p); gl.uniform1f(body.u.u_still, 0); bodies.draw(town.cars.length); gl.uniform1f(body.u.u_still, 1); see(parked); }
       gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.useProgram(house.p); see(houses);

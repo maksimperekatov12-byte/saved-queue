@@ -53,7 +53,7 @@ html:not(.live) .walls::before { display: none; }
 html:not(.js) .w-hall .folk { background: url(../img/hall.webp) center / cover; } html:not(.js) .w-cabin .folk { background: url(../img/cabin.webp) center / cover; }
 .flake { position: absolute; fill: #FBFAF6; opacity: .93; filter: drop-shadow(0 2px 2px rgb(80 36 20 / .35)); pointer-events: none; }
 html:not(.fest) .flake { display: none; }
-.f1 { width: 23%; left: 4%; top: 3.5%; transform: rotate(14deg); } .f2 { width: 21%; right: 6%; top: 4%; transform: rotate(-9deg); } .f3 { width: 15%; right: 5%; top: 47%; transform: rotate(21deg); }
+.f1 { width: 23%; left: 4%; top: 3.5%; transform: rotate(14deg); } .f2 { width: 21%; right: 6%; top: 4%; transform: rotate(-9deg); } .f3 { width: 15%; height: 150px; right: 5%; top: calc(62% - 75px); transform: rotate(21deg); }
 .sill { position: relative; height: 17px; margin: 0 -9px; background: linear-gradient(#AEBCD1, #7C8FAE); box-shadow: 0 12px 18px rgb(8 15 30 / .45); }
 .snowy .sill::before { content: ''; position: absolute; inset: -9px 2px auto; height: 15px; background: radial-gradient(38% 100% at 18% 100%, #F6F8FB 97%, transparent), radial-gradient(30% 74% at 47% 100%, #F6F8FB 97%, transparent), radial-gradient(34% 92% at 80% 100%, #F6F8FB 97%, transparent); }
 .text { position: relative; margin-top: 26px; }

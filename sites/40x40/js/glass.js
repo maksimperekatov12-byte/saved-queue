@@ -17,19 +17,19 @@ function blur(c, r) {
   x.putImageData(im, 0, 0); return c;
 }
 
-// Снимки img/hall и img/cabin квадратные. at: какая точка снимка стоит в середине окна (телефон, компьютер), folk: кто где стоит. [середина, макушка, полуширина, размах, сдвиг такта], всё в долях снимка
+// Снимки img/hall и img/cabin квадратные. at: какая точка снимка стоит в середине окна (телефон, компьютер) и во сколько раз снимок крупнее окна, folk: кто где стоит. [середина, макушка, полуширина, размах, сдвиг такта], всё в долях снимка
 const SHOT = {
-  hall: { at: [[.488, .5], [.5, .55]], folk: [[.607, .565, .154, 1, 0], [.399, .577, .077, -1, .5], [.149, .554, .082, -1, .2]] },
+  hall: { at: [[.488, .5], [.523, .551, 1.05]], folk: [[.607, .565, .154, 1, 0], [.399, .577, .077, -1, .5], [.149, .554, .082, -1, .2]] },
   cabin: { at: [[.572, .5], [.5, .51]], folk: [[.57, .504, .11, 1, 0], [.883, .752, .085, -1, .3]] },
 };
 const NX = 16, SWAY = .017, HOP = .0045, EDGE = .02;                    // на сколько клеток делим снимок, размах и подскок, запас по краям (всё в долях снимка)
 const ease = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
 
 export function createGlass(scene, mist, kind) {
-  const x = scene.getContext('2d'), m = mist.getContext('2d'), shot = SHOT[kind]; let SW = 340, SH = 425, W = 0, H = 0, D = 1, img = null, pic = null, net = null, clean = null, dirty = 0, runs = [], hand = null, tick = 0, was = null, from = 0, came; const ready = new Promise(r => { came = r; });
+  const x = scene.getContext('2d'), m = mist.getContext('2d'), shot = SHOT[kind]; let SW = 340, SH = 425, W = 0, H = 0, D = 1, img = null, pic = null, net = null, clean = null, dirty = 0, runs = [], hand = null, tick = 0, was = null, from = 0, came, asked = null; const ready = new Promise(r => { came = r; });
 
   function people() {                                               // снимок по размеру окна и сетка: насколько каждая её точка идёт за каждым человеком
-    const S = Math.max(SW, SH) / (1 - 2 * EDGE), pad = S * EDGE, [ax, ay] = shot.at[+(SW > SH)], put = (a, size) => Math.min(S - size - pad, Math.max(pad, a * S - size / 2)) - pad, left = put(ax, SW), top = put(ay, SH), q = (SW + 2 * pad) / NX, NY = Math.ceil((SH + 2 * pad) / q), pull = [];
+    const [ax, ay, big = 1] = shot.at[+(SW > SH)], S = Math.max(SW, SH) / (1 - 2 * EDGE) * big, pad = S * EDGE, put = (a, size) => Math.min(S - size - pad, Math.max(pad, a * S - size / 2)) - pad, left = put(ax, SW), top = put(ay, SH), q = (SW + 2 * pad) / NX, NY = Math.ceil((SH + 2 * pad) / q), pull = [];
     pic = document.createElement('canvas'); pic.width = Math.ceil(NX * q); pic.height = Math.ceil(NY * q); const p = pic.getContext('2d'); p.imageSmoothingQuality = 'high'; p.drawImage(img, -left, -top, S, S);
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
       const u = (left + i * q) / S, v = (top + j * q) / S, w = shot.folk.map(([cx, head, r]) => Math.exp(-1.1 * ((u - cx) / r) ** 2) * ease((v - head + r * .9) / (r * 1.1))), all = Math.max(1, w.reduce((a, b) => a + b, 0));
@@ -52,7 +52,7 @@ export function createGlass(scene, mist, kind) {
     const [c, q] = sheet(mist.width, mist.height), w = c.width, h = c.height, r = dice(kind === 'hall' ? 5 : 8), [tiny, ty] = sheet(10, 12); clean = c;
     ty.drawImage(scene, 0, 0, 10, 12); const [mid, mi] = sheet(40, 48); mi.imageSmoothingQuality = 'high'; mi.drawImage(tiny, 0, 0, 40, 48); blur(mid, 3);
     q.imageSmoothingQuality = 'high'; q.globalAlpha = .62; q.drawImage(mid, -w * .04, -h * .04, w * 1.08, h * 1.08); q.globalAlpha = 1;
-    const g = q.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,232,204,.34)'); g.addColorStop(.62, 'rgba(255,222,190,.30)'); g.addColorStop(1, 'rgba(255,226,198,.46)'); q.fillStyle = g; q.fillRect(0, 0, w, h);
+    const g = q.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,198,126,.70)'); g.addColorStop(.42, 'rgba(252,184,114,.48)'); g.addColorStop(.62, 'rgba(250,178,110,.36)'); g.addColorStop(1, 'rgba(250,206,160,.46)'); q.fillStyle = g; q.fillRect(0, 0, w, h);
     const n = Math.min(5200, w * h / 190);                          // мелкие капли: светлая точка и тень под ней
     q.fillStyle = 'rgba(120,48,26,.16)'; q.beginPath(); const dots = Array.from({ length: n }, () => [r() * w, r() * h, (.4 + r() * r() * 1.7) * D]);
     for (const [a, b, s] of dots) { q.moveTo(a + s, b + s * .5); q.arc(a, b + s * .5, s, 0, 7); } q.fill(); q.fillStyle = 'rgba(255,246,232,.34)'; q.beginPath(); for (const [a, b, s] of dots) { q.moveTo(a + s * .7, b - s * .3); q.arc(a, b - s * .3, s * .7, 0, 7); } q.fill();
@@ -70,10 +70,12 @@ export function createGlass(scene, mist, kind) {
 
   const build = () => { if (img) people(); paint(0); steam(); fresh(); };
 
+  const ask = () => { if (!img) asked ||= picture(kind).then(i => { img = i; build(); }, () => { asked = null; }).finally(came); };      // снимок не пришёл: попросим ещё раз, когда окно снова покажется
+
   return {
     size(w, h, dpr) {
-      if (w === W && h === H && dpr === D && clean) return; const first = !W; W = w; H = h; D = Math.min(2, dpr); SW = Math.min(820, Math.round(w * D)); SH = Math.round(SW * h / w);
-      scene.width = SW; scene.height = SH; mist.width = Math.round(w * D); mist.height = Math.round(h * D); build(); if (first) picture(kind).then(i => { img = i; build(); }, () => {}).finally(came);
+      ask(); if (w === W && h === H && dpr === D && clean) return; W = w; H = h; D = Math.min(2, dpr); SW = Math.min(820, Math.round(w * D)); SH = Math.round(SW * h / w);
+      scene.width = SW; scene.height = SH; mist.width = Math.round(w * D); mist.height = Math.round(h * D); build();
     },
     wipe(ax, ay, bx, by, wide = 1) {                                          // след пальца, по нему сползают капли
       const s = Math.max(30, W * .075) * D * wide, n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * D / (s * .22))); m.globalCompositeOperation = 'destination-out'; hand ||= palm();
