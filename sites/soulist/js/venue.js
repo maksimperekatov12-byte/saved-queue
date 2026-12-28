@@ -11,7 +11,7 @@ const KNOWN = {
 export const venue = {
   id: 'soulist', name: 'Солист', latin: 'Soulist', toName: 'в Солист',
   phones: [{ label: '0990 998 998', tel: '+996990998998' }, { label: '0702 998 998', tel: '+996702998998' }],
-  whatsapp: null,                 // впишите номер в формате '996XXXXXXXXX', и появится кнопка WhatsApp
+  whatsapp: '996702998998',      // тот же номер стоял на прежнем сайте soulist.kg
   instagram: { label: '@soulist_bishkek', url: 'https://www.instagram.com/soulist_bishkek/', direct: 'https://ig.me/m/soulist_bishkek' },
   address: 'ул.\u00a0Жусупа Абдрахманова, 177',
   map: null,                      // ссылка на карту: добавить, когда адрес подтвердят
