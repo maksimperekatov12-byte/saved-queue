@@ -57,7 +57,7 @@ const letters = $$('.lit-base .lt', ink).map(el => {
   return { el, hot, text, warm: 0 };
 });
 const HOT = 8, hot = new Float32Array(HOT);          // насколько буквы вдоль слова ещё тёплые после луча
-const you = $('.you'), about = $('.about'), under = $('.under'), hero = $('.hero'), topline = $('.top'), mark = $('.mark');
+const you = $('.you'), about = $('.about'), under = $('.under'), hero = $('.hero'), topline = $('.top'), mark = $('.mark'), dishes = $('.sign .plain');
 const lines = $$('.line').map(el => ({ el, lit: new Lit(el, { r: .5, min: 150 }) }));
 const sweeps = $$('[data-lit]').map(el => ({ el, lit: new Lit(el, { r: .55 }) }));
 const half = new Lit($('#half'), { r: .6 }), yours = new Lit($('#yours'), { r: .55 });
@@ -196,6 +196,8 @@ function drawHero(p, dt) {
   style(about, 'opacity', lerp(DIM, 1, smooth(clamp((age - 1.05) / .8))).toFixed(3));
   style(hero, 'visibility', p > .45 ? 'hidden' : 'visible');
   style(mark, 'opacity', smooth(seg(p, .2, .34)).toFixed(3));
+  // На телефоне «Меню» занимает угол, где потом появится «Солист»: уходит вместе с текстом первого экрана
+  const gone = view.wide ? 0 : go; style(dishes, 'opacity', (1 - gone).toFixed(3)); style(dishes, 'visibility', gone < 1 ? 'visible' : 'hidden');
   style(topline, 'opacity', lerp(DIM, 1, smooth(clamp(age / .9))).toFixed(3));
 }
 

@@ -23,7 +23,7 @@
   <!-- Данные о заведении для Google, Яндекса и ИИ. Меняете телефон, адрес, часы или цены: поправьте и здесь -->
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://soulist.kg/#site","url":"https://soulist.kg/","name":"Солист","alternateName":["Soulist","Караоке «Солист»"],"inLanguage":"ru","publisher":{"@id":"https://soulist.kg/#place"}},
-  {"@type":"EntertainmentBusiness","@id":"https://soulist.kg/#place","name":"Солист","alternateName":["Soulist","Soulist Karaoke","Караоке «Солист»","Караоке-бар Soulist"],"description":"Караоке-бар в Бишкеке: 17 кабинок на 4–30 человек, не похожих друг на друга. Дни рождения, девичники, корпоративы.","url":"https://soulist.kg/","telephone":["+996990998998","+996702998998"],"address":{"@type":"PostalAddress","streetAddress":"ул. Жусупа Абдрахманова, 487","addressLocality":"Бишкек","addressCountry":"KG"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"06:00"},"priceRange":"Кабинка 600–1 200 сом в час. Цены на декабрь 2026, уточняйте при брони","currenciesAccepted":"KGS","hasMap":"https://2gis.kg/bishkek/firm/70000001059993351","logo":"https://soulist.kg/img/touch.png","sameAs":["https://www.instagram.com/soulist_bishkek/","https://2gis.kg/bishkek/firm/70000001059993351", "https://yandex.com/maps/org/soulist/13358245809/"],"potentialAction":{"@type":"ReserveAction","name":"Забронировать","target":"https://soulist.kg/#bron"}}]}
+  {"@type":["BarOrPub","EntertainmentBusiness"],"@id":"https://soulist.kg/#place","name":"Солист","alternateName":["Soulist","Soulist Karaoke","Караоке «Солист»","Караоке-бар Soulist"],"description":"Караоке-бар в Бишкеке: 17 кабинок на 4–30 человек, не похожих друг на друга. Дни рождения, девичники, корпоративы.","url":"https://soulist.kg/","telephone":["+996990998998","+996702998998"],"address":{"@type":"PostalAddress","streetAddress":"ул. Жусупа Абдрахманова, 487","addressLocality":"Бишкек","addressCountry":"KG"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"06:00"},"priceRange":"Кабинка 600–1 200 сом в час. Цены на декабрь 2026, уточняйте при брони","currenciesAccepted":"KGS","hasMap":"https://2gis.kg/bishkek/firm/70000001059993351","hasMenu":"https://menu.soulist.kg/kitchen","menu":"https://menu.soulist.kg/kitchen","logo":"https://soulist.kg/img/touch.png","sameAs":["https://www.instagram.com/soulist_bishkek/","https://2gis.kg/bishkek/firm/70000001059993351", "https://yandex.com/maps/org/soulist/13358245809/"],"potentialAction":{"@type":"ReserveAction","name":"Забронировать","target":"https://soulist.kg/#bron"}}]}
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/touch.png">
@@ -64,7 +64,10 @@
       <div class="stage">
         <div class="top">
           <span class="mark" aria-hidden="true">Солист</span>
-          <p class="state" data-status>Каждый день с&nbsp;18:00 до&nbsp;06:00</p>
+          <div class="sign">
+            <p class="state" data-status>Каждый день с&nbsp;18:00 до&nbsp;06:00</p>
+            <a class="plain" href="https://menu.soulist.kg/kitchen" target="_blank" rel="noopener" aria-label="Меню кухни и бара, откроется в новой вкладке">Меню</a>
+          </div>
         </div>
         <div class="hero">
           <h1 class="word" id="word"><span class="sr">Солист (Soulist), караоке-бар в&nbsp;Бишкеке. </span><span class="ink" aria-hidden="true">Солист</span></h1>
@@ -267,6 +270,7 @@
       <button class="plain" type="button" data-copy="address">Скопировать адрес</button>
     </div>
     <div class="also">
+      <a class="plain" href="https://menu.soulist.kg/kitchen" target="_blank" rel="noopener" aria-label="Меню кухни и бара, откроется в новой вкладке">Меню</a>
       <a class="plain" href="https://wa.me/996702998998" target="_blank" rel="noopener">WhatsApp</a>
       <a class="plain" data-insta href="https://www.instagram.com/soulist_bishkek/" target="_blank" rel="noopener">@soulist_bishkek</a>
       <p>4,9 в&nbsp;2ГИС, около&nbsp;1&nbsp;640&nbsp;оценок, декабрь&nbsp;2026</p>
