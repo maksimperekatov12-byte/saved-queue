@@ -65,4 +65,7 @@ function settle() {
 const later = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(resized); };
 addEventListener('resize', later);
 new ResizeObserver(later).observe(document.body);
-document.fonts?.ready.then(() => { forced = true; later(); });
+// Шрифт порой начинает грузиться уже после первого замера, тогда ready приходит раньше его: ждём и сам приход шрифта
+const lettered = () => { forced = true; later(); };
+document.fonts?.ready.then(lettered);
+document.fonts?.addEventListener?.('loadingdone', lettered);

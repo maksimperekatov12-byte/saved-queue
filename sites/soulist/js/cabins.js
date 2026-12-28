@@ -31,7 +31,8 @@ export function createCabins(root) {
   onResize(() => {
     // Имя кабинки ложится во всю доступную ширину, но не выше отведённого места
     const cs = getComputedStyle(root), room = parseFloat(cs.getPropertyValue('--name-room')) * view.w, max = parseFloat(cs.getPropertyValue('--name-max')) * Math.min(view.w, view.h * 1.7);
-    for (const it of items) { it.name.style.fontSize = '100px'; it.nw = it.name.scrollWidth; }
+    // offsetWidth, а не scrollWidth: в тот попадает круг света прежнего размера, и при повторном замере имя сжималось
+    for (const it of items) { it.name.style.fontSize = '100px'; it.nw = it.name.offsetWidth; }
     const sizes = items.map(it => Math.min(max, 100 * room / Math.max(1, it.nw))), top1 = Math.max(...sizes);
     // короткие имена крупнее, но строка и кнопка под ними у всех на одной высоте
     items.forEach((it, i) => { it.name.style.fontSize = sizes[i].toFixed(1) + 'px'; it.name.style.marginBottom = ((top1 - sizes[i]) * .48).toFixed(1) + 'px'; });
