@@ -2,6 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "olymp-karaoke\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://olympkaraoke.kg/$1",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*)",

@@ -28,5 +28,5 @@
 ## Как выложить
 
 Это папка готовых файлов, сборка не нужна. Загрузите её содержимое на любой хостинг со своим адресом и HTTPS.
-Сайт открыт по адресу https://olymp-karaoke.vercel.app. Если поменяете адрес, замените `olymp-karaoke.vercel.app` во всех файлах сайта: `index.html`, `voprosy/index.html`, `robots.txt`, `sitemap.xml`, `llms.txt`.
+Сайт открыт по адресу https://olympkaraoke.kg. Если поменяете адрес, замените `olympkaraoke.kg` во всех файлах сайта: `index.html`, `voprosy/index.html`, `robots.txt`, `sitemap.xml`, `llms.txt`.
 Просто открыть `index.html` с диска нельзя, браузер не загрузит скрипты. Для проверки подойдёт любой локальный сервер.
