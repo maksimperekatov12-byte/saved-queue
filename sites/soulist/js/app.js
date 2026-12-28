@@ -19,6 +19,7 @@ $$('[data-v]').forEach(e => { if (typeof venue[e.dataset.v] === 'string') e.text
 $$('[data-phone]').forEach(a => { const p = venue.phones[a.dataset.phone]; if (p) { a.textContent = p.label.replace(/ /g, '\u00a0'); a.href = 'tel:' + p.tel; } else a.remove(); });
 $('[data-ring]').href = 'tel:' + venue.phones[0].tel; $('[data-ring] span').textContent = venue.phones[0].label.replace(/ /g, '\u00a0');
 $$('[data-insta]').forEach(a => { a.textContent = venue.instagram.label; a.href = venue.instagram.url; });
+$$('[data-map]').forEach(a => { if (venue.map) a.href = venue.map; else a.remove(); });
 function clock() {
   const text = status(Date.now());
   $$('[data-status]').forEach(e => { if (e.textContent !== text) e.textContent = text; });

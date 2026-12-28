@@ -161,8 +161,11 @@ h1:focus, h3:focus { outline: none; }
 .phone { font-size: 15.4vw; text-decoration: none; white-space: nowrap; line-height: 1; min-height: 44px; }
 .where { margin-top: 44px; }
 .addr { font-size: 1.25rem; }
+.addr span { display: block; }
+.addr span + span { font-size: 1.125rem; }
 .plain { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.125rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-shadow: inherit; }
 .also { margin-top: 26px; text-wrap: balance; }
+.where .plain, .also .plain { margin-right: 26px; }
 .encore { display: block; width: max-content; margin: 60px 0 0 auto; font-size: 21vw; text-decoration: none; padding: .1em 0; }
 
 /* ---------- билет ---------- */

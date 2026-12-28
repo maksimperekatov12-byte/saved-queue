@@ -73,7 +73,8 @@ export function message(s, ts) {
 export function invite(s, ts) {
   const now = s.time === 'now';
   const head = now ? 'Едем петь!' : s.occasion === 'birthday' ? 'Отмечаем день рождения' : s.occasion === 'hen' ? 'Девичник' : s.occasion === 'corp' ? 'Наш вечер' : s.people === 2 ? 'Поём вдвоём' : 'Поём';
-  return [now ? `${head} ${venue.name}, ${venue.address}.` : `${head}: ${when(s.date, s.time)}.\n${venue.name}, ${venue.address}.`, venue.entry, venue.late, now ? '' : 'Бронь подтвердят, напишу.']
+  const where = `${venue.name}, ${venue.address}${venue.addressWas ? ` (${venue.addressWas})` : ''}.`;
+  return [now ? `${head} ${where}` : `${head}: ${when(s.date, s.time)}.\n${where}`, venue.entry, venue.late, now ? '' : 'Бронь подтвердят, напишу.']
     .filter(Boolean).join('\n').replace(/\u00a0/g, ' ');
 }
 
