@@ -1,6 +1,6 @@
 #!/bin/sh
 # Собирает картинки дома заново: фасад для живого города (img/face) и готовые картинки (town, house, dawn, hall, cabin, og, touch). Минут пятнадцать.
-# Люди за окнами: art/real/lyudi-zal.jpg и lyudi-kabinka.jpg. Если рядом лежит lyudi-holl.jpg, люди появятся и в вестибюле.
+# Люди за окнами: art/real/lyudi-zal.jpg и lyudi-kabinka.jpg, у каждого рядом контур -kontur.png. Если рядом лежит lyudi-holl.jpg, люди появятся и в вестибюле.
 # Нужны Python 3.13 и node с playwright. Дом: house.py и build.py. Те же размеры записаны в js/house.js, меняйте вместе.
 # Город без дома берётся из истории git, запись названа в файле before. Готовое ложится поверх img/ и art/real.
 set -e
