@@ -110,6 +110,6 @@ fieldset { border: 0; padding: 0; min-width: 0; }
   .picking .half-b { padding-bottom: 40px; }
   .picking .hint { height: auto; margin-top: auto; }
   .hint { margin-top: auto; padding-top: 24px; }
-  .shut { position: fixed; right: auto; left: 12px; top: 12px; }
+  .shut { right: auto; left: 12px; top: 12px; }
   .act-bar { position: absolute; right: 0; bottom: 0; width: 47.2%; margin: 0; padding: 18px 28px 20px; }
 }

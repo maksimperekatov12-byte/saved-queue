@@ -35,7 +35,8 @@ export function createCabins(root) {
     for (const it of items) { it.name.style.fontSize = '100px'; it.nw = it.name.offsetWidth; }
     const sizes = items.map(it => Math.min(max, 100 * room / Math.max(1, it.nw))), top1 = Math.max(...sizes);
     // короткие имена крупнее, но строка и кнопка под ними у всех на одной высоте
-    items.forEach((it, i) => { it.name.style.fontSize = sizes[i].toFixed(1) + 'px'; it.name.style.marginBottom = ((top1 - sizes[i]) * .48).toFixed(1) + 'px'; });
+    const tail = view.wide || view.w < 480 ? 0 : top1 * .14 - 8;      // на планшете имя крупное, и хвост «у» в «Тупак» доставал до строки под ним
+    items.forEach((it, i) => { it.name.style.fontSize = sizes[i].toFixed(1) + 'px'; it.name.style.marginBottom = ((top1 - sizes[i]) * .48 + tail).toFixed(1) + 'px'; });
     for (const it of items) it.lit.size();
     pitch = Math.max(1, bills[1].offsetLeft - bills[0].offsetLeft);
     aside = view.wide ? view.w * .2 : 0;     // справа от афиши на широком экране стоит текст

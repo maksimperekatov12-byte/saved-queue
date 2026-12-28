@@ -6,7 +6,7 @@ import { nights, nightNow, phase, minutes, when, plural, dow, arrival, canComeNo
 
 const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
-const whole = s => s.replace(/дресс-код/gi, '<span class="nb">$&</span>');
+const whole = s => s.replace(/дресс-код|\d+–\d+/gi, '<span class="nb">$&</span>');      // не рвём и на узком телефоне
 const PLEDGE = 'Бронь действует, когда администратор её\u00a0подтвердит.';
 const lower = s => s[0].toLowerCase() + s.slice(1);
 const TIMES = ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00', '01:30', '02:00', '03:00', '04:00'];
@@ -86,8 +86,8 @@ export function createBooking(dialog, { speak }) {
   function tell() {
     const ts = Date.now(), fit = suggest(s), msg = message(s, ts), first = primary(s, ts), tel = venue.phones[0], wa = waLink(msg);
     const place = fit.place;
-    $('.fit', dialog).textContent = fit.better || !fit.chosen ? fit.chosen ? fit.why : place && !fit.many ? `Подойдёт «${fit.title}». ${fit.why}` : fit.why
-      : fit.confirm && !place?.max ? `«${place.name}»: вместит ли всех, администратор скажет при брони.` : fit.why;
+    $('.fit', dialog).innerHTML = whole(fit.better || !fit.chosen ? fit.chosen ? fit.why : place && !fit.many ? `Подойдёт «${fit.title}». ${fit.why}` : fit.why
+      : fit.confirm && !place?.max ? `«${place.name}»: вместит ли всех, администратор скажет при брони.` : fit.why);
     $('.money', dialog).innerHTML = money(s).map(m => `<div><dt>${m.label}</dt><dd>${m.value}</dd>${m.note ? `<dd class="aside">${m.note}</dd>` : ''}</div>`).join('');
     $('.ready', dialog).textContent = msg.replace(/(\d) (?=[а-яё])/g, '$1\u00a0').replace(/(^|\s)(в|во|к|с|на|до) /gm, '$1$2\u00a0');
     if (copied && copied !== msg) { copied = ''; $('.confirm', dialog).textContent = PLEDGE; }
@@ -132,7 +132,7 @@ export function createBooking(dialog, { speak }) {
     },
     time: () => `<fieldset class="hours"><legend class="sr">Время</legend>${timesFor(s.date, Date.now()).map(t => radio('time', t, t, t === s.time)).join('')}</fieldset>`,
     occasion: () => `<fieldset class="list"><legend class="sr">Повод</legend>${OCCASIONS.map(o => radio('occasion', o.id, o.label, o.id === s.occasion)).join('')}</fieldset>`,
-    place: () => `<fieldset class="list two"><legend class="sr">Кабинка</legend>${radio('place', '', 'Подберите сами', !s.place, 'wide')}${venue.places.map(p => radio('place', p.id, `${p.name}${p.size ? ` <small>${p.size}</small>` : ''}`, p.id === s.place)).join('')}</fieldset>`,
+    place: () => `<fieldset class="list two"><legend class="sr">Кабинка</legend>${radio('place', '', 'Подберите сами', !s.place, 'wide')}${venue.places.map(p => radio('place', p.id, `${p.name}${p.size ? ` <small>${whole(p.size.replace(/(\d)\u00a0/, '$1 '))}</small>` : ''}`, p.id === s.place)).join('')}</fieldset>`,
   };
   const TITLES = { people: 'Сколько вас?', when: 'В\u00a0какой вечер?', time: 'К\u00a0которому часу?', occasion: 'Какой повод?', place: 'Чьё имя на\u00a0двери?' };
 

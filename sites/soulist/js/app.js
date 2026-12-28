@@ -71,6 +71,7 @@ const box = el => { const r = el.getBoundingClientRect(); return { x: r.left, y:
 const flat = (el, root) => { let x = 0, y = 0, e = el; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
 let stage = null, woven = false;
 onResize(() => {
+  hero.$visibility = '';                           // после поворота первый экран рисуем ещё раз, даже если он уже позади: у «Меню» на широком экране другое место
   G.W = scene.clientWidth; G.H = scene.clientHeight;
   G.wide = G.W >= 900 || view.wide; G.low = !G.wide && G.H / G.W < 1.95 ? .82 : 1;
   word.sy = parseFloat(getComputedStyle(wordEl).getPropertyValue('--sy')) || 1;
@@ -106,7 +107,7 @@ function weave() {
     c.scale(q, q * sy); c.font = `italic 900 ${fs}px "Solist Display"`; c.fillStyle = '#fff';
     const m = c.measureText('С'), up = m.fontBoundingBoxAscent, base = (G.word.h - up - m.fontBoundingBoxDescent) / 2 + up;
     for (const l of letters) c.fillText(l.text, pad + l.el.offsetLeft, pad + base);
-    stage.word(sheet, box); wovenAs = as;
+    stage.word(sheet, box); wovenAs = as; pose = '';       // в спокойном режиме картину со словом надо нарисовать заново
   }
   if (!woven) { woven = true; ink.classList.add('woven'); style(ink, 'opacity', ''); }
 }
@@ -197,7 +198,7 @@ function drawHero(p, dt) {
   style(hero, 'visibility', p > .45 ? 'hidden' : 'visible');
   style(mark, 'opacity', smooth(seg(p, .2, .34)).toFixed(3));
   // На телефоне «Меню» занимает угол, где потом появится «Солист»: уходит вместе с текстом первого экрана
-  const gone = view.wide ? 0 : go; style(dishes, 'opacity', (1 - gone).toFixed(3)); style(dishes, 'visibility', gone < 1 ? 'visible' : 'hidden');
+  if (dishes) { const gone = view.wide ? 0 : go; style(dishes, 'opacity', (1 - gone).toFixed(3)); style(dishes, 'visibility', gone < 1 ? 'visible' : 'hidden'); }
   style(topline, 'opacity', lerp(DIM, 1, smooth(clamp(age / .9))).toFixed(3));
 }
 
@@ -258,7 +259,7 @@ function frame(t, dt) {
   } else if (Y < G.exit.y - H) {
     heroSpot(t, dt);
     S.open = smooth(seg(p, .06, .46));
-    if (p < .62 || hero.$visibility !== 'hidden') drawHero(p, dt);
+    if (p < .62 || hero.$visibility !== 'hidden' || t - start < 1.2) drawHero(p, dt);      // первую секунду всегда: страницу могли открыть сразу ниже, а верхняя строка ещё разгорается
     if (Y < G.act.y + G.act.h) drawLines(p);
     const wake = smooth(clamp((t - start + .5) / 2.2)), stageLight = smooth(seg(p, .2, .5));
     S.side = 1; S.ray = lerp(.05, .024, smooth(clamp((t - start - 1) / 3)));
