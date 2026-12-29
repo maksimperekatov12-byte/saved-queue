@@ -23,7 +23,7 @@
   <!-- Данные о заведении для Google, Яндекса и ИИ. Меняете телефон, адрес, часы или цены: поправьте и здесь -->
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://soulist.kg/#site","url":"https://soulist.kg/","name":"Солист","alternateName":["Soulist","Караоке «Солист»"],"inLanguage":"ru","publisher":{"@id":"https://soulist.kg/#place"}},
-  {"@type":["BarOrPub","EntertainmentBusiness"],"@id":"https://soulist.kg/#place","name":"Солист","alternateName":["Soulist","Soulist Karaoke","Караоке «Солист»","Караоке-бар Soulist"],"description":"Караоке-бар в Бишкеке: 17 кабинок на 4–30 человек, не похожих друг на друга. Дни рождения, девичники, корпоративы.","url":"https://soulist.kg/","telephone":["+996990998998","+996702998998"],"address":{"@type":"PostalAddress","streetAddress":"ул. Жусупа Абдрахманова, 487","addressLocality":"Бишкек","addressCountry":"KG"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"06:00"},"priceRange":"Кабинка 600–1 200 сом в час. Цены на декабрь 2026, уточняйте при брони","currenciesAccepted":"KGS","hasMap":"https://2gis.kg/bishkek/firm/70000001059993351","hasMenu":"https://menu.soulist.kg/kitchen","menu":"https://menu.soulist.kg/kitchen","logo":"https://soulist.kg/img/touch.png","sameAs":["https://www.instagram.com/soulist_bishkek/","https://2gis.kg/bishkek/firm/70000001059993351", "https://yandex.com/maps/org/soulist/13358245809/"],"potentialAction":{"@type":"ReserveAction","name":"Забронировать","target":"https://soulist.kg/#bron"}}]}
+  {"@type":["BarOrPub","EntertainmentBusiness"],"@id":"https://soulist.kg/#place","name":"Солист","alternateName":["Soulist","Soulist Karaoke","Караоке «Солист»","Караоке-бар Soulist"],"description":"Караоке-бар в Бишкеке: 17 кабинок на 4–30 человек, не похожих друг на друга. Дни рождения, девичники, корпоративы.","url":"https://soulist.kg/","telephone":["+996990998998","+996702998998"],"address":{"@type":"PostalAddress","streetAddress":"ул. Жусупа Абдрахманова, 487","addressLocality":"Бишкек","addressCountry":"KG"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"06:00"},"priceRange":"Кабинка 600–1 200 сом в час. Цены на декабрь 2026, уточняйте при брони","currenciesAccepted":"KGS","hasMap":"https://2gis.kg/bishkek/firm/70000001059993351","hasMenu":"https://menu.soulist.kg/kitchen","menu":"https://menu.soulist.kg/kitchen","logo":"https://soulist.kg/img/touch.png","image":["https://soulist.kg/img/cabins/chanel-1.webp","https://soulist.kg/img/cabins/beatles-1.webp","https://soulist.kg/img/cabins/marley-1.webp","https://soulist.kg/img/cabins/monroe-1.webp"],"sameAs":["https://www.instagram.com/soulist_bishkek/","https://2gis.kg/bishkek/firm/70000001059993351", "https://yandex.com/maps/org/soulist/13358245809/"],"potentialAction":{"@type":"ReserveAction","name":"Забронировать","target":"https://soulist.kg/#bron"}}]}
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/touch.png">
@@ -36,6 +36,7 @@
   <link rel="modulepreload" href="js/cabins.js">
   <link rel="modulepreload" href="js/posters.js">
   <link rel="modulepreload" href="js/booking.js">
+  <link rel="modulepreload" href="js/rooms.js">
   <link rel="modulepreload" href="js/venue.js">
   <link rel="modulepreload" href="js/night.js">
   <link rel="modulepreload" href="js/request.js">
@@ -91,7 +92,12 @@
         <div class="track" tabindex="0" role="group" aria-label="Афиши кабинок, листаются в&nbsp;стороны">
           <ul>
             <li class="bill" data-i="0">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/monroe-1-s.avif"><img src="img/cabins/monroe-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Монро»: кирпичная стена с двумя большими кинобобинами, накрытый стол с голубыми цветами и Мэрилин в белом платье на синей стене"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/monroe-2-s.avif"><img src="img/cabins/monroe-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Монро» с другой стороны: цветы на столе и портрет Мэрилин крупно"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Монро</h3>
                 <p class="say"><span class="nb">На&nbsp;6–8&nbsp;человек.</span> Белое платье приветствуется.</p>
@@ -99,7 +105,12 @@
               </div>
             </li>
             <li class="bill" data-i="1">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/tiffany-1-s.avif"><img src="img/cabins/tiffany-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Тиффани»: бирюзовые бархатные диваны, синие кресла, каменный стол с белыми цветами и две большие люстры"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/tiffany-2-s.avif"><img src="img/cabins/tiffany-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Тиффани» с другой стороны: стена в зеркальных полосах, экран и белые цветы на столе"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Тиффани</h3>
                 <p class="say"><span class="nb">На&nbsp;8–10&nbsp;человек.</span> Завтракать необязательно. Петь обязательно.</p>
@@ -107,7 +118,12 @@
               </div>
             </li>
             <li class="bill" data-i="2">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/houston-1-s.avif"><img src="img/cabins/houston-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Хьюстон»: красные стены, фиолетовые кресла вокруг каменного стола, золотые пластинки и проволочная фигура под потолком"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/houston-2-s.avif"><img src="img/cabins/houston-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Хьюстон» с другой стороны: вывеска Whitney Houston и золотые пластинки в рамах"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Хьюстон</h3>
                 <p class="say">На&nbsp;шестерых. Для тех, кто берёт&nbsp;высокие.</p>
@@ -115,7 +131,12 @@
               </div>
             </li>
             <li class="bill" data-i="3">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/chanel-1-s.avif"><img src="img/cabins/chanel-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Шанель»: чёрно-белые полосы на стене, длинный стол с красными цветами и кресла с высоким куполом"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/chanel-2-s.avif"><img src="img/cabins/chanel-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Шанель» с другой стороны: белая стена из мягких панелей и круглые лампы над столом"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Шанель</h3>
                 <p class="say"><span class="nb">На&nbsp;14–18&nbsp;человек.</span> Маленькое чёрное платье и&nbsp;большой&nbsp;припев.</p>
@@ -123,7 +144,12 @@
               </div>
             </li>
             <li class="bill" data-i="4">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/sinatra-1-s.avif"><img src="img/cabins/sinatra-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Синатра»: деревянные панели, рыжие кожаные кресла вокруг мраморного стола, торшер и картина с бегущей лошадью"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/sinatra-2-s.avif"><img src="img/cabins/sinatra-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Синатра» с другой стороны: картина с лошадью крупно и кожаные кресла"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Синатра</h3>
                 <p class="say">На четверых. Вдвоём тоже хорошо. <span class="hour">600&nbsp;сом в&nbsp;час.</span></p>
@@ -131,7 +157,12 @@
               </div>
             </li>
             <li class="bill" data-i="5">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/jackson-1-s.avif"><img src="img/cabins/jackson-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Джексон»: лицо в тёмных очках во всю стену, полки с зелёной подсветкой, силуэт танцора и чёрный кожаный диван"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/jackson-2-s.avif"><img src="img/cabins/jackson-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Джексон» с другой стороны: светящиеся полки с фотографиями, рисунок в очках и красная дверь"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Джексон</h3>
                 <p class="say"><span class="nb">На&nbsp;8–10&nbsp;человек.</span> Танцевать придётся.</p>
@@ -139,7 +170,12 @@
               </div>
             </li>
             <li class="bill" data-i="6">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/tupac-1-s.avif"><img src="img/cabins/tupac-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Тупак»: портрет в короне и надпись Only God can judge me, банданы под потолком и чёрный стол с золотыми разводами"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/tupac-2-s.avif"><img src="img/cabins/tupac-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Тупак» с другой стороны: неоновая кассета, золотые пластинки на кирпичной стене и кожаные кресла"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Тупак</h3>
                 <p class="say">На&nbsp;восьмерых. Читать тоже считается.</p>
@@ -147,7 +183,12 @@
               </div>
             </li>
             <li class="bill" data-i="7">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/beatles-1-s.avif"><img src="img/cabins/beatles-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Битлз»: британский флаг на стене, синие кресла, овальный стол с пластинками и экран в светящемся круге"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/beatles-2-s.avif"><img src="img/cabins/beatles-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Битлз» с другой стороны: британский флаг во всю стену и вид вдоль стола"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Битлз</h3>
                 <p class="say"><span class="nb">На&nbsp;10–12&nbsp;человек.</span> Хором с&nbsp;первой ноты.</p>
@@ -155,7 +196,12 @@
               </div>
             </li>
             <li class="bill" data-i="8">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/marley-1-s.avif"><img src="img/cabins/marley-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Боб Марли»: длинный накрытый стол, бордовые кресла, бирюзовый диван и портрет в светящемся круге"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/marley-2-s.avif"><img src="img/cabins/marley-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Боб Марли» с другой стороны: экран на стене, накрытый стол и красный занавес"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Боб Марли</h3>
                 <p class="say">До&nbsp;30 гостей, и&nbsp;никто не&nbsp;спешит.</p>
@@ -163,7 +209,12 @@
               </div>
             </li>
             <li class="bill" data-i="9">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/tsoi-1-s.avif"><img src="img/cabins/tsoi-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Цой»: буквы «Кино» с зелёной подсветкой, золотые лампы, кожаный диван, гитара и названия песен на стене"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/tsoi-2-s.avif"><img src="img/cabins/tsoi-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Цой» с другой стороны: слово «Кино» на кирпичной стене и кожаный диван углом"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Цой</h3>
                 <p class="say"><span class="nb">На&nbsp;8–10&nbsp;человек.</span> Песни, которые знают&nbsp;все.</p>
@@ -171,7 +222,12 @@
               </div>
             </li>
             <li class="bill" data-i="10">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/callas-1-s.avif"><img src="img/cabins/callas-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Каллас»: длинный каменный стол с красными цветами и свечами, бордовый бархат на стене и белая лепнина"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/callas-2-s.avif"><img src="img/cabins/callas-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Каллас» с другой стороны: высокое кресло с часами у зеркальной арки и свечи на столе"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Каллас</h3>
                 <p class="say"><span class="nb">На&nbsp;14–16&nbsp;человек.</span> Для тех, кому мало одной&nbsp;октавы.</p>
@@ -179,7 +235,12 @@
               </div>
             </li>
             <li class="bill" data-i="11">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/khayyam-1-s.avif"><img src="img/cabins/khayyam-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Хайям»: охристые стены, резные восточные арки, полированный деревянный стол и синие кресла с узором"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/khayyam-2-s.avif"><img src="img/cabins/khayyam-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Хайям» с другой стороны: две арки, фонарь над столом и узорная штора"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Хайям</h3>
                 <p class="say"><span class="nb">На&nbsp;8–10&nbsp;человек.</span> Для тех, кто говорит&nbsp;стихами.</p>
@@ -187,7 +248,12 @@
               </div>
             </li>
             <li class="bill" data-i="12">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face">
+                  <picture><source type="image/avif" srcset="img/cabins/toktogul-1-s.avif"><img src="img/cabins/toktogul-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Токтогул»: красный ковёр с кыргызским орнаментом, синие кресла и длинный накрытый стол под лампами"></picture>
+                  <picture><source type="image/avif" srcset="img/cabins/toktogul-2-s.avif"><img src="img/cabins/toktogul-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Токтогул» с другой стороны: комузы на тёмной стене, синий диван и накрытый стол"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Токтогул</h3>
                 <p class="say"><span class="nb">На&nbsp;12–14&nbsp;человек.</span> Для песен, которые помнит&nbsp;дедушка.</p>
@@ -195,7 +261,7 @@
               </div>
             </li>
             <li class="bill" data-i="13">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet"></div>
               <div class="cap">
                 <h3 class="name">VIP Lounge</h3>
                 <p class="say">На&nbsp;8–10 человек. Имя придумайте&nbsp;сами.</p>
@@ -203,7 +269,16 @@
               </div>
             </li>
             <li class="bill" data-i="14">
-              <div class="sheet" aria-hidden="true"></div>
+              <div class="sheet">
+                <div class="face three">
+                  <picture data-place="c15"><source type="image/avif" srcset="img/cabins/queen-1-s.avif"><img src="img/cabins/queen-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Queen»: четыре портрета в овальных рамах, зелёные кожаные кресла, белый диван и красная телефонная будка"></picture>
+                  <picture data-place="c15" hidden><source type="image/avif" srcset="img/cabins/queen-2-s.avif"><img src="img/cabins/queen-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Queen» с другой стороны: портреты, люстра с абажурами и стол с закусками"></picture>
+                  <picture data-place="c16"><source type="image/avif" srcset="img/cabins/presley-1-s.avif"><img src="img/cabins/presley-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Пресли»: вывеска Elvis из лампочек, гитара на кирпичной стене и кожаные стулья вокруг стола"></picture>
+                  <picture data-place="c16" hidden><source type="image/avif" srcset="img/cabins/presley-2-s.avif"><img src="img/cabins/presley-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Пресли» с другой стороны: красная стена с пластинками и нос розового автомобиля"></picture>
+                  <picture data-place="c17"><source type="image/avif" srcset="img/cabins/armstrong-1-s.avif"><img src="img/cabins/armstrong-1.webp" width="1080" height="856" loading="lazy" decoding="async" alt="Кабинка «Армстронг»: красная стёганая стена с золотой пластинкой, длинный стол и синие кресла"></picture>
+                  <picture data-place="c17" hidden><source type="image/avif" srcset="img/cabins/armstrong-2-s.avif"><img src="img/cabins/armstrong-2.webp" width="1080" height="572" loading="lazy" decoding="async" alt="Кабинка «Армстронг» с другой стороны: портрет музыканта и светящийся зелёный круг на стене"></picture>
+                </div>
+              </div>
               <div class="cap">
                 <h3 class="name">Ещё три</h3>
                 <p class="say">Queen, Пресли и&nbsp;Армстронг. Всего у&nbsp;нас 17&nbsp;кабинок.</p>
@@ -283,6 +358,7 @@
     <button class="tear" type="button" data-book>Забронировать</button>
   </aside>
 
+  <dialog id="rooms" aria-label="Фотографии кабинки"></dialog>
   <dialog id="book" aria-labelledby="book-title"></dialog>
   <div class="say-live sr" role="status" aria-live="polite"></div>
 </body>

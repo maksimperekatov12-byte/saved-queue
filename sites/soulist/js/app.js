@@ -6,6 +6,7 @@ import { copy } from './request.js';
 import { Lit } from './lit.js';
 import { createCabins } from './cabins.js';
 import { createBooking } from './booking.js';
+import { createRooms } from './rooms.js';
 
 document.documentElement.classList.add('js');       // если встроенный скрипт страницы запрещён или уже сдался
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -150,7 +151,7 @@ if (!reduce) {
 
 /* ---------- состояние сцены ---------- */
 const S = { t: 0, dt: 0, open: 0, spot: { x: 0, y: 0, r: 200, k: 0 }, tint: [...VELVET], gel: [...BEAM], beam: 0, side: 1, ray: .024, mic: { x: 0, y: 0, h: 0, k: 1 }, house: .1, word: { k: 1, hot }, cut: { k: 0, y: 0 }, hem: 0 };
-const cabins = createCabins(cabEl);
+const rooms = createRooms($('#rooms')), cabins = createCabins(cabEl, rooms.open);
 let start = 0, Y = view.y, dark = 0, black = 0, blackTo = 0;
 const spot = { x: 0, y: 0, k: 0, iris: 1 };
 const bez = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
@@ -295,7 +296,7 @@ function frame(t, dt) {
   const shown = dark < .995 && !(inside && (view.y > G.cut.y + G.cut.h || view.y + H < G.cut.y));
   style(scene, 'visibility', shown ? 'visible' : 'hidden');
   S.rest = view.rest || view.capped;
-  if (shown && !booking.covers) stage?.draw(S);
+  if (shown && !booking.covers && !rooms.covers) stage?.draw(S);
 
   // Заголовки, которые зажигаются, пока едут вверх
   for (const s of sweeps) {

@@ -101,7 +101,18 @@ h1:focus, h3:focus { outline: none; }
 /* Афиша висит на двух нитях; тень уходит от луча влево и вниз, на занавес */
 .sheet { position: relative; aspect-ratio: 300 / 420; background: var(--wine); will-change: transform; box-shadow: -10px 16px 22px -8px rgba(5, 0, 3, .7), -26px 40px 54px -16px rgba(5, 0, 3, .8); }
 .sheet::before { content: ""; position: absolute; left: 11%; right: 11%; bottom: calc(100% - 7px); height: calc(26px + 7svh); border: solid rgba(255, 233, 211, .5); border-width: 0 1px; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
-.art { position: absolute; inset: 0; overflow: hidden; }
+/* На листе два снимка кабинки: сверху вся комната, снизу другой угол. Рисунок висит перед ними и в луче поднимается */
+.face { position: absolute; z-index: 0; inset: 0; display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); gap: 2px; overflow: hidden; }
+.face picture { min-height: 0; }
+.face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.three { grid-template-rows: repeat(3, minmax(0, 1fr)); } .three img { object-position: 50% 64%; } .three [data-place="c16"] img { object-position: 50% 74%; }
+.face::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 1px rgba(255, 248, 232, .5), inset 0 -2px rgba(14, 2, 8, .6); background: radial-gradient(circle at 11% 7px, #1d0510 2px, transparent 2.8px), radial-gradient(circle at 89% 7px, #1d0510 2px, transparent 2.8px), linear-gradient(rgba(18, 3, 10, 0) var(--clear, 72%), rgba(18, 3, 10, .76) var(--full, 100%)); }
+.look { position: absolute; inset: 0; visibility: hidden; cursor: pointer; }
+.here .look { visibility: inherit; } .now .look { cursor: zoom-in; }
+.look svg { position: absolute; right: 8px; top: 16px; width: 40px; padding: 10px; border-radius: 50%; background: rgba(18, 3, 10, .6); fill: none; stroke: var(--cream); stroke-width: 1.7; opacity: 0; transition: opacity .5s; }
+.now .look svg { opacity: 1; } .three ~ .look svg { left: 8px; right: auto; }
+.art { position: absolute; z-index: 1; inset: 0; overflow: hidden; box-shadow: 0 0 26px 6px rgba(5, 0, 3, .7); }
+.here:not(.far) .art { will-change: transform; }
 .art svg { display: block; width: 100%; height: 100%; }
 /* Луч падает на лист справа сверху, низ уходит в темноту. Бумага чуть выгнута, у кромок видна толщина */
 .art::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 1px rgba(255, 248, 232, .75), inset -1px 0 rgba(255, 244, 222, .35), inset 0 -2px rgba(14, 2, 8, .6), inset 1px 0 rgba(14, 2, 8, .3); background: radial-gradient(circle at 11% 7px, #1d0510 2px, transparent 2.8px), radial-gradient(circle at 89% 7px, #1d0510 2px, transparent 2.8px), linear-gradient(96deg, rgba(14, 2, 8, .3), rgba(14, 2, 8, 0) 14%, rgba(255, 246, 228, .1) 30%, rgba(255, 246, 228, 0) 47%, rgba(14, 2, 8, .1) 66%, rgba(255, 246, 228, .08) 84%, rgba(14, 2, 8, .12)), radial-gradient(110% 80% at 80% -6%, rgba(255, 244, 222, .42), rgba(255, 244, 222, .1) 48%, rgba(255, 244, 222, 0) 72%), linear-gradient(176deg, rgba(18, 3, 10, 0) var(--dusk, 46%), rgba(18, 3, 10, var(--sink, .5)) var(--deep, 100%)), url("../img/paper.svg"); }
@@ -186,6 +197,22 @@ h1:focus, h3:focus { outline: none; }
 .tear { position: relative; padding: 4px 24px 6px 18px; font-weight: 600; font-size: 1.125rem; -webkit-mask: radial-gradient(circle at 100% 50%, transparent 9px, #000 9.6px), radial-gradient(circle at 0 0, transparent 6px, #000 6.6px), radial-gradient(circle at 0 100%, transparent 6px, #000 6.6px); -webkit-mask-composite: source-in; mask: radial-gradient(circle at 100% 50%, transparent 9px, #000 9.6px), radial-gradient(circle at 0 0, transparent 6px, #000 6.6px), radial-gradient(circle at 0 100%, transparent 6px, #000 6.6px); mask-composite: intersect; }
 .tear::before { content: ""; position: absolute; left: -1px; top: 11px; bottom: 11px; border-left: 2px dotted rgba(42, 5, 18, .55); }
 
+/* ---------- снимки крупно ---------- */
+#rooms { position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; opacity: 0; transition: opacity .35s, display .35s allow-discrete, overlay .35s allow-discrete; }
+#rooms[open] { opacity: 1; }
+@starting-style { #rooms[open] { opacity: 0; } }
+#rooms::backdrop { background: #0E0207; }
+html:has(#rooms[open]) { overflow: hidden; }
+.rm { height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: max(14px, env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom)); }
+.rm .shut { position: fixed; top: max(8px, env(safe-area-inset-top)); left: auto; right: max(8px, env(safe-area-inset-right)); border-radius: 50%; background: rgba(18, 3, 10, .72); }
+.room { display: flex; flex-direction: column; }
+.room + .room { margin-top: 64px; }
+.room h2 { order: -2; margin: 0 72px 0 var(--side); font: italic 900 2.9rem/1 var(--show); letter-spacing: -.02em; }
+.room p { order: -1; margin: 6px var(--side) 16px; }
+.room img { display: block; width: 100%; height: auto; background: var(--wine) center / cover; }
+.room picture + picture img { margin-top: 4px; }
+.room .cta { align-self: flex-start; margin: 22px var(--side) 0; }
+
 /* ---------- занавес без WebGL ---------- */
 .fb, .fb i, .fb-stage, .fb-cloth, .fb-win { position: absolute; display: block; }
 .fb, .fb-stage, .fb-cloth { inset: 0; }
@@ -219,6 +246,7 @@ h1:focus, h3:focus { outline: none; }
   .about { margin-left: 38vw; }
   .l1 { font-size: 20vw; top: 8%; } .l2, .l3 { font-size: 15vw; } .l4 { font-size: 8vw; left: auto; right: var(--side); }
   .cabins { --w: min(46vw, 46svh); --cx: 58vw; }
+  .room { width: min(100%, calc((100svh - 250px) / 1.33)); margin: 0 auto; } .room h2, .room p, .room .cta { margin-left: 0; }
   .who { font-size: 18vw; }
   .half { font-size: 9vw; }
   .fifty .num { font-size: min(56vw, calc((100svh - 390px) / 1.7)); }
@@ -241,7 +269,7 @@ h1:focus, h3:focus { outline: none; }
   .you { font-size: 4.6vw; }
   .about { margin: 12px 0 0; max-width: 25em; }
   .l1 { font-size: 14vw; top: auto; bottom: max(14%, 118px); } .l2 { font-size: 10.4vw; top: 16%; } .l3 { font-size: 11vw; top: 14%; } .l4 { font-size: 5.4vw; left: var(--side); right: auto; bottom: max(14%, 118px); }
-  .cabins { --w: min(27vw, 50svh); --cx: 53vw; --name-room: .58; --name-max: .27; --sink: .8; --dusk: 34%; --deep: 84%; padding-top: 14svh; }
+  .cabins { --w: min(27vw, 50svh); --cx: 53vw; --name-room: .58; --name-max: .27; --sink: .8; --dusk: 34%; --deep: 84%; --clear: 50%; --full: 74%; padding-top: 14svh; }
   .who { font-size: 13vw; }
   .bill { margin-right: 5vw; }
   .cap { position: absolute; top: 0; left: 0; height: 100%; margin-top: 0; }
@@ -267,6 +295,16 @@ h1:focus, h3:focus { outline: none; }
   .encore { font-size: 11vw; margin: 0; }
   .ticket { left: auto; right: 5vw; bottom: 28px; min-width: 410px; }
 }
+/* Снимки на широком экране: слева вся комната, справа имя, кнопка и второй угол */
+@media (min-width: 1000px), (min-width: 560px) and (max-height: 500px) {
+  .rm { padding: 0 max(4.6vw, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .rooms { display: grid; gap: 12svh; align-content: safe center; min-height: 100%; padding: 5svh 0; }
+  .room { display: grid; grid-template: auto auto 1fr auto / minmax(0, 1.36fr) minmax(0, 1fr); column-gap: 2vw; width: min(100%, calc(90svh * 2.19 + 2vw)); margin: 0 auto; }
+  .room + .room { margin-top: 0; }
+  .room h2, .room p, .room .cta { grid-column: 2; margin: 0; }
+  .room h2 { font-size: min(6vw, 13svh); padding-right: 40px; } .room p { margin-top: 1svh; } .room .cta { grid-row: 3; place-self: start; margin: 2.4svh 0; }
+  .room picture { grid-area: 1 / 1 / -1 / 2; } .room picture + picture { grid-area: 4 / 2; align-self: end; } .room picture + picture img { margin-top: 0; }
+}
 /* На широком экране хватает места для трёх голосов в одной строке */
 @media (min-width: 1600px) and (min-height: 501px) {
   .word { bottom: 150px; }
@@ -291,8 +329,11 @@ h1:focus, h3:focus { outline: none; }
 /* ---------- без движения и без скриптов ---------- */
 html:not(.js) .ticket, html:not(.js) .cta, html:not(.js) .turn, html:not(.js) [data-copy] { display: none; }
 html:not(.js) .track { overflow: visible; }
-html:not(.js) .track ul { display: grid; gap: 26px; width: auto; padding: 0 var(--side); }
-html:not(.js) .bill { width: auto; margin: 0; } html:not(.js) .sheet { display: none; }
+html:not(.js) .track ul { display: grid; gap: 52px; width: auto; padding: 0 var(--side); }
+html:not(.js) .bill { width: auto; margin: 0; } html:not(.js) .sheet:empty { display: none; }
+html:not(.js) .sheet { aspect-ratio: auto; max-width: 640px; margin-bottom: 16px; box-shadow: none; visibility: visible !important; transform: none !important; } html:not(.js) .sheet::before, html:not(.js) .face::after { content: none; }
+html:not(.js) .art, html:not(.js) .dark, html:not(.js) .look { display: none; } html:not(.js) .cap { opacity: 1 !important; transform: none !important; }      /* скрипт начал и не закончил */
+html:not(.js) .face { position: static; display: block; } html:not(.js) .face img { height: auto; } html:not(.js) .face picture + picture img { margin-top: 4px; }
 html:not(.js) .cap { position: static; width: auto; margin: 0; padding: 0; }
 html:not(.js) .name, html:not(.js) .say { position: static; margin: 0; min-height: 0; } html:not(.js) .name { font-size: 3rem; }
 html:not(.js) #scene { background: repeating-linear-gradient(91deg, #1c0410 0, #4d0a22 20px, #6d0f30 32px, #1c0410 58px); }
