@@ -144,13 +144,6 @@ function toktogul() {
     + line('M146 30V340M150 30V340M154 30V340', '#FBE3C8', 1.3) + `</g>`);
 }
 
-/* VIP Lounge: дверь без имени */
-function lounge() {
-  return wrap('#0A3440', path('M0 336H300V420H0Z', '#07252E') + path('M68 58H214V336H68Z', '#051A21') + path('M78 68H204V336H78Z', LIGHT) + path('M78 336H204L292 420H40Z', '#E9D8B4')
-    + path('M78 68L156 46V360L78 336Z', '#14606E') + path('M90 92L144 78V190L90 194Z', '#0F4D59') + path('M90 214L144 212V322L90 312Z', '#0F4D59') + path('M146 206h6v26h-6Z', LIGHT)
-    + path(poly(Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 6.6 : 16, t = -Math.PI / 2 + i / 10 * T; return [117 + r * Math.cos(t) * .86, 118 + r * Math.sin(t)]; })), LIGHT) + path('M99 150L135 146V162L99 165Z', '#F6D9A0'));
-}
-
 /* Ещё три: свет в щелях занавеса */
 function more() {
   let s = ''; const N = 20;
@@ -173,6 +166,5 @@ export const POSTERS = [
   { id: 'c11', name: 'Каллас', tint: '#8C1739', gel: '#FFD9CC', ink: '#FFF3DC', svg: callas },
   { id: 'c12', name: 'Хайям', tint: '#13738F', gel: '#D6FBFF', ink: '#FFF3DC', svg: khayyam },
   { id: 'c13', name: 'Токтогул', tint: '#A84D3A', gel: '#FFDDB8', ink: '#3A1E35', svg: toktogul },
-  { id: 'c14', name: 'VIP Lounge', tint: '#11606F', gel: '#FFF0D2', ink: '#FFF3DC', svg: lounge },
   { id: 'more', name: 'Ещё три', tint: '#A3103F', gel: '#FFF1D6', ink: '#FFF3DC', svg: more },
 ];

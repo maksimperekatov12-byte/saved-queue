@@ -105,7 +105,7 @@ h1:focus, h3:focus { outline: none; }
 .face { position: absolute; z-index: 0; inset: 0; display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); gap: 2px; overflow: hidden; }
 .face picture { min-height: 0; }
 .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.three { grid-template-rows: repeat(3, minmax(0, 1fr)); } .three img { object-position: 50% 64%; } .three [data-place="c16"] img { object-position: 50% 74%; }
+.three { grid-template-rows: repeat(3, minmax(0, 1fr)); } .three img { object-position: 50% 64%; } .three [data-place="c15"] img { object-position: 50% 74%; }
 .face::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 1px rgba(255, 248, 232, .5), inset 0 -2px rgba(14, 2, 8, .6); background: radial-gradient(circle at 11% 7px, #1d0510 2px, transparent 2.8px), radial-gradient(circle at 89% 7px, #1d0510 2px, transparent 2.8px), linear-gradient(rgba(18, 3, 10, 0) var(--clear, 72%), rgba(18, 3, 10, .76) var(--full, 100%)); }
 .look { position: absolute; inset: 0; visibility: hidden; cursor: pointer; }
 .here .look { visibility: inherit; } .now .look { cursor: zoom-in; }
