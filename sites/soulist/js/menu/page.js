@@ -1,6 +1,6 @@
 // Страница «Меню» целиком. Чистая функция: разобранное меню → готовая разметка.
 // Её вызывают и сборщик (art/menu.mjs), и браузер, когда на menu.soulist.kg сменились цены, поэтому здесь нет ни Node, ни document.
-// Порядок сцен: занавес с «Антрактом» → буфет (кухня) → бар → касса (Crazy Menu) → коридор кабинок и гардероб (услуги).
+// Порядок сцен: занавес со словом «Меню» → буфет (кухня) → бар → касса (Crazy Menu) → коридор кабинок и гардероб (услуги).
 // Один закон на всю страницу: кремовая бумага значит цена. На полке это ценник, в баре бирка, в кассе билет, на двери кабинки табличка на ручке.
 import { venue } from '../venue.js';
 import { HOME, group as spaced } from './source.js';
@@ -299,7 +299,7 @@ ${p.note ? piece('note', `<p class="note">${tie(p.note)}</p>`) : ''}`,
   <meta property="og:title" content="${t.share}">
   <meta property="og:description" content="${t.about}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${SITE}/img/share-menu-${lang}.jpg">
+  <meta property="og:image" content="${SITE}/img/share-menu-${lang}.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -323,7 +323,7 @@ ${LANGS.map(l => `  <link rel="alternate" hreflang="${l[0]}" href="${SITE}/menu/
       <a class="mark" href="${root}" aria-label="${t.home}">Soulist</a>
       <nav class="tongues" aria-label="${t.langs}">${LANGS.map(([code, short, full, to]) => `<a href="${root}menu/${to}" lang="${code}" hreflang="${code}" aria-label="${full}"${code === lang ? ' aria-current="page"' : ''}>${short}</a>`).join(' ')}</nav>
     </div>
-    <h1><span class="word">${t.word}</span> <span class="plain">${t.plain.map(s => `<span>${s}</span>`).join(' ')}</span></h1>
+    <h1><span class="word">${t.word}</span> <span class="plain">${t.plain}</span></h1>
     <div class="props" aria-hidden="true">${PROPS.filter(s => PICS[s]).map((s, k) => `<span class="prop p${k + 1}">${picture(s, '', ['(min-aspect-ratio: 11/10) 18vw, 40vw', '(min-aspect-ratio: 11/10) 28vw, 70vw', '(min-aspect-ratio: 11/10) 20vw, 40vw', '28vw'][k], k < 3)}</span>`).join('')}</div>
   </header>
 
@@ -335,8 +335,8 @@ ${scene[p.id](p)}
 </section>`).join('\n\n')}
   </main>
 
-  <footer class="bell">
-    <p class="yours">${t.bell}</p>
+  <footer class="last">
+    <p class="yours">${t.last}</p>
     <a class="phone" href="tel:+996990998998">0990${NB}998${NB}998</a>
     <a class="phone" href="tel:+996702998998">0702${NB}998${NB}998</a>
     ${cta(book(), t.book)}

@@ -84,7 +84,7 @@ const eye = new IntersectionObserver(seen => { for (const { isIntersecting, targ
   }
   $$('.index li a').forEach(a => now(a, decodeURIComponent(a.hash) === place));
 } }, { rootMargin: '-36% 0px -64% 0px' });
-const watch = () => { eye.disconnect(); $$('.foyer, .part, .group, .bell').forEach(el => eye.observe(el)); }; watch();
+const watch = () => { eye.disconnect(); $$('.foyer, .part, .group, .last').forEach(el => eye.observe(el)); }; watch();
 
 /* ---------- полки за экраном не рисуются: прокрутка легче, а рост полок к этому времени уже запомнен ---------- */
 let width = innerWidth, rest = 0;
