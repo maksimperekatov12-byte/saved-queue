@@ -24,7 +24,7 @@ const TEMPLATE = `
     <form class="paper" method="dialog" novalidate>
       <div class="half-a">
         <button class="shut" type="button" aria-label="Закрыть бронь"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button>
-        <h2 id="book-title" class="sr">Бронь в\u00a0Солисте</h2>
+        <h2 id="book-title" class="sr">Бронь в\u00a0Soulist</h2>
         <div class="phrase"></div>
         <p class="hint">Нажмите на подчёркнутое слово, чтобы его поменять.</p>
       </div>

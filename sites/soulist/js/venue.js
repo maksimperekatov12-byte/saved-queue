@@ -1,4 +1,4 @@
-// Всё о Солисте в одном месте: контакты, кабинки, цены. Правится здесь.
+// Всё о Soulist в одном месте: контакты, кабинки, цены. Правится здесь.
 import { plural } from './night.js';
 
 const ICONS = ['Монро', 'Тиффани', 'Хьюстон', 'Шанель', 'Синатра', 'Джексон', 'Тупак', 'Битлз', 'Боб Марли', 'Цой', 'Каллас', 'Хайям', 'Токтогул', 'VIP Lounge', 'Queen', 'Пресли', 'Армстронг'];
@@ -14,7 +14,7 @@ const KNOWN = {
 };
 
 export const venue = {
-  id: 'soulist', name: 'Солист', latin: 'Soulist', toName: 'в Солист',
+  id: 'soulist', name: 'Soulist', toName: 'в Soulist',
   phones: [{ label: '0990 998 998', tel: '+996990998998' }, { label: '0702 998 998', tel: '+996702998998' }],
   whatsapp: '996702998998',      // тот же номер стоял на прежнем сайте soulist.kg
   instagram: { label: '@soulist_bishkek', url: 'https://www.instagram.com/soulist_bishkek/', direct: 'https://ig.me/m/soulist_bishkek' },

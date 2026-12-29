@@ -106,7 +106,7 @@ function weave() {
     const sheet = document.createElement('canvas'), c = sheet.getContext('2d');
     sheet.width = Math.round(w * q); sheet.height = Math.round(h * q);
     c.scale(q, q * sy); c.font = `italic 900 ${fs}px "Solist Display"`; c.fillStyle = '#fff';
-    const m = c.measureText('С'), up = m.fontBoundingBoxAscent, base = (G.word.h - up - m.fontBoundingBoxDescent) / 2 + up;
+    const m = c.measureText('S'), up = m.fontBoundingBoxAscent, base = (G.word.h - up - m.fontBoundingBoxDescent) / 2 + up;
     for (const l of letters) c.fillText(l.text, pad + l.el.offsetLeft, pad + base);
     stage.word(sheet, box); wovenAs = as; pose = '';       // в спокойном режиме картину со словом надо нарисовать заново
   }
@@ -198,7 +198,7 @@ function drawHero(p, dt) {
   style(about, 'opacity', lerp(DIM, 1, smooth(clamp((age - 1.05) / .8))).toFixed(3));
   style(hero, 'visibility', p > .45 ? 'hidden' : 'visible');
   style(mark, 'opacity', smooth(seg(p, .2, .34)).toFixed(3));
-  // На телефоне «Меню» занимает угол, где потом появится «Солист»: уходит вместе с текстом первого экрана
+  // На телефоне «Меню» занимает угол, где потом появится Soulist: уходит вместе с текстом первого экрана
   if (dishes) { const gone = view.wide ? 0 : go; style(dishes, 'opacity', (1 - gone).toFixed(3)); style(dishes, 'visibility', gone < 1 ? 'visible' : 'hidden'); }
   style(topline, 'opacity', lerp(DIM, 1, smooth(clamp(age / .9))).toFixed(3));
 }

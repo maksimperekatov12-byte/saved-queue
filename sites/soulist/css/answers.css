@@ -1,4 +1,4 @@
-/* Солист. Страницы без занавеса на холсте: «Суфлёр подскажет» и «Забыли слова?» */
+/* Soulist. Страницы без занавеса на холсте: «Суфлёр подскажет» и «Забыли слова?» */
 @font-face { font-family: "Solist Display"; src: url("../fonts/display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Solist Text"; src: url("../fonts/text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 :root {

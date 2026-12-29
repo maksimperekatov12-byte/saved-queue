@@ -1,4 +1,4 @@
-/* Солист: бархат, темнота и один луч */
+/* Soulist: бархат, темнота и один луч */
 @font-face { font-family: "Solist Display"; src: url("../fonts/display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Solist Text"; src: url("../fonts/text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 
@@ -52,7 +52,7 @@ h1:focus, h3:focus { outline: none; }
 .mark { font-size: 1.75rem; line-height: 1.1; }
 .sign { position: relative; font-size: .9375rem; text-align: right; }
 /* «Меню» ничего в строке не сдвигает. На широком экране стоит слева от часов. На телефоне занимает левый угол
-   и уходит раньше, чем там появится «Солист»; без анимации «Солист» на месте сразу, тогда ссылка под часами */
+   и уходит раньше, чем там появится Soulist; без анимации Soulist на месте сразу, тогда ссылка под часами */
 .sign .plain { position: absolute; right: 0; top: 100%; font-size: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .js .mark { opacity: 0; } .js .sign { position: static; } .js .sign .plain { left: 0; right: auto; top: -1.75px; }
@@ -60,7 +60,7 @@ h1:focus, h3:focus { outline: none; }
 /* Край луча у верхней кромки темнее, иначе на нём не прочесть, открыто ли */
 .top::before { content: ""; position: absolute; z-index: -1; inset: -40px calc(-1 * var(--side)) -64px; background: linear-gradient(rgba(18, 3, 10, .78), rgba(18, 3, 10, .5) 52%, transparent); pointer-events: none; }
 .hero { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
-.word { position: absolute; left: 0; right: 0; bottom: 292px; --sy: 2.05; font-size: 25.6vw; line-height: 1; text-align: center; transform: scaleY(var(--sy)); transform-origin: 50% 78%; white-space: nowrap; }
+.word { position: absolute; left: 0; right: 0; bottom: 292px; --sy: 2.05; font-size: 29.2vw; line-height: 1; text-align: center; transform: scaleY(var(--sy)); transform-origin: 50% 78%; white-space: nowrap; }
 .ink { display: inline-block; position: relative; padding: 0 .04em; }
 .woven { opacity: 0; transition: opacity .5s; }
 .lt { position: relative; display: inline-block; transform-origin: 50% 100%; color: rgba(255, 224, 205, .4); }
@@ -264,7 +264,7 @@ html:has(#rooms[open]) { overflow: hidden; }
   body { font-size: 1.1875rem; }
   .sign, .js .sign { position: relative; font-size: 1.0625rem; }
   .sign .plain, .js .sign .plain { left: auto; right: calc(100% + 34px); top: 50%; transform: translateY(-50%); }
-  .word { --sy: 1; font-size: min(25.6vw, 62vh); bottom: 174px; transform-origin: 50% 80%; }
+  .word { --sy: 1; font-size: min(29.2vw, 62vh); bottom: 174px; transform-origin: 50% 80%; }
   .under { bottom: 40px; right: auto; }
   .you { font-size: 4.6vw; }
   .about { margin: 12px 0 0; max-width: 25em; }
@@ -314,7 +314,7 @@ html:has(#rooms[open]) { overflow: hidden; }
 
 @media (min-width: 560px) and (max-height: 500px) {
   body { font-size: 1.0625rem; }
-  .word { font-size: min(25.6vw, 54svh); bottom: 96px; }
+  .word { font-size: min(29.2vw, 60svh); bottom: 96px; }
   .under { bottom: 18px; } .you { font-size: 3rem; }
   .about { display: none; }
   .l1 { font-size: 27svh; bottom: 24%; } .l2 { font-size: 22svh; } .l3 { font-size: 21svh; } .l4 { font-size: 11svh; bottom: 23%; }
