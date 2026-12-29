@@ -1,14 +1,15 @@
 // Бронь: дом, в котором каждый гость зажигает своё окно. Логика заявки лежит в request.js, здесь только вид и касания.
 import { venue } from './venue.js';
-import { nights, when, minutes, nightNow, isOpen, canComeNow, plural } from './night.js';
+import { nights, whenLine, minutes, nightNow, isOpen, canComeNow, plural, dayNumber } from './night.js';
+import { tr, T, neat, lang } from './tr.js';
 import { OCCASIONS, initial, suggest, money, lateBooking, primary, message, invite, waLink, shareLink, copy } from './request.js';
 import { reduce, tween, inOutCubic } from './core.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const PLACES = [{ id: 'hall', label: 'Зал' }, { id: 'cabin', label: 'Кабинка' }, { id: '', label: 'Подскажите' }];
+const PLACES = [{ id: 'hall', label: T('Зал') }, { id: 'cabin', label: T('Кабинка') }, { id: '', label: T('Подскажите') }];
 const TIMES = ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00'];
 const order = t => { const h = +t.slice(0, 2); return (h < 6 ? h + 24 : h) * 60 + +t.slice(3); };
-const nice = n => n.toLowerCase().replace(/(^|[ -])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+const nice = n => n.toLocaleLowerCase(lang).replace(/(^|[ -])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase(lang));
 
 export function createBooking({ now }) {
   const dlg = $('#booking'), range = $('#people'), seats = $('.seats-grid'), count = $('.bk-count');
@@ -50,7 +51,7 @@ export function createBooking({ now }) {
 
   function people(n, silent) {
     n = Math.max(1, Math.min(30, n)); s.people = n; range.value = n;
-    range.setAttribute('aria-valuetext', n === 30 ? '30 и больше' : String(n));
+    range.setAttribute('aria-valuetext', n === 30 ? tr('30 и больше') : String(n));
     const a = Math.min(lit, n), b = Math.max(lit, n);
     cells.forEach((c, i) => {
       c.classList.toggle('on', i < n);
@@ -73,41 +74,41 @@ export function createBooking({ now }) {
   }
   const names = () => {
     const w = venue.wishes.filter(x => picked.has(x.id) && (!x.only || x.only.includes(s.date))).map(x => x.text);
-    if (s.occasion === 'birthday' && guestName) w.unshift(`Именинник: ${nice(guestName)}.`);
+    if (s.occasion === 'birthday' && guestName) w.unshift({ text: T('Именинник: {name}.'), name: nice(guestName) });
     return w;
   };
 
   function render() {
     const t = now(); fix(); s.wishes = names();
-    group($('.dates', dlg), nights(t, 14).map(n => ({ v: n.date, k: n.label, cls: n.weekend ? 'we' : '', name: `${n.label}, ${n.full}`, html: `<b>${n.day}</b><small>${n.wd}</small>` })), s.date, v => { s.date = v; render(); });
+    group($('.dates', dlg), nights(t, 14).map(n => ({ v: n.date, k: n.label, cls: n.weekend ? 'we' : '', name: neat(`${n.label}, ${n.full}`), html: `<b>${n.day}</b><small>${n.wd}</small>` })), s.date, v => { s.date = v; render(); });
     const { list, canNow } = timesFor(s.date);
-    group($('.times', dlg), [...(canNow ? [{ v: 'now', html: '<b>Едем сейчас</b>', cls: 'now' }] : []), ...list.map(x => ({ v: x, html: `<b>${x}</b>`, cls: 't' + x.slice(0, 2) }))], s.time, v => { s.time = v; render(); });
-    group($('.places', dlg), PLACES.map(p => ({ v: p.id, html: `<b>${p.label}</b>` })), s.place || '', v => { s.place = v || null; render(); });
-    group($('.occasions', dlg), OCCASIONS.map(o => ({ v: o.id, html: `<b>${o.label}</b>` })), s.occasion, v => { s.occasion = v; render(); });
+    group($('.times', dlg), [...(canNow ? [{ v: 'now', html: `<b>${tr('Едем сейчас')}</b>`, cls: 'now' }] : []), ...list.map(x => ({ v: x, html: `<b>${x}</b>`, cls: 't' + x.slice(0, 2) }))], s.time, v => { s.time = v; render(); });
+    group($('.places', dlg), PLACES.map(p => ({ v: p.id, html: `<b>${tr(p.label)}</b>` })), s.place || '', v => { s.place = v || null; render(); });
+    group($('.occasions', dlg), OCCASIONS.map(o => ({ v: o.id, html: `<b>${tr(o.label)}</b>` })), s.occasion, v => { s.occasion = v; render(); });
     guest.hidden = s.occasion !== 'birthday';
 
-    const line = s.time === 'now' ? 'Сегодня, едем сейчас' : when(s.date, s.time);
+    const line = s.time === 'now' ? tr('Сегодня, едем сейчас') : whenLine(s.date, s.time);
     put($('[data-when]'), line[0].toUpperCase() + line.slice(1));
-    $('[data-sum]').innerHTML = `${s.people === 30 ? '30+' : s.people} ${plural(s.people, 'гость', 'гостя', 'гостей')}<br>${s.time === 'now' ? 'сейчас' : `${+s.date.slice(8)}.${s.date.slice(5, 7)}, ${s.time}`}`;
+    $('[data-sum]').innerHTML = `${tr(plural(s.people, '{n} гость', '{n} гостя', '{n} гостей'), { n: s.people === 30 ? '30+' : s.people })}<br>${s.time === 'now' ? tr('сейчас') : neat(`${dayNumber(s.date)}, ${s.time}`)}`;
     const late = lateBooking(s, t); $('[data-late]').hidden = !late;
 
     const fit = suggest(s);
     put($('[data-title]'), fit.title); put($('[data-why]'), fit.why);
     const m = money(s).map(x => `<div><dt>${x.label}</dt><dd>${x.value}</dd></div>`).join(''), box = $('[data-money]');
     if (box.innerHTML !== m) box.innerHTML = m;
-    put($('[data-prices]'), venue.prices); put($('[data-rules]'), `${venue.entry} ${venue.late}`);
+    put($('[data-prices]'), tr(venue.prices)); put($('[data-rules]'), neat(`${tr(venue.entry)} ${tr(venue.late)}`));
 
     const wl = $('.wishes', dlg), show = venue.wishes.filter(w => (!w.only || w.only.includes(s.date)) && !(w.id === 'greet' && s.occasion === 'birthday'));
-    if ([...wl.children].map(b => b.dataset.v).join() !== show.map(w => w.id).join()) wl.innerHTML = show.map(w => `<button type="button" data-v="${w.id}"><b>${w.label}</b></button>`).join('');
+    if ([...wl.children].map(b => b.dataset.v).join() !== show.map(w => w.id).join()) wl.innerHTML = show.map(w => `<button type="button" data-v="${w.id}"><b>${tr(w.label)}</b></button>`).join('');
     for (const b of wl.children) b.setAttribute('aria-pressed', picked.has(b.dataset.v));
 
     const msg = message(s, t); put(text, msg);
     const first = primary(s, t), phone = venue.phones[0];
-    const wa = `<a class="act a-wa" target="_blank" rel="noopener" href="${waLink(msg)}"><b>Написать в&nbsp;WhatsApp</b></a>`;
-    const call = `<a class="act a-call" href="tel:${phone.tel}"><b>Позвонить</b><span>${phone.label.replace(/ /g, '\u00a0')}</span></a>`;
+    const wa = `<a class="act a-wa" target="_blank" rel="noopener" href="${waLink(msg)}"><b>${tr('Написать в\u00a0WhatsApp')}</b></a>`;
+    const call = `<a class="act a-call" href="tel:${phone.tel}"><b>${tr('Позвонить')}</b><span>${phone.label.replace(/ /g, '\u00a0')}</span></a>`;
     const html = (first === 'call' ? call + wa : wa + call)
-      + '<button type="button" class="act small" data-copy="text"><b>Скопировать</b></button>'
-      + `<a class="act small" target="_blank" rel="noopener" href="${shareLink(invite(s, t))}"><b>Позвать друзей</b></a>`;
+      + `<button type="button" class="act small" data-copy="text"><b>${tr('Скопировать')}</b></button>`
+      + `<a class="act small" target="_blank" rel="noopener" href="${shareLink(invite(s, t))}"><b>${tr('Позвать друзей')}</b></a>`;
     if (go.dataset.key !== html) { go.dataset.key = html; go.innerHTML = html; }
   }
   const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
@@ -133,8 +134,8 @@ export function createBooking({ now }) {
   dlg.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { close(); return; }
     const c = e.target.closest('[data-copy]'); if (!c) return;
-    const ok = copy(text.textContent), b = $('b', c); b.textContent = ok ? 'Скопировано' : 'Не вышло, выделите текст'; flip(c); said.textContent = b.textContent;
-    setTimeout(() => { b.textContent = 'Скопировать'; said.textContent = ''; }, 2400);
+    const ok = copy(text.textContent), b = $('b', c); b.textContent = ok ? tr('Скопировано') : tr('Не вышло, выделите текст'); flip(c); said.textContent = b.textContent;
+    setTimeout(() => { b.textContent = tr('Скопировать'); said.textContent = ''; }, 2400);
   });
 
   /* ---------- «К сообщению»: видно, пока ответ ниже экрана ---------- */

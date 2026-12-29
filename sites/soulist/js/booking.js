@@ -1,14 +1,15 @@
 // Бронь: билет с одной фразой. Подчёркнутые слова нажимаются и меняют фразу.
 // Что подходит, сколько стоит и какое сообщение уйдёт, решает request.js.
 import { venue } from './venue.js';
-import { MANY, OCCASIONS, crowd, initial, suggest, money, primary, message, waLink, copy, placeById } from './request.js';
-import { nights, nightNow, phase, minutes, when, plural, dow, arrival, canComeNow } from './night.js';
+import { MANY, OCCASIONS, WORD, crowd, initial, suggest, money, primary, message, waLink, copy, placeById } from './request.js';
+import { nights, nightNow, phase, minutes, plural, dow, arrival, canComeNow, dayParts, weekHeads, timeTo } from './night.js';
+import { tr, T, neat } from './tr.js';
 
 const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
 const whole = s => s.replace(/дресс-код|\d+–\d+/gi, '<span class="nb">$&</span>');      // не рвём и на узком телефоне
-const PLEDGE = 'Бронь действует, когда администратор её\u00a0подтвердит.';
-const lower = s => s[0].toLowerCase() + s.slice(1);
+const PLEDGE = tr('Бронь действует, когда администратор её\u00a0подтвердит.');
+const WHY = { just: T('просто попеть'), duo: T('вечер вдвоём'), first: T('поём впервые'), ...WORD };
 const TIMES = ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00', '01:30', '02:00', '03:00', '04:00'];
 const order = t => { const m = +t.slice(0, 2) * 60 + +t.slice(3); return m < 360 ? m + 1440 : m; };
 
@@ -23,10 +24,10 @@ const TEMPLATE = `
   <div class="bk">
     <form class="paper" method="dialog" novalidate>
       <div class="half-a">
-        <button class="shut" type="button" aria-label="Закрыть бронь"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button>
-        <h2 id="book-title" class="sr">Бронь в\u00a0Soulist</h2>
+        <button class="shut" type="button" aria-label="${tr('Закрыть бронь')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button>
+        <h2 id="book-title" class="sr">${tr('Бронь в\u00a0Soulist')}</h2>
         <div class="phrase"></div>
-        <p class="hint">Нажмите на подчёркнутое слово, чтобы его поменять.</p>
+        <p class="hint">${tr('Нажмите на подчёркнутое слово, чтобы его поменять.')}</p>
       </div>
       <div class="half-b">
         <div class="pick" id="pick" hidden></div>
@@ -34,10 +35,10 @@ const TEMPLATE = `
           <p class="fit" aria-live="polite"></p>
           <dl class="money"></dl>
           <p class="note" data-prices></p>
-          <fieldset class="wishes"><legend>Можно добавить</legend><div></div></fieldset>
+          <fieldset class="wishes"><legend>${tr('Можно добавить')}</legend><div></div></fieldset>
           <p class="rule" data-entry></p>
           <p class="rule" data-late></p>
-          <h3>Готовое сообщение</h3>
+          <h3>${tr('Готовое сообщение')}</h3>
           <p class="ready" tabindex="0"></p>
           <p class="second"></p>
         </div>
@@ -54,31 +55,30 @@ export function createBooking(dialog, { speak }) {
   // Страницу перезагрузили с открытым билетом: лишний шаг «Назад» не нужен
   if (history.state?.book) try { history.replaceState(null, ''); } catch { /* останется лишний шаг */ }
 
-  $('[data-prices]', dialog).textContent = venue.prices;
-  $('[data-entry]', dialog).innerHTML = whole(venue.entry);
-  $('[data-late]', dialog).textContent = venue.late;
-  $('.wishes div', dialog).innerHTML = venue.wishes.map(w => `<label class="tick"><input type="checkbox" value="${w.id}"><span>${w.label}</span></label>`).join('');
+  $('[data-prices]', dialog).textContent = tr(venue.prices);
+  $('[data-entry]', dialog).innerHTML = whole(tr(venue.entry));
+  $('[data-late]', dialog).textContent = tr(venue.late);
+  $('.wishes div', dialog).innerHTML = venue.wishes.map(w => `<label class="tick"><input type="checkbox" value="${w.id}"><span>${tr(w.label)}</span></label>`).join('');
 
   /* ---------- фраза ---------- */
   // Длинная дата делится на части, чтобы переноситься по словам; для чтения вслух это одна кнопка
-  const word = (key, parts, label) => parts.map((t, i) => {
-    const tail = /[.,]$/.test(t) ? t.slice(-1) : '', body = tail ? t.slice(0, -1) : t;
-    return `<span class="nb"><button type="button" class="slot" data-key="${key}" ${i ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${label}" aria-expanded="${panel === key}" aria-controls="pick"`}>${body}</button>${tail}</span>`;
+  const word = (key, parts, label, before = '', after = '') => parts.map((t, i) => {
+    const tail = /[,，、]$/.test(t) ? t.slice(-1) : '', body = tail ? t.slice(0, -1) : t;
+    return `<span class="nb">${i ? '' : before}<button type="button" class="slot" data-key="${key}" ${i ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${label}" aria-expanded="${panel === key}" aria-controls="pick"`}>${body}</button>${tail}${i === parts.length - 1 ? after : ''}</span>`;
   }).join(' ');
+  // Порядок слов задаёт перевод, а слова в фигурных скобках нажимаются. То, что приклеено к ним неразрывным пробелом, переносится вместе с ними
+  const phrased = (text, slots) => text.replace(/([^\s{}]*\u00a0)?\{(\w+)\}((?:\u00a0[^\s{}]+)?\p{P}*)/gu, (_, before, k, after) => word(...slots[k], before, after));
   function say() {
-    const occ = OCCASIONS.find(o => o.id === s.occasion), place = placeById(s.place);
-    const who = word('people', [crowd(s.people)], `Нас ${crowd(s.people)}, изменить`);
-    let date;
-    if (s.time === 'now') date = `едем ${word('when', ['прямо', 'сейчас.'], 'Едем прямо сейчас, изменить')}`;
-    else {
-      const text = when(s.date, s.time), bits = text.split(', ');
-      const time = s.time, days = bits.slice(0, -1).flatMap(b => b.split(/\s(?=на\s)/));
-      days[days.length - 1] = days.at(-1);
-      const head = +time.slice(0, 2) < 6 && days.length > 2 ? [days[0], days[1] + ',', days[2]] : [days[0] + ',', days[1]];
-      date = `придём ${word('when', head, `День: ${bits.slice(0, -1).join(', ')}, изменить`)} <span class="nb">к\u00a0${word('time', [time + '.'], `Время: ${time}, изменить`)}</span>`;
-    }
-    const why = { just: 'просто попеть', duo: 'вечер вдвоём', first: 'поём впервые' }[s.occasion] || lower(occ.label);
-    phrase.innerHTML = `<p>Нас ${who}, ${date}</p><p>Повод: ${word('occasion', (why + '.').split(' '), `Повод: ${why}, изменить`)}</p><p>Кабинка: ${word('place', place ? [place.name + '.'] : ['подберите', 'сами.'], `Кабинка: ${place ? place.name : 'подберите сами'}, изменить`)}</p>`;
+    const place = placeById(s.place), who = crowd(s.people), day = s.time === 'now' ? [] : dayParts(s.date, s.time), what = tr(WHY[s.occasion]), name = place ? tr(place.name) : tr('подберите сами');
+    const slots = {
+      who: ['people', [who], tr('Нас {who}, изменить', { who })],
+      now: ['when', tr('прямо сейчас').split(' '), tr('Едем прямо сейчас, изменить')],
+      when: ['when', day, tr('День: {day}, изменить', { day: day.join(' ') })],
+      time: ['time', [timeTo(s.time)], tr('Время: {time}, изменить', { time: s.time })],
+      what: ['occasion', what.split(' '), tr('Повод: {what}, изменить', { what })],
+      place: ['place', place ? [name] : name.split(' '), tr('Кабинка: {place}, изменить', { place: name })],
+    };
+    phrase.innerHTML = [s.time === 'now' ? tr('Нас {who}, едем {now}.') : tr('Нас {who}, придём {when} к\u00a0{time}.'), tr('Повод: {what}.'), tr('Кабинка: {place}.')].map(t => `<p>${phrased(t, slots)}</p>`).join('');
     $$('.slot', phrase).forEach(b => b.classList.toggle('on', b.dataset.key === panel));
   }
 
@@ -86,33 +86,32 @@ export function createBooking(dialog, { speak }) {
   function tell() {
     const ts = Date.now(), fit = suggest(s), msg = message(s, ts), first = primary(s, ts), tel = venue.phones[0], wa = waLink(msg);
     const place = fit.place;
-    $('.fit', dialog).innerHTML = whole(fit.better || !fit.chosen ? fit.chosen ? fit.why : place && !fit.many ? `Подойдёт «${fit.title}». ${fit.why}` : fit.why
-      : fit.confirm && !place?.max ? `«${place.name}»: вместит ли всех, администратор скажет при брони.` : fit.why);
+    $('.fit', dialog).innerHTML = whole(neat(!fit.chosen && place && !fit.many ? `${tr('Подойдёт «{name}».', { name: fit.title })} ${fit.why}` : fit.why));
     $('.money', dialog).innerHTML = money(s).map(m => `<div><dt>${m.label}</dt><dd>${m.value}</dd>${m.note ? `<dd class="aside">${m.note}</dd>` : ''}</div>`).join('');
     $('.ready', dialog).textContent = msg.replace(/(\d) (?=[а-яё])/g, '$1\u00a0').replace(/(^|\s)(в|во|к|с|на|до) /gm, '$1$2\u00a0');
     if (copied && copied !== msg) { copied = ''; $('.confirm', dialog).textContent = PLEDGE; }
-    const call = `<a class="go" data-go="call" href="tel:${tel.tel}">Позвонить ${tel.label.replace(/ /g, '\u00a0')}</a>`;
-    const direct = `<a class="go" data-go="direct" href="${venue.instagram.direct}" target="_blank" rel="noopener">Скопировать и\u00a0открыть Direct</a>`;
-    const chat = wa ? `<a class="go" data-go="wa" href="${wa}" target="_blank" rel="noopener">Написать в\u00a0WhatsApp</a>` : '';
+    const call = `<a class="go" data-go="call" href="tel:${tel.tel}">${tr('Позвонить')} ${tel.label.replace(/ /g, '\u00a0')}</a>`;
+    const direct = `<a class="go" data-go="direct" href="${venue.instagram.direct}" target="_blank" rel="noopener">${tr('Скопировать и\u00a0открыть Direct')}</a>`;
+    const chat = wa ? `<a class="go" data-go="wa" href="${wa}" target="_blank" rel="noopener">${tr('Написать в\u00a0WhatsApp')}</a>` : '';
     const list = { call: [call, chat || direct], direct: [direct, call], wa: [chat, call] }[first];
     if (acts.innerHTML !== list.join('')) acts.innerHTML = list.join('');
-    $('.second', dialog).innerHTML = `Второй телефон: <a href="tel:${venue.phones[1].tel}">${venue.phones[1].label.replace(/ /g, '\u00a0')}</a>. Instagram: <a href="${venue.instagram.url}" target="_blank" rel="noopener">${venue.instagram.label}</a>. <button type="button" class="just-copy">Скопировать сообщение</button>`;
+    $('.second', dialog).innerHTML = tr('Второй телефон: {phone}. Instagram: {insta}.', { phone: `<a href="tel:${venue.phones[1].tel}">${venue.phones[1].label.replace(/ /g, '\u00a0')}</a>`, insta: `<a href="${venue.instagram.url}" target="_blank" rel="noopener">${venue.instagram.label}</a>` }) + ` <button type="button" class="just-copy">${tr('Скопировать сообщение')}</button>`;
   }
   function render() { say(); tell(); }
 
-  const BY_HAND = 'Выделите сообщение и\u00a0скопируйте';
+  const BY_HAND = tr('Выделите сообщение и\u00a0скопируйте');
   function take(tell) {
     const msg = message(s, Date.now());
-    copy(msg).then(ok => { copied = msg; tell(ok); speak(ok ? 'Сообщение скопировано' : BY_HAND); });
+    copy(msg).then(ok => { copied = msg; tell(ok); speak(ok ? tr('Сообщение скопировано') : BY_HAND); });
   }
   acts.addEventListener('click', e => {
     const a = e.target.closest('[data-go="direct"]');
     if (!a) return;
-    take(ok => { $('.confirm', dialog).textContent = ok ? `Сообщение скопировано, вставьте его в\u00a0Direct. ${PLEDGE}` : `${BY_HAND}. ${PLEDGE}`; });   // успевает до перехода по ссылке
+    take(ok => { $('.confirm', dialog).textContent = neat(ok ? `${tr('Сообщение скопировано, вставьте его в\u00a0Direct.')} ${PLEDGE}` : `${BY_HAND}. ${PLEDGE}`); });   // успевает до перехода по ссылке
   });
   dialog.addEventListener('click', e => {
     const c = e.target.closest('.just-copy');
-    if (c) take(ok => { c.textContent = ok ? 'Скопировано' : BY_HAND; clearTimeout(done); done = setTimeout(() => { c.textContent = 'Скопировать сообщение'; }, 2400); });
+    if (c) take(ok => { c.textContent = ok ? tr('Скопировано') : BY_HAND; clearTimeout(done); done = setTimeout(() => { c.textContent = tr('Скопировать сообщение'); }, 2400); });
     if (e.target === dialog || e.target === scroller) close();
   });
   $('.wishes', dialog).addEventListener('change', () => { s.wishes = venue.wishes.filter(w => $(`.wishes [value="${w.id}"]`, dialog).checked).map(w => w.text); tell(); });
@@ -120,26 +119,26 @@ export function createBooking(dialog, { speak }) {
   /* ---------- выбор слова ---------- */
   const radio = (name, value, label, on, extra = '') => `<label class="opt ${extra}"><input type="radio" name="${name}" value="${value}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
   const PANELS = {
-    people: () => `<div class="count"><button type="button" class="step" data-step="-1" aria-label="На одного меньше">−</button>
+    people: () => `<div class="count"><button type="button" class="step" data-step="-1" aria-label="${tr('На одного меньше')}">−</button>
         <output class="big-n" aria-live="polite"></output>
-        <button type="button" class="step" data-step="1" aria-label="На одного больше">+</button></div>
-        <input class="slide" type="range" min="2" max="${MANY}" value="${s.people}" aria-label="Сколько вас">`,
+        <button type="button" class="step" data-step="1" aria-label="${tr('На одного больше')}">+</button></div>
+        <input class="slide" type="range" min="2" max="${MANY}" value="${s.people}" aria-label="${tr('Сколько вас')}">`,
     when: () => {
       const ts = Date.now(), list = nights(ts), pad = (dow(list[0].date) + 6) % 7;
-      const heads = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(d => `<i aria-hidden="true">${d}</i>`).join('');
-      return `${canComeNow(ts) ? `<div class="now-row">${radio('date', 'now', `Едем сейчас, будем к\u00a0${arrival(ts)}`, s.time === 'now', 'long')}</div>` : ''}
-        <fieldset class="days"><legend class="sr">Вечер</legend>${heads}${'<b></b>'.repeat(pad)}${list.map(n => radio('date', n.date, `<span class="sr">${n.full}</span><span aria-hidden="true">${n.day}</span>`, s.time !== 'now' && n.date === s.date)).join('')}</fieldset>`;
+      const heads = weekHeads().map(d => `<i aria-hidden="true">${d}</i>`).join('');
+      return `${canComeNow(ts) ? `<div class="now-row">${radio('date', 'now', tr('Едем сейчас, будем к\u00a0{time}', { time: arrival(ts) }), s.time === 'now', 'long')}</div>` : ''}
+        <fieldset class="days"><legend class="sr">${tr('Вечер')}</legend>${heads}${'<b></b>'.repeat(pad)}${list.map(n => radio('date', n.date, `<span class="sr">${n.full}</span><span aria-hidden="true">${n.day}</span>`, s.time !== 'now' && n.date === s.date)).join('')}</fieldset>`;
     },
-    time: () => `<fieldset class="hours"><legend class="sr">Время</legend>${timesFor(s.date, Date.now()).map(t => radio('time', t, t, t === s.time)).join('')}</fieldset>`,
-    occasion: () => `<fieldset class="list"><legend class="sr">Повод</legend>${OCCASIONS.map(o => radio('occasion', o.id, o.label, o.id === s.occasion)).join('')}</fieldset>`,
-    place: () => `<fieldset class="list two"><legend class="sr">Кабинка</legend>${radio('place', '', 'Подберите сами', !s.place, 'wide')}${venue.places.map(p => radio('place', p.id, `${p.name}${p.size ? ` <small>${whole(p.size.replace(/(\d)\u00a0/, '$1 '))}</small>` : ''}`, p.id === s.place)).join('')}</fieldset>`,
+    time: () => `<fieldset class="hours"><legend class="sr">${tr('Время')}</legend>${timesFor(s.date, Date.now()).map(t => radio('time', t, t, t === s.time)).join('')}</fieldset>`,
+    occasion: () => `<fieldset class="list"><legend class="sr">${tr('Повод')}</legend>${OCCASIONS.map(o => radio('occasion', o.id, tr(o.label), o.id === s.occasion)).join('')}</fieldset>`,
+    place: () => `<fieldset class="list two"><legend class="sr">${tr('Кабинка')}</legend>${radio('place', '', tr('Подберите сами'), !s.place, 'wide')}${venue.places.map(p => radio('place', p.id, `${tr(p.name)}${p.size ? ` <small>${whole(p.size.replace(/(\d)\u00a0/, '$1 '))}</small>` : ''}`, p.id === s.place)).join('')}</fieldset>`,
   };
-  const TITLES = { people: 'Сколько вас?', when: 'В\u00a0какой вечер?', time: 'К\u00a0которому часу?', occasion: 'Какой повод?', place: 'Чьё имя на\u00a0двери?' };
+  const TITLES = { people: T('Сколько вас?'), when: T('В\u00a0какой вечер?'), time: T('К\u00a0которому часу?'), occasion: T('Какой повод?'), place: T('Чьё имя на\u00a0двери?') };
 
   function showPanel(key) {
     if (panel === key) return hidePanel(true);
     panel = key; paper.classList.add('picking');
-    pick.innerHTML = `<h3 tabindex="-1">${TITLES[key]}</h3>${PANELS[key]()}<button type="button" class="ok">Готово</button>`;
+    pick.innerHTML = `<h3 tabindex="-1">${tr(TITLES[key])}</h3>${PANELS[key]()}<button type="button" class="ok">${tr('Готово')}</button>`;
     pick.hidden = false; sum.hidden = true;
     pick.classList.remove('in'); void pick.offsetWidth; pick.classList.add('in');
     if (key === 'people') countUp(0);
@@ -161,8 +160,8 @@ export function createBooking(dialog, { speak }) {
   }
   function countUp(d) {
     s.people = Math.min(MANY, Math.max(2, s.people + d));
-    $('.big-n', pick).innerHTML = s.people >= MANY ? '<small>больше</small>30' : s.people;
-    $('.big-n', pick).setAttribute('aria-label', `${s.people >= MANY ? 'больше 30' : s.people} ${plural(s.people, 'гость', 'гостя', 'гостей')}`);
+    $('.big-n', pick).innerHTML = s.people >= MANY ? tr('<small>больше</small>30') : s.people;
+    $('.big-n', pick).setAttribute('aria-label', tr(plural(s.people, '{n} гость', '{n} гостя', '{n} гостей'), { n: s.people >= MANY ? crowd(MANY) : s.people }));
     $('.slide', pick).value = s.people;
     $('.slide', pick).style.setProperty('--f', (s.people - 2) / (MANY - 2));
     $('[data-step="-1"]', pick).disabled = s.people <= 2; $('[data-step="1"]', pick).disabled = s.people >= MANY;

@@ -3,6 +3,7 @@
 import { clamp, lerp, onFrame, onResize, reduce, smooth, view, wake } from './core.js';
 import { Lit } from './lit.js';
 import { POSTERS } from './posters.js';
+import { tr } from './tr.js';
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -24,7 +25,7 @@ export function createCabins(root, see) {
     art.innerHTML = POSTERS[i].svg();
     face.append(art); sheet.append(dark);
     if (shots.length) {
-      look.type = 'button'; look.innerHTML = EYE; look.setAttribute('aria-label', name.textContent + ': фотографии крупно');
+      look.type = 'button'; look.innerHTML = EYE; look.setAttribute('aria-label', tr('{name}: фотографии крупно', { name: name.textContent }));
       look.addEventListener('click', () => { if (i === at()) see(el); else go(i); });
       sheet.append(look);
     }

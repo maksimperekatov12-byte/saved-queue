@@ -3,6 +3,7 @@ import { onFrame, onResize, view, reduce, clamp, tween, finePointer, inOutCubic 
 import { venue } from './venue.js';
 import { status, nights, nightNow, phase } from './night.js';
 import { copy } from './request.js';
+import { tr, neat } from './tr.js';
 import { createBooking } from './booking.js';
 import { createFilm } from './film.js';
 import { createGlass } from './glass.js';
@@ -32,12 +33,12 @@ if (root.classList.contains('live')) {
 
 /* ---------- открыто ли сейчас, даты Деда Мороза ---------- */
 function clock() {
-  const t = now(); $('[data-status]').textContent = status(t);
+  const t = now(); $('[data-status]').textContent = status(t).replace(/–(?=\d)/g, '–\u2060');      // часы не рвутся на две строки
   const late = ['late', 'after', 'last'].includes(phase(t)), tonight = nightNow(t), el = $('#december'); if (!el) return;
   const list = nights(t, 21).filter(n => venue.showDates.includes(n.date) && !(late && n.date === tonight)), key = list.map(n => n.date + n.label).join();
   if (el.dataset.key === key) return; el.dataset.key = key;
   if (!list.length) { el.remove(); return; }
-  $('[data-days]').replaceChildren(...list.slice(0, 7).map(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.book = ''; b.dataset.date = n.date; b.dataset.santa = '1'; b.innerHTML = `${n.day}<small>${n.wd}</small>`; b.setAttribute('aria-label', `Забронировать: ${n.full}`); return b; }));
+  $('[data-days]').replaceChildren(...list.slice(0, 7).map(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.book = ''; b.dataset.date = n.date; b.dataset.santa = '1'; b.innerHTML = `${n.day}<small>${n.wd}</small>`; b.setAttribute('aria-label', tr('Забронировать: {day}', { day: n.full })); return b; }));
 }
 clock(); setInterval(() => { if (!document.hidden) clock(); }, 30000);
 
@@ -65,11 +66,11 @@ if (!reduce) onFrame((t, dt) => { for (const p of panes) if (p.seen && p.near) p
 
 /* ---------- номерки внизу объявления: оторвать и позвонить ---------- */
 const phone = venue.phones[0], strips = $('[data-strips]');
-strips.innerHTML = Array.from({ length: view.w > 899 ? 11 : 7 }, (_, i) => `<a href="tel:${phone.tel}" ${i ? 'aria-hidden="true" tabindex="-1"' : `aria-label="Позвонить: ${phone.label}"`}><span>${phone.label.replace(/ /g, '\u00a0')}</span></a>`).join('');
+strips.innerHTML = Array.from({ length: view.w > 899 ? 11 : 7 }, (_, i) => `<a href="tel:${phone.tel}" ${i ? 'aria-hidden="true" tabindex="-1"' : `aria-label="${neat(`${tr('Позвонить')}: ${phone.label}`)}"`}><span>${phone.label.replace(/ /g, '\u00a0')}</span></a>`).join('');
 [2, 8].forEach(i => strips.children[i]?.classList.add('gone'));      // пару уже оторвали до вас
 strips.addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a) return;
-  if (finePointer) { e.preventDefault(); const ok = copy(phone.label); $('span', a).textContent = ok ? 'Скопировано' : phone.label; }
+  if (finePointer) { e.preventDefault(); const ok = copy(phone.label); $('span', a).textContent = ok ? tr('Скопировано') : phone.label; }
   if (reduce || $$('a:not(.gone)', strips).length < 3) return;
   const s = Math.random() < .5 ? -1 : 1; setTimeout(() => a.animate([{ transform: 'none' }, { transform: `translate(${4 * s}px,10px) rotate(${3 * s}deg)`, offset: .12 }, { transform: `translate(${60 * s}px,120vh) rotate(${70 * s}deg)` }], { duration: 1500, easing: 'cubic-bezier(.4,0,.8,.5)' }).finished.then(() => a.classList.add('gone')), finePointer ? 500 : 0);
 });

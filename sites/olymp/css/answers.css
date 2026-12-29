@@ -5,7 +5,7 @@
 /* ---------- оракул ---------- */
 .oracle{display:grid;justify-items:center;padding:max(10px,env(safe-area-inset-top)) var(--pad) clamp(34px,5vw,72px)}
 .oracle__fig{width:min(76vw,38svh,400px);aspect-ratio:1;margin:4px 0 12px;background:var(--clay);-webkit-mask:url(../img/gods/apollo.webp) 50%/contain no-repeat;mask:url(../img/gods/apollo.webp) 50%/contain no-repeat}
-.oracle h1{font:900 calc(var(--w)/5.5)/.9 Flare,sans-serif;text-transform:uppercase;color:var(--clay)}
+.oracle h1{font:900 calc(var(--w)/5.5*var(--fit,1))/.9 Flare,sans-serif;text-transform:uppercase;color:var(--clay)}
 .oracle h1 span{display:block}
 .oracle p{margin-top:18px;max-width:20em;font-size:clamp(19px,1.8vw,26px);line-height:1.35;font-weight:600;text-wrap:balance}
 .oracle .btn{margin-top:26px}
@@ -37,7 +37,10 @@
 
 /* ---------- планшет и компьютер ---------- */
 @media(min-width:760px){
-  .oracle h1{font-size:min(calc(var(--w)/9.9),150px)}
+  .oracle{position:relative}
+  .oracle:not(.oracle--story) .tongues{position:absolute;left:auto;right:var(--pad);top:max(12px,env(safe-area-inset-top))}
+  .tongues a{min-width:48px;font-size:16px}
+  .oracle h1{font-size:min(calc(var(--w)/9.9*var(--fit1,1)),150px)}
   .oracle h1 span{display:inline}
   .answers{max-width:1360px;margin-inline:auto}
   .answers.clay{max-width:none;padding-inline:max(var(--pad),calc((100vw - 1300px)/2))}
@@ -55,7 +58,15 @@
 .lost{min-height:100vh;min-height:100svh;align-content:center;background:var(--clay)}
 .lost .home{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:var(--glaze)}
 .lost h1{color:var(--glaze)}
-.lost{padding-block:64px 24px}
+.lost{padding-block:108px 24px}
+.lost .tongues{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 46px)}
+@media(min-width:760px){.lost{padding-block:64px 24px}}
 .lost .oracle__tel{text-decoration-color:currentColor}
 .shards{position:relative;width:min(74vw,36svh,430px);aspect-ratio:1;margin:clamp(20px,4svh,44px) 0 30px}
 .shards i{position:absolute;inset:0;background:url(../img/plate.webp) 50%/contain no-repeat;clip-path:polygon(var(--p));transform:translate(var(--x),var(--y)) rotate(var(--r));filter:drop-shadow(0 10px 10px rgba(80,20,0,.4))}
+/* ---------- другие языки: у иероглифов, хангыля и киргизских «Й», «Ң» строки крупных заголовков просторнее ---------- */
+:lang(ky) .oracle h1{line-height:1.06}
+:lang(zh) .oracle h1,:lang(ko) .oracle h1{line-height:1.1}
+:lang(zh) .qa h2,:lang(ko) .qa h2{line-height:1.2}
+/* китайский заголовок переносится по запятой, а не посреди слова */
+:lang(zh) .qa h2{word-break:keep-all;overflow-wrap:anywhere}

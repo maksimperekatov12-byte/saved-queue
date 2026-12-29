@@ -1,0 +1,112 @@
+/* Статьи: стена из глины треснула на пять кусков, на каждом совет. Шапка, вопросы и подвал в answers.css */
+
+/* ---------- шапка ---------- */
+.oracle--story{padding-bottom:clamp(30px,5vw,64px)}
+.oracle--story .oracle__fig{width:min(50vw,25svh,300px);margin:2px 0 14px;-webkit-mask-image:var(--god);mask-image:var(--god)}
+.oracle p.kicker{margin:0 0 14px;max-width:none;font-size:16px;line-height:1.3;color:var(--clay-pale)}
+.oracle--story h1{font-size:calc(clamp(34px,10.3vw,64px)*var(--fit,1));line-height:.94;text-wrap:balance;overflow-wrap:break-word}
+.oracle--story h1 span{margin-top:.34em;font-size:.54em;line-height:1;color:var(--bone)}
+.oracle p.lead{max-width:25em;font-size:clamp(19px,1.5vw,24px);line-height:1.4;text-wrap:pretty}
+.oracle__go{max-width:none!important}
+
+/* ---------- стена ---------- */
+.wall{position:relative;overflow:hidden;color:var(--glaze);text-align:left}
+.shard{--k:26px;position:relative;margin-top:calc(-1*var(--k));padding:58px var(--pad) 60px;background:radial-gradient(120% 90% at 12% 0,#EC6536,transparent 62%),radial-gradient(90% 80% at 100% 100%,#D24A21,transparent 60%),var(--clay)}
+.shard:first-of-type{margin-top:0;padding-top:44px}
+/* Край у соседних кусков один и тот же, поэтому трещина ровная по ширине при любом тексте */
+.shard:nth-of-type(1){clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),71% calc(100% - 9px),44% calc(100% - 20px),0 100%)}
+.shard:nth-of-type(2){clip-path:polygon(0 26px,44% 6px,71% 17px,100% 0,100% calc(100% - 4px),62% calc(100% - 24px),27% calc(100% - 8px),0 calc(100% - 19px))}
+.shard:nth-of-type(3){clip-path:polygon(0 7px,27% 18px,62% 2px,100% 22px,100% calc(100% - 22px),80% calc(100% - 5px),36% calc(100% - 26px),0 calc(100% - 10px))}
+.shard:nth-of-type(4){clip-path:polygon(0 16px,36% 0,80% 21px,100% 4px,100% calc(100% - 3px),55% calc(100% - 25px),18% calc(100% - 4px),0 calc(100% - 16px))}
+.shard:nth-of-type(5){clip-path:polygon(0 10px,18% 22px,55% 1px,100% 23px,100% 100%,0 100%)}
+.shard{transition:transform 1s var(--out);transform:scale(.988) rotate(var(--r,.25deg))}
+.shard:nth-of-type(even){--r:-.35deg}.shard:nth-of-type(3){--r:.4deg}
+.shard.whole{transform:none}
+.shard__tag{font-size:17px;line-height:1.25;font-weight:700}
+.shard h3{margin-top:6px;font:900 clamp(46px,14vw,104px)/.92 Flare,sans-serif;overflow-wrap:break-word}
+.shard__till{margin-top:10px;font:900 clamp(25px,7vw,38px)/1 Flare,sans-serif;color:var(--bone)}
+.shard__say{margin-top:14px;max-width:27em;font-size:19px;line-height:1.4;font-weight:600;text-wrap:pretty}
+.shard__at{margin-top:12px;font-size:17px;line-height:1.35;font-weight:700}
+.shard__go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;margin-top:8px}
+.shard__go a:not(.btn){display:inline-flex;align-items:center;min-height:48px;font-size:19px;font-weight:700;text-decoration-thickness:2px;text-underline-offset:5px}
+.shard__go .btn{margin-top:10px;background:var(--glaze);color:var(--bone)}
+.shard--own{background:radial-gradient(120% 90% at 12% 0,#FFF7EC,transparent 62%),radial-gradient(90% 80% at 100% 100%,#F3DCC2,transparent 60%),var(--bone)}
+.shard--own .shard__till{color:var(--clay)}
+@media(hover:hover) and (pointer:fine){.shard__go a:not(.btn):hover{text-decoration-thickness:3px}.shard__go .btn:hover{background:var(--clay);color:var(--glaze)}}
+
+/* ---------- порядок вечера, рассадка, законы ---------- */
+.story__title{max-width:9.5em;margin-inline:auto;font:900 clamp(40px,11.4vw,112px)/.96 Flare,sans-serif;text-wrap:balance}
+.routes,.ranks,.rules{padding:clamp(46px,7vw,110px) var(--pad)}
+.routes article{margin-top:40px}
+.routes h3{font:900 clamp(30px,8vw,46px)/1 Flare,sans-serif}
+.routes ol,.ranks dl{margin:14px auto 0;padding:0;max-width:30em;list-style:none;text-align:left}
+.routes li,.ranks dl div{display:grid;grid-template-columns:5.1em 1fr;gap:0 12px;align-items:baseline;padding:13px 0 14px;border-top:2px solid var(--glaze)}
+.routes li:last-child,.ranks dl div:last-child{border-bottom:2px solid var(--glaze)}
+.routes b,.ranks dt{font:900 29px/1 Flare,sans-serif;white-space:nowrap}
+.routes li{grid-template-columns:86px 1fr}
+.ranks dl div{grid-template-columns:104px 1fr}
+.routes span,.ranks dd{font-size:19px;line-height:1.36;font-weight:600;text-wrap:pretty}
+.rules .story__title{color:var(--clay)}
+.rules dl{display:grid;gap:28px;margin:34px auto 0;max-width:62em}
+.rules dt{font:900 clamp(32px,8.6vw,46px)/1 Flare,sans-serif}
+.rules dd{margin-top:8px;margin-inline:auto;max-width:23em;font-size:19px;line-height:1.38;font-weight:600;text-wrap:pretty}
+.answers .story__title{padding:28px 0 6px}
+.qa h3{max-width:11em;margin-inline:auto;font:900 clamp(29px,8vw,50px)/1.04 Flare,sans-serif;text-wrap:balance}
+.fair{padding:6px var(--pad) 34px;font-size:17px;line-height:1.42;font-weight:600}
+.fair{margin-top:-1px;padding-inline:max(var(--pad),calc((100vw - 760px)/2));text-wrap:pretty}
+
+@media(min-width:760px){
+  .oracle--story{display:grid;grid-template-columns:minmax(260px,.72fr) 1.28fr;column-gap:clamp(40px,6vw,110px);align-items:center;justify-items:start;padding-inline:max(var(--pad),calc((100vw - 1360px)/2));text-align:left}
+  .oracle--story .home{grid-area:1/1;padding-left:0}
+  .oracle--story .tongues{grid-area:1/2;justify-self:end}
+  .oracle--story .oracle__fig{grid-area:2/1;width:min(100%,56svh,520px);justify-self:center}
+  .oracle--story .oracle__say{grid-area:2/2}
+  .oracle--story h1 span{display:block}
+  .oracle--story h1{font-size:clamp(46px,5.3vw,92px)}
+  .oracle p.kicker{font-size:18px}
+  .wall{display:grid;grid-template-columns:1fr 1fr;padding-bottom:0}
+  .shard,.shard:first-of-type{--k:30px;margin:0;padding:clamp(54px,5vw,86px) clamp(44px,4.6vw,84px)}
+  .shard h3{font-size:clamp(58px,6.6vw,118px)}
+  .shard__say{font-size:clamp(19px,1.4vw,22px)}
+  .shard__till{font-size:clamp(30px,2.7vw,46px)}
+  .shard:nth-of-type(odd){padding-left:max(var(--pad),calc((100vw - 1360px)/2));margin-right:-30px}
+  .shard:nth-of-type(3),.shard:nth-of-type(4){margin-top:-30px}
+  .shard:nth-of-type(1){clip-path:polygon(0 0,calc(100% - 6px) 0,calc(100% - 30px) 34%,calc(100% - 10px) 71%,calc(100% - 22px) calc(100% - 20px),57% calc(100% - 3px),26% calc(100% - 28px),0 calc(100% - 12px))}
+  .shard:nth-of-type(2){clip-path:polygon(24px 0,100% 0,100% calc(100% - 26px),64% calc(100% - 6px),33% calc(100% - 24px),8px calc(100% - 20px),20px 71%,0 34%)}
+  .shard:nth-of-type(3){clip-path:polygon(0 18px,26% 2px,57% 27px,calc(100% - 22px) 10px,calc(100% - 4px) 40%,calc(100% - 28px) 76%,calc(100% - 14px) calc(100% - 16px),48% calc(100% - 30px),20% calc(100% - 7px),0 calc(100% - 24px))}
+  .shard:nth-of-type(4){clip-path:polygon(8px 10px,33% 6px,64% 24px,100% 4px,100% calc(100% - 9px),70% calc(100% - 28px),30% calc(100% - 4px),16px calc(100% - 16px),2px 76%,26px 40%)}
+  .shard:nth-of-type(5){grid-column:1/-1;margin:-30px 0 0;padding-inline:max(var(--pad),calc((100vw - 1360px)/2));clip-path:polygon(0 6px,10% 23px,24% 0,50% 14px,65% 26px,85% 2px,100% 21px,100% 100%,0 100%)}
+  .shard:nth-of-type(5){display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(44px,5vw,90px);align-items:start}
+  .shard:nth-of-type(5)>:is(.shard__tag,h3,.shard__till){grid-column:1}
+  .shard:nth-of-type(5)>.shard__tag{grid-row:1}.shard:nth-of-type(5)>h3{grid-row:2/4}.shard:nth-of-type(5)>.shard__till{grid-row:4}
+  .shard:nth-of-type(5)>.shard__say{grid-area:1/2/3/3;margin-top:0}.shard:nth-of-type(5)>.shard__at{grid-area:3/2}.shard:nth-of-type(5)>.shard__go{grid-area:4/2}
+  .routes{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(36px,4vw,72px);padding-inline:max(var(--pad),calc((100vw - 1360px)/2))}
+  .routes .story__title{grid-column:1/-1;max-width:none}
+  .routes article{text-align:left}
+  .routes--one{display:block}.routes--one ol,.ranks dl{max-width:36em}
+  .routes--one span,.ranks dd{font-size:22px}.routes--one b,.ranks dt{font-size:40px}
+  .routes--one li{grid-template-columns:130px 1fr}.ranks dl div{grid-template-columns:150px 1fr}
+  .story__title{font-size:clamp(56px,7vw,112px);max-width:none}
+  .rules dl{grid-template-columns:1fr 1fr;gap:52px 40px;margin-top:56px}
+  .rules--ask dl div:last-child{grid-column:1/-1}
+  .rules dd{font-size:21px}
+  .answers .story__title{padding:20px 0 34px}
+  .qa h3{max-width:none;margin:0;font-size:clamp(30px,3.1vw,48px);text-align:right}
+}
+/* планшет: три дороги одна под другой, имя слева, часы справа */
+@media(min-width:760px) and (max-width:1099px){
+  .routes:not(.routes--one){display:block}
+  .routes:not(.routes--one) article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:0 40px;align-items:start;margin-top:48px}
+  .routes:not(.routes--one) ol{margin:0;max-width:none}
+  .routes h3{font-size:clamp(34px,4.6vw,46px)}
+}
+@media(prefers-reduced-motion:reduce){.shard{transition:none}}
+/* ---------- другие языки: у иероглифов, хангыля и киргизских «Й», «Ң» строки крупных заголовков просторнее ---------- */
+:lang(ky) .oracle--story h1{line-height:1.04}
+/* «up to 30» шире, чем «до 30» */
+:lang(en) .ranks dl div{grid-template-columns:122px 1fr}
+@media(min-width:760px){:lang(en) .ranks dl div{grid-template-columns:168px 1fr}}
+:lang(zh) :is(.oracle--story h1,.story__title,.shard h3),:lang(ko) :is(.oracle--story h1,.story__title,.shard h3){line-height:1.12}
+:lang(zh) :is(.shard__till,.oracle--story h1 span,.routes h3,.rules dt,.qa h3),:lang(ko) :is(.shard__till,.oracle--story h1 span,.routes h3,.rules dt,.qa h3){line-height:1.2}
+/* китайский заголовок переносится по запятой, а не посреди слова */
+:lang(zh) :is(.oracle--story h1,.story__title,.shard h3,.routes h3,.qa h3){word-break:keep-all;overflow-wrap:anywhere}

@@ -12,6 +12,7 @@
 .bk-h { font-size: clamp(31px, 8.7vw, 48px); }
 .p-people { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; }
 .p-people .bk-h { white-space: nowrap; font-size: clamp(28px, 8.2vw, 48px); }
+@media (max-width: 359px) { .p-people .bk-h { white-space: normal; } }
 .bk-many { display: grid; grid-template-columns: 44px 1.36em 44px; font-size: 36px; align-items: center; text-align: center; }
 .bk-many button { height: 46px; border-radius: 3px; border: 1.5px solid rgb(255 243 227 / .5); font-size: 26px; line-height: 1; }
 .bk-many button:disabled { opacity: .35; cursor: default; }

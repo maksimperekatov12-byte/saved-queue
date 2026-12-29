@@ -1,4 +1,5 @@
 Copyright 2019 The Commissioner Project Authors (https://github.com/kosbarts/Commissioner)
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. (Noto Sans SC, Noto Sans KR: zh-*.woff2, ko-*.woff2)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -2,7 +2,8 @@
 import { reduce } from './core.js';
 
 const rnd = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
-export const dish = () => '<img class="dish" src="img/dish.webp" width="480" height="480" alt="" decoding="async" draggable="false">';
+const DISH = new URL('../img/dish.webp', import.meta.url).href;
+export const dish = () => `<img class="dish" src="${DISH}" width="480" height="480" alt="" decoding="async" draggable="false">`;
 
 // Трещины от точки удара к краю, в процентах коробки. Часть клиньев лопается ещё и поперёк. Соседи делят одну и ту же линию
 function cracks(cx, cy, n, r) {

@@ -1,7 +1,8 @@
 // Заявка: что подходит компании, сколько это стоит и какое сообщение уйдёт администратору.
 // Чистые функции: вид формы здесь не описан. Все сведения о заведении лежат в venue.js.
 import { venue } from './venue.js';
-import { nightNow, addDays, phase, canComeNow, when, arrival, nightWords, dow } from './night.js';
+import { nightNow, addDays, phase, canComeNow, when, whenLine, arrival, nightWords, dow } from './night.js';
+import { tr, T, inRussian, forStaff, neat } from './tr.js';
 
 export const OCCASIONS = [
   { id: 'just', label: 'Просто попеть' },
@@ -11,7 +12,7 @@ export const OCCASIONS = [
   { id: 'duo', label: 'Вдвоём' },
   { id: 'first', label: 'Поём впервые' },
 ];
-const WORD = { birthday: 'день рождения', hen: 'девичник', corp: 'корпоратив' };
+const WORD = { birthday: T('день рождения'), hen: T('девичник'), corp: T('корпоратив') };
 
 // Начальное состояние: { people, date, time, occasion, place, wishes }
 // time === 'now' значит «едем сейчас»; place: id места из venue.js или null («подберите»)
@@ -27,14 +28,7 @@ export function suggest(s) {
   const chosen = placeById(s.place);
   const best = venue.suggest(s);
   if (!chosen) return { ...best, chosen: false };
-  const small = chosen.max && s.people > chosen.max, big = chosen.min && s.people < chosen.min;
-  return {
-    place: chosen, title: chosen.name, chosen: true, confirm: !chosen.max,
-    why: small ? `${chosen.name}: ${chosen.size}. Вас ${s.people}, лучше подойдёт ${best.title}.`
-      : big ? `${chosen.name}: ${chosen.size}. Для ${s.people} гостей есть место поменьше: ${best.title}.`
-      : chosen.line || best.why,
-    better: small || big ? best : null,
-  };
+  return { place: chosen, title: tr(chosen.name), chosen: true, confirm: true, why: tr(chosen.line) };
 }
 
 // Деньги: [{ label, value }]. Чего не знаем, то спрашиваем в сообщении.
@@ -49,27 +43,31 @@ export function primary(s, ts) {
   return tonight && (s.time === 'now' || lateBooking(s, ts)) ? 'call' : 'wa';
 }
 
-export function message(s, ts) {
-  const out = ['Здравствуйте! Пишу с сайта.'], fit = suggest(s), hall = fit.place?.kind === 'hall', late = lateBooking(s, ts);
-  const one = s.people === 1, who = one ? 'Гость один' : `Нас ${s.people === 2 ? 'двое' : s.people >= 30 ? '30 или больше' : s.people}`;
+// С иностранной страницы уходит два одинаковых текста: на языке гостя и по-русски, для администратора
+export const message = (s, ts) => forStaff ? `${letter(s, ts)}\n\n${inRussian(() => letter(s, ts))}` : letter(s, ts);
+function letter(s, ts) {
+  const out = [tr('Здравствуйте! Пишу с сайта.')], fit = suggest(s), hall = fit.place?.kind === 'hall', late = lateBooking(s, ts), what = WORD[s.occasion];
+  const one = s.people === 1, who = one ? tr('Гость один.') : s.people === 2 ? tr('Нас двое.') : s.people >= 30 ? tr('Нас 30 или больше.') : tr('Нас {n}.', { n: s.people });
   if (s.time === 'now') {
-    const day = phase(ts) === 'after' ? 'сейчас, ' + nightWords(s.date) : 'сегодня', at = `примерно в\u00a0${arrival(ts)}`;
-    out.push(one ? `Хочу приехать ${day}, буду ${at}. ${who}.` : `${who}, хотим приехать ${day}, будем ${at}.`);
-  } else out.push(`${one ? 'Хочу' : 'Хотим'} ${venue.toName} ${when(s.date, s.time)}. ${who}.`);
-  if (WORD[s.occasion]) out.push(`Повод: ${WORD[s.occasion]}.`);
-  out.push(!hall ? 'Нужна кабинка.' : one ? 'Нужно место в\u00a0общем зале.' : 'Нужны места в\u00a0общем зале.');
-  out.push(...s.wishes);
-  if (late) out.push(`Знаем, что бронь на сегодня до\u00a0${venue.bookingUntil}. Есть ли сейчас свободная кабинка или стол, какой депозит?`);
+    const at = { night: phase(ts) === 'after' && nightWords(s.date), time: arrival(ts) };
+    out.push((at.night ? one ? tr('Хочу приехать сейчас, {night}, буду примерно в\u00a0{time}.', at) : tr('Хотим приехать сейчас, {night}, будем примерно в\u00a0{time}.', at)
+      : one ? tr('Хочу приехать сегодня, буду примерно в\u00a0{time}.', at) : tr('Хотим приехать сегодня, будем примерно в\u00a0{time}.', at)) + ' ' + who);
+  } else out.push((one ? tr('Хочу в 40×40 {when}.', { when: when(s.date, s.time) }) : tr('Хотим в 40×40 {when}.', { when: when(s.date, s.time) })) + ' ' + who);
+  if (what) out.push(tr('Повод: {what}.', { what: tr(what) }));
+  out.push(!hall ? tr('Нужна кабинка.') : one ? tr('Нужно место в\u00a0общем зале.') : tr('Нужны места в\u00a0общем зале.'));
+  out.push(...s.wishes.map(w => w.text ? tr(w.text, w) : tr(w)));      // у именинника есть имя: { text, name }
+  if (late) out.push(tr('Знаем, что бронь на сегодня до\u00a0{time}. Есть ли сейчас свободная кабинка или стол, какой депозит?', { time: venue.bookingUntil }));
   else out.push(...venue.questions(s, fit, dow(s.date)));
-  return out.join('\n').replace(/\u00a0/g, ' ');
+  return neat(out.join('\n').replace(/\u00a0/g, ' ').replace(/\u2060/g, ''));
 }
 
 // Приглашение в чат друзьям
 export function invite(s, ts) {
   const now = s.time === 'now';
-  const head = now ? 'Едем петь!' : s.occasion === 'birthday' ? 'Отмечаем день рождения' : s.occasion === 'hen' ? 'Девичник' : s.occasion === 'corp' ? 'Наш вечер' : s.people === 2 ? 'Поём вдвоём' : 'Поём';
-  return [now ? `${head} ${venue.name}, ${venue.address}.` : `${head}: ${when(s.date, s.time)}.\n${venue.name}, ${venue.address}.`, venue.entry, venue.late, now ? '' : 'Бронь подтвердят, напишу.']
-    .filter(Boolean).join('\n').replace(/\u00a0/g, ' ');
+  const head = now ? tr('Едем петь!') : s.occasion === 'birthday' ? tr('Отмечаем день рождения') : s.occasion === 'hen' ? tr('Девичник') : s.occasion === 'corp' ? tr('Наш вечер') : s.people === 2 ? tr('Поём вдвоём') : tr('Поём');
+  const where = `${venue.name}, ${tr(venue.address)}.`.replace(/\.\.$/, '.');
+  return neat([now ? `${head} ${where}` : `${head}: ${whenLine(s.date, s.time)}.\n${where}`, tr(venue.entry), tr(venue.late), now ? '' : tr('Бронь подтвердят, напишу.')]
+    .filter(Boolean).join('\n').replace(/\u00a0/g, ' ').replace(/\u2060/g, ''));
 }
 
 export const waLink = text => venue.whatsapp ? `https://wa.me/${venue.whatsapp}?text=${encodeURIComponent(text)}` : null;

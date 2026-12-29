@@ -39,7 +39,7 @@ const POSTER = { '/uploads/dd3873b28d29146c.png': {
 const PROPS = ['/assets/kitchen/desserts-blinnyy-brauni.webp', '/assets/crazy/soul-special-piramida-iz-shampanskogo.webp', '/assets/kitchen/salads-teplyy-salat-s-utinoy-grudkoy-i-yagodnym-sousom.webp', '/assets/kitchen/josper-khosper-gril.webp'];
 
 export function page(parts, PICS, { lang, date, v, root = lang === 'ru' ? '../' : '../../' }) {
-  const t = UI[lang], at = id => parts.find(p => p.id === id), id = (g, i) => esc(`${g.id}/${i.id}`);
+  const t = UI[lang], home = root + (lang === 'ru' ? '' : lang + '/'), at = id => parts.find(p => p.id === id), id = (g, i) => esc(`${g.id}/${i.id}`);
   // Форма брони на сайте русская. С кыргызской и английской страницы бронь идёт прямо в WhatsApp: письмо уже начато, гость вписывает день и сколько вас
   const book = (name = '', spot = '') => t.hello ? `https://wa.me/${venue.whatsapp}?text=${encodeURIComponent(t.hello(name))}` : `${root}#bron${spot && '-' + spot}`;
   const cta = (href, text) => `<a class="cta" href="${esc(href)}"${/^https/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
@@ -320,7 +320,7 @@ ${LANGS.map(l => `  <link rel="alternate" hreflang="${l[0]}" href="${SITE}/menu/
 
   <header class="foyer" id="top">
     <div class="bar-top">
-      <a class="mark" href="${root}" aria-label="${t.home}">Soulist</a>
+      <a class="mark" href="${home}" aria-label="${t.home}">Soulist</a>
       <nav class="tongues" aria-label="${t.langs}">${LANGS.map(([code, short, full, to]) => `<a href="${root}menu/${to}" lang="${code}" hreflang="${code}" aria-label="${full}"${code === lang ? ' aria-current="page"' : ''}>${short}</a>`).join(' ')}</nav>
     </div>
     <h1><span class="word">${t.word}</span> <span class="plain">${t.plain}</span></h1>
@@ -340,7 +340,7 @@ ${scene[p.id](p)}
     <a class="phone" href="tel:+996990998998">0990${NB}998${NB}998</a>
     <a class="phone" href="tel:+996702998998">0702${NB}998${NB}998</a>
     ${cta(book(), t.book)}
-    <p class="links"><a href="https://wa.me/996702998998" target="_blank" rel="noopener">WhatsApp</a> <a href="https://www.instagram.com/soulist_bishkek/" target="_blank" rel="noopener">@soulist_bishkek</a> <a class="home" href="${root}">${t.back}</a> <a href="#top">${t.top}</a> <a href="https://franshiza.soulist.kg/" target="_blank" rel="noopener">${t.firm}</a></p>
+    <p class="links"><a href="https://wa.me/996702998998" target="_blank" rel="noopener">WhatsApp</a> <a href="https://www.instagram.com/soulist_bishkek/" target="_blank" rel="noopener">@soulist_bishkek</a> <a class="home" href="${home}">${t.back}</a> <a href="#top">${t.top}</a> <a href="https://franshiza.soulist.kg/" target="_blank" rel="noopener">${t.firm}</a></p>
     <p class="small" id="date">${t.asOf(`<time datetime="${date}">${day(date, lang)}</time>`)}</p>
   </footer>
 

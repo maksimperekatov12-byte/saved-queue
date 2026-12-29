@@ -2,6 +2,7 @@
 import { clamp, lerp, seg, smooth, outCubic, damp, onFrame, onResize, reduce, view, wake } from './core.js';
 import { venue } from './venue.js';
 import { status } from './night.js';
+import { tr } from './tr.js';
 import { copy } from './request.js';
 import { Lit } from './lit.js';
 import { createCabins } from './cabins.js';
@@ -16,7 +17,7 @@ const live = $('.say-live');
 const speak = text => { live.textContent = ''; setTimeout(() => { live.textContent = text; }, 60); };
 
 /* ---------- сведения из venue.js ---------- */
-$$('[data-v]').forEach(e => { if (typeof venue[e.dataset.v] === 'string') e.textContent = venue[e.dataset.v]; });
+$$('[data-v]').forEach(e => { if (typeof venue[e.dataset.v] === 'string') e.textContent = tr(venue[e.dataset.v]); });
 $$('[data-phone]').forEach(a => { const p = venue.phones[a.dataset.phone]; if (p) { a.textContent = p.label.replace(/ /g, '\u00a0'); a.href = 'tel:' + p.tel; } else a.remove(); });
 $('[data-ring]').href = 'tel:' + venue.phones[0].tel; $('[data-ring] span').textContent = venue.phones[0].label.replace(/ /g, '\u00a0');
 $$('[data-insta]').forEach(a => { a.textContent = venue.instagram.label; a.href = venue.instagram.url; });
@@ -31,7 +32,7 @@ $$('[data-copy]').forEach(b => {
   const was = b.textContent;
   b.addEventListener('click', () => {
     copy(venue[b.dataset.copy].replace(/\u00a0/g, ' ')).then(ok => {
-      b.textContent = ok ? 'Адрес скопирован' : 'Выделите адрес и\u00a0скопируйте';
+      b.textContent = ok ? tr('Адрес скопирован') : tr('Выделите адрес и\u00a0скопируйте');
       speak(b.textContent);
     });
     clearTimeout(b.timer); b.timer = setTimeout(() => { b.textContent = was; }, 2600);
@@ -58,7 +59,7 @@ const letters = $$('.lit-base .lt', ink).map(el => {
   return { el, hot, text, warm: 0 };
 });
 const HOT = 8, hot = new Float32Array(HOT);          // насколько буквы вдоль слова ещё тёплые после луча
-const you = $('.you'), about = $('.about'), under = $('.under'), hero = $('.hero'), topline = $('.top'), mark = $('.mark'), dishes = $('.sign .plain');
+const you = $('.you'), about = $('.about'), under = $('.under'), hero = $('.hero'), topline = $('.top'), mark = $('.mark'), corner = [$('.sign .plain'), $('.tongues')];
 const lines = $$('.line').map(el => ({ el, lit: new Lit(el, { r: .5, min: 150 }) }));
 const sweeps = $$('[data-lit]').map(el => ({ el, lit: new Lit(el, { r: .55 }) }));
 const half = new Lit($('#half'), { r: .6 }), yours = new Lit($('#yours'), { r: .55 });
@@ -198,8 +199,9 @@ function drawHero(p, dt) {
   style(about, 'opacity', lerp(DIM, 1, smooth(clamp((age - 1.05) / .8))).toFixed(3));
   style(hero, 'visibility', p > .45 ? 'hidden' : 'visible');
   style(mark, 'opacity', smooth(seg(p, .2, .34)).toFixed(3));
-  // На телефоне «Меню» занимает угол, где потом появится Soulist: уходит вместе с текстом первого экрана
-  if (dishes) { const gone = view.wide ? 0 : go; style(dishes, 'opacity', (1 - gone).toFixed(3)); style(dishes, 'visibility', gone < 1 ? 'visible' : 'hidden'); }
+  // На телефоне «Меню» и языки занимают место, где потом появится Soulist: уходят вместе с текстом первого экрана
+  const gone = view.wide ? 0 : go;
+  for (const el of corner) { style(el, 'opacity', (1 - gone).toFixed(3)); style(el, 'visibility', gone < 1 ? 'visible' : 'hidden'); }
   style(topline, 'opacity', lerp(DIM, 1, smooth(clamp(age / .9))).toFixed(3));
 }
 

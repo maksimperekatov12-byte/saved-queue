@@ -102,5 +102,6 @@ const load = async (src, first) => { const i = new Image(); i.fetchPriority = fi
 const pictures = {}; let format = null;
 export const picture = (name, first) => pictures[name] ||= (async () => {
   const type = await (format ||= load(DOT).then(() => 'avif', () => 'webp'));
-  try { return await load(`img/${name}.${type}`, first); } catch { return load(`img/${name}.${type === 'avif' ? 'webp' : 'avif'}`, first); }
+  const at = t => new URL(`../img/${name}.${t}`, import.meta.url).href;        // страницы на других языках лежат глубже, а картинки одни на всех
+  try { return await load(at(type), first); } catch { return load(at(type === 'avif' ? 'webp' : 'avif'), first); }
 })().catch(e => { delete pictures[name]; throw e; });

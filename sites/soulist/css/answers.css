@@ -1,6 +1,11 @@
 /* Soulist. Страницы без занавеса на холсте: «Суфлёр подскажет» и «Забыли слова?» */
 @font-face { font-family: "Solist Display"; src: url("../fonts/display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Solist Text"; src: url("../fonts/text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+/* Турецкие буквы: грузятся, только когда есть на странице */
+@font-face { font-family: "Solist Display"; src: url("../fonts/display-tr.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; unicode-range: U+C2, U+C7, U+CE, U+D6, U+DB-DC, U+E2, U+E7, U+EE, U+F6, U+FB-FC, U+11E-11F, U+130-131, U+15E-15F; }
+@font-face { font-family: "Solist Text"; src: url("../fonts/text-tr.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+C2, U+C7, U+CE, U+D6, U+DB-DC, U+E2, U+E7, U+EE, U+F6, U+FB-FC, U+11E-11F, U+130-131, U+15E-15F; }
+/* Корейские слова не рвутся посередине */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 :root {
   --night: #12030A; --wine: #3A0618; --velvet: #A3103F; --cream: #FFE9D3; --beam: #FFF1D6; --soft: #E9C9B9; --ink: #2A0512; --line: rgba(42, 5, 18, .35);
   --side: max(20px, env(safe-area-inset-left));
@@ -28,7 +33,13 @@ h1, h2, .mark, .yours, .phone { font-family: var(--show); font-weight: 900; font
 .booth::before { content: ""; position: absolute; left: 0; right: 0; bottom: -440px; height: 900px; background: radial-gradient(closest-side, rgba(255, 150, 100, .4), rgba(163, 16, 63, .34) 44%, rgba(163, 16, 63, 0)); pointer-events: none; }
 .booth { padding: max(16px, env(safe-area-inset-top)) var(--side) 210px; }
 .mark { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.75rem; text-decoration: none; }
-h1 { margin-top: 13vh; margin-top: 13svh; font-size: 16vw; color: #FFFAF0; text-shadow: 0 0 .22em rgba(255, 196, 170, .25); }
+.tongues { display: flex; }
+.tongues a { display: grid; place-items: center; min-width: 38px; min-height: 44px; font-size: .9375rem; line-height: 1; text-decoration: none; color: var(--soft); }
+.tongues [aria-current] { color: var(--beam); text-decoration: underline; }
+@media (hover: hover) { .tongues a:hover { color: var(--beam); text-decoration: underline; } }
+.booth .tongues { position: absolute; right: calc(var(--side) - 9px); top: max(16px, env(safe-area-inset-top)); }
+@media (max-width: 355px) { .booth .tongues { position: relative; top: 0; right: 0; margin-left: -9px; } }
+h1 { margin-top: 13vh; margin-top: 13svh; font-size: calc(16vw * var(--fit, 1)); color: #FFFAF0; text-shadow: 0 0 .22em rgba(255, 196, 170, .25); }
 h1 span { display: block; }
 h1 span + span { text-align: right; }
 .booth p { margin-top: 26px; max-width: 18em; font-size: 1.25rem; line-height: 1.42; text-wrap: balance; }
@@ -46,7 +57,7 @@ h1 span + span { text-align: right; }
 
 /* ---------- ваша реплика ---------- */
 .curtain { padding: 110px var(--side) calc(40px + env(safe-area-inset-bottom)); margin-top: -60px; display: grid; justify-items: start; }
-.yours { margin-bottom: 40px; font-size: 14.6vw; }
+.yours { margin-bottom: 40px; font-size: calc(14.6vw * var(--fit, 1)); }
 .phone { display: inline-flex; align-items: center; min-height: 64px; font-size: 13.4vw; line-height: 1; text-decoration: none; white-space: nowrap; }
 .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; margin-top: 28px; padding: 8px 32px 10px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: 1.1875rem; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color .5s;
   -webkit-mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.6px), radial-gradient(circle at 100% 50%, transparent 7px, #000 7.6px); -webkit-mask-composite: source-in; mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.6px), radial-gradient(circle at 100% 50%, transparent 7px, #000 7.6px); mask-composite: intersect; }
@@ -56,10 +67,18 @@ h1 span + span { text-align: right; }
 .links a { display: inline-flex; align-items: center; min-height: 48px; }
 .curtain .small { margin-top: 8px; color: var(--soft); }
 
+/* ---------- ещё статьи ---------- */
+.more { margin-top: 14px; }
+.more p { font-weight: 600; }
+.more ul { display: flex; flex-wrap: wrap; gap: 0 26px; padding: 0; list-style: none; }
+.more a { display: inline-flex; align-items: center; min-height: 48px; }
+.more a[aria-current] { text-decoration: none; color: var(--soft); }
+.links + .more { margin-top: 6px; }
+
 /* ---------- планшет и компьютер ---------- */
 @media (min-width: 760px) {
   .booth { padding-bottom: 270px; }
-  h1 { margin-top: 9vh; font-size: min(12.4vw, 24vh); }
+  h1 { margin-top: 9vh; font-size: calc(min(12.4vw, 24vh) * var(--fit, 1)); }
   .booth p { font-size: 1.5rem; }
   .booth::after { width: 480px; height: 240px; margin-left: -240px; }
   .lines { width: min(1120px, 90vw); margin-inline: auto; padding: 30px clamp(36px, 5vw, 76px) 50px; }
@@ -69,16 +88,23 @@ h1 span + span { text-align: right; }
   .qa p + p { margin-top: 10px; }
   .qa .small { font-size: 1.125rem; }
   .curtain { grid-template-columns: 1fr auto; align-items: end; padding-top: 150px; }
-  .yours { grid-column: 1 / -1; font-size: min(12.4vw, 24vh); }
+  .yours { grid-column: 1 / -1; font-size: calc(min(12.4vw, 24vh) * var(--fit, 1)); }
   .phone { grid-column: 1; min-height: 84px; font-size: min(6.4vw, 6rem); }
   .cta { grid-area: 2 / 2 / 4 / 3; min-height: 72px; padding-inline: 44px; font-size: 1.375rem; margin: 0; align-self: center; }
-  .links, .curtain .small { grid-column: 1 / -1; }
+  .links, .curtain .small, .more { grid-column: 1 / -1; }
+  .links + .more { margin-top: 16px; } .more ul { gap: 0 34px; } .tongues a { min-width: 46px; font-size: 1.0625rem; }
 }
 
 /* ---------- такой страницы нет ---------- */
 .lost { min-height: 100vh; min-height: 100svh; overflow: hidden; padding-bottom: min(210px, 28vh); }
-@media (min-width: 760px) { .lost h1 { font-size: min(12.4vw, 19vh); } }
+@media (min-width: 760px) { .lost h1 { font-size: calc(min(12.4vw, 19vh) * var(--fit, 1)); } }
 .lost .cta { position: relative; z-index: 2; margin-top: 30px; }
 .lost .call { display: inline-flex; align-items: center; min-height: 52px; margin: 10px 12px 0 0; white-space: nowrap; }
 .lost p + .cta { margin-right: 14px; }
 @media (min-width: 760px) { .lost .call { margin-right: 20px; } .lost p + .cta { margin-right: 28px; } }
+/* ---------- другие языки: у иероглифов и хангыля строки крупных слов просторнее, буквы не сжаты ---------- */
+:lang(zh) h1, :lang(ko) h1 { line-height: 1.08; letter-spacing: 0; }
+:lang(zh) .yours, :lang(ko) .yours { line-height: 1.1; letter-spacing: 0; }
+:lang(zh) .qa h2, :lang(ko) .qa h2 { line-height: 1.2; letter-spacing: 0; }
+/* китайский заголовок переносится по запятой, а не посреди слова */
+:lang(zh) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhere; }

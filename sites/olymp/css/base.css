@@ -1,6 +1,11 @@
 /* Олимп: чёрный лак и глина. Основа: шрифты, цвета, кнопки, орнаменты */
 @font-face{font-family:Flare;src:url(../fonts/display.woff2) format("woff2");font-weight:900;font-display:block}
 @font-face{font-family:Commissioner;src:url(../fonts/text.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* турецкие буквы: грузятся, только когда есть на странице */
+@font-face{font-family:Flare;src:url(../fonts/display-tr.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+C2,U+C7,U+CE,U+D6,U+DB-DC,U+E2,U+E7,U+EE,U+F6,U+FB-FC,U+11E-11F,U+130-131,U+15E-15F}
+@font-face{font-family:Commissioner;src:url(../fonts/text-tr.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+C2,U+C7,U+CE,U+D6,U+DB-DC,U+E2,U+E7,U+EE,U+F6,U+FB-FC,U+11E-11F,U+130-131,U+15E-15F}
+/* Корейские слова не рвутся посередине */
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}
 :root{
   --glaze:#120A07;--clay:#E2562B;--clay-pale:#F6B08E;--bone:#FFF1E0;
   --pad:clamp(16px,4.2vw,64px);--w:calc(100vw - 2*var(--pad));
@@ -42,6 +47,12 @@ svg{display:block}
 .btn--line{background:none!important;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 @media(hover:hover) and (pointer:fine){.btn:hover{background:var(--bone);color:var(--glaze)}.clay .btn:hover{background:var(--clay-pale);color:var(--glaze)}.btn--line:hover{background:var(--bone)!important;color:var(--glaze)!important;box-shadow:none}}
 html:not(.js) [data-book]:not(.row *){display:none}
+
+/* языки: одна строка вверху каждой страницы */
+.tongues{display:flex;justify-content:center}
+.tongues a{display:grid;place-items:center;min-width:42px;min-height:44px;font-size:15px;line-height:1;font-weight:600;letter-spacing:.02em;text-decoration:none}
+.tongues a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+@media(hover:hover) and (pointer:fine){.tongues a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}
 
 /* орнаменты */
 .frieze{position:relative;height:34px;overflow:hidden;contain:strict}

@@ -2,6 +2,7 @@
 import { Scene, onFrame, onResize, view, wake, reduce, finePointer, clamp, lerp, seg, smooth, outCubic, damp } from './core.js';
 import { venue } from './venue.js';
 import { status, nights } from './night.js';
+import { tr, T } from './tr.js';
 import { mountFriezes, meanderRing } from './friezes.js';
 import { dish, shatter } from './dish.js';
 import { openBooking, restoreBooking, isBooking, setEmblems } from './booking.js';
@@ -28,7 +29,7 @@ function clock() {
   $('.dates').style.setProperty('--c', list.length <= 6 ? Math.max(4, list.length) : Math.ceil(list.length / 2));
   $('.dates').innerHTML = list.map(d => {
     const n = near.find(x => x.date === d);
-    return `<li><button class="date" type="button" data-date="${d}" aria-label="${n.full}, выбрать этот вечер">${dish()}<span class="date__t"><b>${n.day}</b><span>${n.label}</span></span></button></li>`;
+    return `<li><button class="date" type="button" data-date="${d}" aria-label="${tr('{day}, выбрать этот вечер', { day: n.full })}">${dish()}<span class="date__t"><b>${n.day}</b><span>${n.label}</span></span></button></li>`;
   }).join('');
 }
 clock(); setInterval(clock, 20000);
@@ -121,7 +122,7 @@ byLink(); addEventListener('hashchange', byLink);
 /* ---------- тарелка ---------- */
 const canvas = $('.scene'), actEl = $('.act'), finEl = $('.last');
 const tapHero = $('.tap--hero'), tapFin = $('.tap--fin'), arc = $('.arc'), arcText = $('.arc__t'), sound = $('.sound');
-const word = $('.word__in'), letters = $$('.word i'), flood = $('.flood'), wheel = $('.wheel');
+const word = $('.word__in'), tongues = $('.tongues'), letters = $$('.word i'), flood = $('.flood'), wheel = $('.wheel');
 const hero = { cry: $('.hero__cry'), what: $('.hero__what') };
 const blaze = $('.blaze'), past = $('.past'), cry = $('.cry'), seven = $('.seven'), godsBox = $('.gods');
 const heads = gods.map(g => $('h3 span', g)), more = gods.map(g => $('.god__more', g)), dots = $$('button', jump);
@@ -137,10 +138,11 @@ const window4 = (u, a, b, c, d) => smooth(seg(u, a, b)) * (1 - smooth(seg(u, c, 
 
 // Объёмная тарелка: программа и роспись качаются вместе, картинку браузер раскрывает в стороне от страницы
 const bitmap = b => createImageBitmap(b).catch(() => { const im = new Image(); im.src = URL.createObjectURL(b); return im.decode().then(() => im); });
-const painting = () => fetch(matchMedia('(min-width: 900px)').matches ? 'img/paint.webp' : 'img/paint-s.webp').then(r => { if (!r.ok) throw Error('роспись ' + r.status); return r.blob(); }).then(bitmap);
+const img = name => new URL('../img/' + name, import.meta.url).href;       // страницы на других языках лежат глубже, а картинки одни на всех
+const painting = () => fetch(img(matchMedia('(min-width: 900px)').matches ? 'paint.webp' : 'paint-s.webp')).then(r => { if (!r.ok) throw Error('paint ' + r.status); return r.blob(); }).then(bitmap);
 const threeD = opts => import('./plate.js').then(m => m.createPlate(canvas, { ...opts, paint: painting })).then(async made => { made?.size(view.w, view.h, view.dpr); return made && await made.ready ? made : null; });
 // Плоская тарелка: без WebGL и без движения
-const flat = () => $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = '<img class="flat" src="img/plate.webp" srcset="img/plate-s.webp 600w, img/plate.webp 900w" sizes="(max-width: 899px) 80vw, 45vw" width="900" height="900" alt="">'; });
+const flat = () => $$('.hero__slot,.fin__slot').forEach(el => { el.innerHTML = `<img class="flat" src="${img('plate.webp')}" srcset="${img('plate-s.webp')} 600w, ${img('plate.webp')} 900w" sizes="(max-width: 899px) 80vw, 45vw" width="900" height="900" alt="">`; });
 function sizeCanvas(w, h) { plate?.size(w, h, view.dpr); }
 function rel(el, stage) { const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height, top: r.top - s.top }; }
 // Видеокарта отобрала контекст и не вернула: ставим готовую картинку, вернула: убираем
@@ -179,7 +181,7 @@ function drawAct(p, t, dt, sc) {
   home = !plate || landed ? damp(home, 1, 9, dt) : 0; if (home > .995) home = 1;                  // лак не раскрывается, пока тарелка не легла
   const leave = seg(u, .03, .5), near = smooth(seg(u, 0, 1)), spill = Math.min(seg(u, .1, .86), home);
   const wy = -u * A.h * .16;
-  css(word, 'transform', `translate3d(0,${wy.toFixed(1)}px,0)`);
+  css(word, 'transform', `translate3d(0,${wy.toFixed(1)}px,0)`); css(tongues, 'transform', `translate3d(0,${wy.toFixed(1)}px,0)`);
   letters.forEach((l, i) => { const k = shock(t, Math.abs(i - 2) * .035); css(l, 'transform', k ? `translate3d(0,${(k * A.h * .014).toFixed(2)}px,0) rotate(${(k * (i - 2) * .55).toFixed(3)}deg)` : 'none'); });
   const up = -leave * A.h * .34, k1 = shock(t, .07) * 9, k2 = shock(t, .12) * 6;
   move(hero.cry, up + k1, 1 - seg(u, .12, .42)); move(hero.what, up * .9 + k2, 1 - seg(u, .06, .34));
@@ -260,13 +262,13 @@ function drawFin(p, t, dt, sc) {
 
 /* ---------- удар пальцем, раскрутка пальцем ---------- */
 let drag = null, dragV = 0;
-const HINT = ['Тарелку можно разбить', 'Ещё одну?', 'Соседи не против.'];
+const HINT = [T('Тарелку можно разбить'), T('Ещё одну?'), T('Соседи не против.')];
 function smashAt(stage, X, Y) {
   if (!plate || !plate.smash(X, Y)) return;
   smashes++; tapU = A.u ?? 0;
   if (soundOn) plate.crash?.();
   arcText.style.opacity = 0;
-  setTimeout(() => { arcText.textContent = HINT[Math.min(2, smashes)]; arcText.style.opacity = 1; }, 1950);
+  setTimeout(() => { arcText.textContent = tr(HINT[Math.min(2, smashes)]); arcText.style.opacity = 1; }, 1950);
 }
 for (const [btn, G] of [[tapHero, A], [tapFin, F]]) {
   btn.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, far: false, y0: e.clientY }; });
@@ -341,7 +343,7 @@ function live() {
   if (location.hash === '#cabins') go(0);
 
   threeD({ knock }).then(made => { plate = made; if (!plate) throw 0; spare(); const s = a.visible || !z.visible ? a : z; take(s.stage); sizeCanvas(s.w, s.h); })
-    .catch(e => { if (e) console.info('Тарелка без объёма:', e.message || e); plate = null; flat(); root.classList.add('nogl'); born = performance.now() / 1000; });
+    .catch(e => { if (e) console.info('flat plate:', e.message || e); plate = null; flat(); root.classList.add('nogl'); born = performance.now() / 1000; });
 }
 if (!reduce) live();
 else flat(), threeD().then(made => {

@@ -7,16 +7,18 @@
 html:not(.live) .hero{order:-1;z-index:1}
 html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 .live .stage{display:block}
-.word{position:absolute;left:0;right:0;top:var(--wt);font:900 var(--wf)/.72 Flare,sans-serif;color:var(--bone);--wf:calc((100vw - 2*var(--wp))/4.07);--wp:12px}
+.word{position:absolute;left:0;right:0;top:var(--wt);font:900 calc(var(--wf)*var(--fit,1))/.72 Flare,sans-serif;color:var(--bone);--wf:calc((100vw - 2*var(--wp))/4.07);--wp:12px}
 .word__in{display:flex;justify-content:center}
 .word i{display:block;will-change:transform}
-.stage{--wp:12px;--wf:calc((100vw - 2*var(--wp))/4.07);--wt:calc(max(16px,env(safe-area-inset-top,0px)) + max(0px,(100vh - 690px)*.2))}
-@supports(height:1svh){.stage{--wt:calc(max(16px,env(safe-area-inset-top,0px)) + max(0px,(100svh - 690px)*.2))}}
+.stage{--wp:12px;--wf:calc((100vw - 2*var(--wp))/4.07);--wt:calc(max(16px,env(safe-area-inset-top,0px)) + max(28px,(100vh - 690px)*.2))}
+@supports(height:1svh){.stage{--wt:calc(max(16px,env(safe-area-inset-top,0px)) + max(28px,(100svh - 690px)*.2))}}
+.act .tongues{position:absolute;z-index:2;left:0;right:0;top:env(safe-area-inset-top,0px)}
 .scene{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
 .hero{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100svh;padding:calc(var(--wt) + var(--wf)*.5) var(--pad) calc(var(--bar) + var(--safe) + 16px + max(0px,(100svh - 690px)*.22))}
 .hero__slot{flex:1 1 0;min-height:220px;width:100%;margin-bottom:58px;display:grid;place-items:center;container-type:size}
 .flat{width:100%;width:min(100cqw,100cqh);height:auto;aspect-ratio:1;filter:drop-shadow(0 18px 18px rgba(80,20,0,.45))}
-.hero__cry{position:relative;font:900 min(12.8vw,76px)/.94 Flare,sans-serif;max-width:8em;text-wrap:balance}
+.hero__cry{position:relative;font:900 calc(min(12.8vw,76px)*var(--fit,1))/.94 Flare,sans-serif;max-width:8em;text-wrap:balance}
+@media(max-width:619px) and (max-height:619px){.hero__slot{min-height:204px;margin-bottom:44px}}
 .hero__what{position:relative;margin-top:12px;font-size:18px;line-height:1.35;font-weight:600;max-width:21em;text-wrap:balance}
 .tap{position:absolute;left:0;top:0;border-radius:50%;touch-action:pan-y;display:none}
 .arc{position:absolute;left:0;top:0;display:none;pointer-events:none;overflow:visible}
@@ -29,11 +31,12 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 .sound[aria-pressed=true] .sound__off{opacity:0}
 
 .flood,.blaze,.wheel{display:none}
-.past,.seven,.cry{font:900 calc(var(--w)/4.9)/.9 Flare,sans-serif;text-transform:uppercase;padding-inline:var(--pad)}
+.past,.seven,.cry{font:900 calc(var(--w)/4.9*var(--fit,1))/.9 Flare,sans-serif;text-transform:uppercase;padding-inline:var(--pad)}
 .past span,.seven span,.cry span{display:block}
 .past,.cry,.seven,.act .gods{color:var(--bone);background:var(--glaze)}
 .past{padding-top:90px}.cry{padding-top:.35em}
-.seven{font-size:calc(var(--w)/8.75);padding-block:.7em 56px;color:var(--clay)}
+:where(html:not([lang=ru])) .cry{font-size:calc(var(--w)/5.05*var(--fit,1))}:where(html:not([lang=ru])) .seven{font-size:calc(var(--w)/5.7*var(--fit,1))}  /* без анимации размер тот же, на который подобран --fit */
+.seven{font-size:calc(var(--w)/8.75*var(--fit,1));padding-block:.7em 56px;color:var(--clay)}
 
 /* ---------- семь богов: сначала простой список, он же для чтения без скрипта ---------- */
 .god{padding:28px var(--pad) 40px;display:grid;justify-items:center}
@@ -45,7 +48,7 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 #zeus .god__fig{-webkit-mask-image:url(../img/gods/zeus.webp);mask-image:url(../img/gods/zeus.webp)}
 #poseidon .god__fig{-webkit-mask-image:url(../img/gods/poseidon.webp);mask-image:url(../img/gods/poseidon.webp)}
 #ares .god__fig{-webkit-mask-image:url(../img/gods/ares.webp);mask-image:url(../img/gods/ares.webp)}
-.god h3{font:900 min(calc(var(--w)/var(--n)),23.5vw,190px)/.76 Flare,sans-serif;text-transform:uppercase;color:var(--clay)}
+.god h3{font:900 min(calc(var(--w)/var(--n)*var(--fit,1)),23.5vw,190px)/.76 Flare,sans-serif;text-transform:uppercase;color:var(--clay)}
 .god h3 span{display:block}
 .god__more{display:grid;justify-items:center;gap:12px;margin-top:18px}
 .god__line{max-width:19em;font-size:20px;line-height:1.28;font-weight:600;text-wrap:balance}
@@ -55,7 +58,7 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 .jump{display:none}
 
 .deposit{padding:clamp(64px,14vw,150px) var(--pad) clamp(56px,11vw,120px)}
-.deposit__big{font:900 clamp(30px,7.7vw,76px)/1.04 Flare,sans-serif;max-width:15em;margin-inline:auto;text-wrap:balance}
+.deposit__big{font:900 calc(clamp(30px,7.7vw,76px)*var(--fit,1))/1.04 Flare,sans-serif;max-width:15em;margin-inline:auto;text-wrap:balance}
 .deposit__small{margin-top:22px;font-size:18px;color:var(--clay-pale)}
 
 /* ---------- закреплённая сцена ---------- */
@@ -74,8 +77,8 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 .live .past,.live .seven,.live .cry{display:block;position:absolute;left:0;right:0;background:none;padding-block:0;opacity:0;pointer-events:none}
 .live .past{top:calc(env(safe-area-inset-top,0px) + 5.5vh);color:var(--bone)}
 .live .cry,.live .seven{padding-bottom:calc(var(--bar) + var(--safe))}
-.live .cry{top:0;height:100vh;height:100svh;display:grid;align-content:center;font-size:calc(var(--w)/5.05);color:var(--bone);will-change:transform}
-.live .seven{top:0;height:100vh;height:100svh;display:grid;align-content:center;font-size:calc(var(--w)/5.7);color:var(--bone);gap:.12em}
+.live .cry{top:0;height:100vh;height:100svh;display:grid;align-content:center;font-size:calc(var(--w)/5.05*var(--fit,1));color:var(--bone);will-change:transform}
+.live .seven{top:0;height:100vh;height:100svh;display:grid;align-content:center;font-size:calc(var(--w)/5.7*var(--fit,1));color:var(--bone);gap:.12em}
 .live .gods{position:absolute;left:0;right:0;top:0;height:100vh;height:100svh;padding:max(10px,env(safe-area-inset-top)) 0 calc(var(--bar) + var(--safe) + 6px);background:none;display:grid;grid-template:minmax(0,1fr) auto auto/100%;pointer-events:none}
 .live:not(.up) .gods,.live:not(.up) .fin{visibility:hidden}
 .live .gods__slot{grid-area:1/1}
@@ -101,7 +104,7 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 
 /* ---------- поводы ---------- */
 .why{padding-top:clamp(40px,8vw,110px)}
-.title{font-size:clamp(40px,12vw,128px);padding-inline:var(--pad);max-width:9.5em;margin-inline:auto}
+.title{font-size:calc(clamp(40px,12vw,128px)*var(--fit,1));padding-inline:var(--pad);max-width:9.5em;margin-inline:auto}
 .why .title{margin-bottom:clamp(20px,5vw,64px)}
 .row{position:relative;isolation:isolate;padding:clamp(34px,6vw,80px) var(--pad) clamp(34px,5vw,64px);transition:color .35s}
 .row::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--glaze);transform:scaleY(0);transform-origin:50% 100%;transition:transform .55s var(--out)}
@@ -142,7 +145,7 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 
 /* ---------- законы ---------- */
 .laws{padding:clamp(28px,6vw,96px) 0 0}
-.stoa{display:block;width:var(--w);margin-inline:auto;border-top:3px solid var(--glaze);font:900 calc(var(--w)/5.36)/.72 Flare,sans-serif}
+.stoa{display:block;width:var(--w);margin-inline:auto;border-top:3px solid var(--glaze);font:900 calc(var(--w)/5.36*var(--fit,1))/.72 Flare,sans-serif}
 .stoa b{display:flex;justify-content:space-between;padding:.11em 0 .09em;overflow:hidden;border-bottom:3px solid var(--glaze)}
 .stoa i,.stoa i span{display:block}
 .stoa b:first-child i:first-child{margin-left:-.035em}.stoa b:first-child i:last-child{margin-right:-.032em}
@@ -151,14 +154,14 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 .laws__list li{position:relative;padding-bottom:58px}
 .laws__list li:last-child{padding-bottom:24px}
 .laws__list li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:20px;width:7px;height:7px;margin-left:-3.5px;background:currentColor;box-shadow:0 -11px currentColor,0 11px currentColor}
-.laws__list h3{font:900 clamp(38px,10.6vw,72px)/1 Flare,sans-serif}
+.laws__list h3{font:900 calc(clamp(38px,10.6vw,72px)*var(--fit,1))/1 Flare,sans-serif}
 .laws__list p{margin:8px auto 0;max-width:21em;font-size:clamp(20px,1.8vw,25px);line-height:1.32;font-weight:600;text-wrap:balance}
 .laws__more{padding:0 var(--pad) clamp(34px,5vw,76px);font-size:clamp(20px,1.8vw,25px);line-height:1.4;font-weight:600}
 .laws__more a{display:inline-block;padding:10px 0;font-weight:700;text-decoration-thickness:2px;text-underline-offset:6px}
 
 /* ---------- конец ---------- */
 .fin__in{display:grid;grid-template-rows:auto minmax(240px,1fr) auto auto;justify-items:center;min-height:100vh;min-height:100svh;padding:max(26px,env(safe-area-inset-top)) var(--pad) calc(var(--bar) + var(--safe) + 22px)}
-.fin__a,.fin__b{font:900 calc(var(--w)/7.75)/.94 Flare,sans-serif;text-transform:uppercase}
+.fin__a,.fin__b{font:900 calc(var(--w)/7.75*var(--fit,1))/.94 Flare,sans-serif;text-transform:uppercase}
 .fin__a{color:var(--clay)}
 .fin__a span,.fin__b span{display:block}
 .fin__slot{width:100%;margin-block:14px;display:grid;place-items:center;container-type:size}
@@ -178,29 +181,31 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 
 /* ---------- планшет и компьютер ---------- */
 @media(min-width:620px){
-  .stage{--wt:max(28px,env(safe-area-inset-top,0px))}
+  .stage{--wt:calc(env(safe-area-inset-top,0px) + 48px)}
+  .tongues a{min-width:48px;font-size:16px}
   .hero__slot{margin-bottom:72px}
-  .live .past{font-size:calc(var(--w)/9.7)}.live .past span{display:inline}
+  .live .past{font-size:calc(var(--w)/9.7*var(--fit1,1))}.live .past span{display:inline}
   .sound{font-size:17px}
-  .title{font-size:clamp(60px,9vw,150px)}
+  .title{font-size:calc(clamp(60px,9vw,150px)*var(--fit,1))}
   .god__line{font-size:24px}.god__fact{font-size:20px}
   .live .god h3{height:16vw}
   .date{width:min(27vw,230px)}.date__t b{font-size:min(11vw,92px)}
   .hero__what{font-size:21px}
-  .fin__a,.fin__b{font-size:min(calc(var(--w)/9.4),9svh)}
+  .fin__a,.fin__b{font-size:min(calc(var(--w)/9.4*var(--fit,1)),9svh)}
 }
 @media(min-width:900px) and (min-aspect-ratio:1/1){
-  .stage{--wp:max(24px,calc(var(--pad)*.7));--wt:max(26px,3.4vh)}
+  .stage{--wp:max(24px,calc(var(--pad)*.7));--wt:max(50px,3.4vh)}
+  .act .tongues{top:3px}
   .live .hero,.hero{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) min(47vw,78svh) minmax(0,1fr);align-items:end;gap:0 2.2vw;padding:calc(var(--wt) + var(--wf)*.4) var(--pad) calc(var(--bar) + 18px)}
   .hero__slot{grid-area:1/2;margin:0 0 60px;align-self:stretch}
-  .hero__cry{grid-area:1/1;font-size:min(5vw,96px);max-width:5em;justify-self:center;margin-bottom:9svh}
+  .hero__cry{grid-area:1/1;font-size:calc(min(5vw,96px)*var(--fit1,1));max-width:5em;justify-self:center;margin-bottom:9svh}
   .hero__what{grid-area:1/3;font-size:clamp(20px,1.75vw,30px);max-width:12em;justify-self:center;margin:0 0 9svh;line-height:1.3}
-  .live .past{top:5.5svh;font-size:calc(var(--w)/9.6)}
+  .live .past{top:5.5svh;font-size:calc(var(--w)/9.6*var(--fit1,1))}
   .live .past span{display:inline}
-  .live .cry{font-size:calc(var(--w)/11.6)}.live .cry{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 .26em}
-  .live .seven{font-size:calc(var(--w)/8.9)}
+  .live .cry{font-size:calc(var(--w)/11.6*var(--fit1,1))}.live .cry{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 .26em}
+  .live .seven{font-size:calc(var(--w)/8.9*var(--fit,1))}
   .live .god{grid-area:1/1/3/2;align-self:stretch;grid-template:minmax(0,1fr) auto/100%;justify-items:center;padding-block:0}
-  .live .god h3{grid-area:2/1;height:min(11.6vw,20svh);font-size:min(calc(var(--w)/var(--n)),15.6vw,27svh);color:var(--bone)}
+  .live .god h3{grid-area:2/1;height:min(11.6vw,20svh);font-size:min(calc(var(--w)/var(--n)*var(--fit,1)),15.6vw,27svh);color:var(--bone)}
   .live .god__more{grid-area:1/1;align-self:stretch;width:var(--w);margin:0;grid-template:1.5fr auto auto 1fr/minmax(0,1fr) var(--sh,34vw) minmax(0,1fr);gap:0;align-items:center}
   .live .god__line{grid-area:2/1/4/2;justify-self:end;text-align:right;max-width:11em;font-size:clamp(20px,2.15vw,40px);line-height:1.2;text-wrap:balance}
   .live .god__fact{grid-area:2/3;justify-self:start;text-align:left;font-size:clamp(18px,1.55vw,28px)}
@@ -217,8 +222,8 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
   .laws__list li:not(:last-child)::after{display:none}
   .laws__list li:nth-child(odd):not(:last-child)::after{display:block;left:calc(100% + 20px);bottom:auto;top:50%}
   .date{width:min(calc(var(--w)/var(--c,6) - 13px),270px)}.date__t b{font-size:min(calc(var(--w)/var(--c,6)*.4),96px)}
-  .fin__a{font-size:min(calc(var(--w)/12.6),12.5svh)}.fin__b{font-size:min(calc(var(--w)/14.8),10.5svh)}
-  .show .title{max-width:none;font-size:min(8.4vw,17svh)}
+  .fin__a{font-size:min(calc(var(--w)/12.6*var(--fit1,1)),12.5svh)}.fin__b{font-size:min(calc(var(--w)/14.8*var(--fit1,1)),10.5svh)}
+  .show .title{max-width:none;font-size:calc(min(8.4vw,17svh)*var(--fit,1))}
   .fin__a span,.fin__b span{display:inline}
   .fin__slot{margin-block:0}
   .foot__links{display:flex;justify-content:center;gap:64px}
@@ -229,23 +234,41 @@ html:not(.live) .ground{bottom:auto;height:100vh;height:100svh}
 
 /* ---------- телефон, положенный набок ---------- */
 @media(orientation:landscape) and (max-height:500px){
-  .stage{--wp:20px;--wf:min(calc((100vw - 40px)/4.07),44svh);--wt:max(10px,env(safe-area-inset-top,0px))}
+  .stage{--wp:20px;--wf:min(calc((100vw - 40px)/4.07),44svh);--wt:calc(env(safe-area-inset-top,0px) + 36px)}
+  .act .tongues{top:env(safe-area-inset-top,0px)}.tongues a{min-height:36px}
   .live .hero,.hero{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 62svh minmax(0,1fr);align-items:end;gap:0 16px;padding:calc(var(--wt) + var(--wf)*.42) var(--pad) calc(var(--bar) + 8px);min-height:0}
   .hero__slot{grid-area:1/2;margin:0 0 34px;min-height:0;align-self:stretch}
-  .hero__cry{grid-area:1/1;font-size:min(5.6vw,46px);max-width:6em;justify-self:center;margin-bottom:12px}
+  .hero__cry{grid-area:1/1;font-size:calc(min(4.4vw,36px)*var(--fit1,1));max-width:6em;justify-self:center;margin-bottom:12px}
   .hero__what{grid-area:1/3;font-size:16px;max-width:13em;justify-self:center;margin:0 0 12px}
   .live .god{grid-area:1/1/4/2;align-self:stretch;grid-template:minmax(0,1fr) auto/100%;justify-items:center;padding-block:0}
-  .live .god h3{grid-area:2/1;height:20svh;font-size:min(calc(var(--w)/var(--n)),26svh);color:var(--bone)}
+  .live .god h3{grid-area:2/1;height:20svh;font-size:min(calc(var(--w)/var(--n)*var(--fit,1)),26svh);color:var(--bone)}
   .live .god__more{grid-area:1/1;align-self:stretch;width:var(--w);margin:0;grid-template:1fr auto auto .3fr/minmax(0,1fr) var(--sh,30vw) minmax(0,1fr);gap:0;align-items:center}
   .live .god__line{grid-area:2/1/4/2;justify-self:end;text-align:right;max-width:12em;font-size:18px}
   .live .god__fact{grid-area:2/3;justify-self:start;text-align:left;font-size:16px}
   .live .god .btn{grid-area:3/3;justify-self:start;margin-top:8px;min-height:46px;font-size:17px;padding-inline:16px}
   .live .gods{padding-bottom:calc(var(--bar) + var(--safe) + 10px)}
   .live .jump{display:none}
-  .live .past,.live .cry,.live .seven{font-size:min(calc(var(--w)/9.6),17svh)}
+  .live .past{font-size:min(calc(var(--w)/9.6*var(--fit1,1)),17svh)}.live .cry,.live .seven{font-size:min(calc(var(--w)/9.6*var(--fit,1)),17svh)}
   .live .past span{display:inline}
-  .fin__a,.fin__b{font-size:min(calc(var(--w)/14),9svh)}.fin__a span,.fin__b span{display:inline}
+  .fin__a,.fin__b{font-size:min(calc(var(--w)/14*var(--fit1,1)),9svh)}.fin__a span,.fin__b span{display:inline}
   .fin__slot{margin-block:4px}.fin__go{min-height:48px;margin-top:8px}
   .fin__in{grid-template-rows:auto minmax(0,1fr) auto auto;padding:10px var(--pad) 14px}
   .foot__tel{margin-top:0;font-size:12vw}.foot__links{display:flex;gap:24px;justify-content:center}.foot__links a{font-size:18px;min-height:44px}.foot__rate{margin-top:8px}
 }
+/* ---------- другие языки: иероглифы и хангыль выше и ниже наших прописных, а у киргизских «Й» и «Ң» есть крышка и хвост, тесным строкам нужно больше места ---------- */
+:lang(ky) :is(.past,.seven,.cry,.fin__a,.fin__b){line-height:1.07}
+:lang(ky) .stoa b+b{padding-top:.31em}
+:lang(zh) :is(.past,.seven,.cry,.fin__a,.fin__b),:lang(ko) :is(.past,.seven,.cry,.fin__a,.fin__b){line-height:1.1}
+:lang(zh) .title,:lang(ko) .title{line-height:1.14}
+:lang(zh) .deposit__big,:lang(ko) .deposit__big{line-height:1.22}
+:lang(zh) .laws__list h3,:lang(ko) .laws__list h3{line-height:1.14}
+:lang(zh) .god h3,:lang(ko) .god h3{line-height:1}
+:lang(zh).live .god h3,:lang(ko).live .god h3{line-height:.72;padding-bottom:.13em;clip-path:inset(-.36em -50vw -.02em)}
+:lang(zh) .row button,:lang(ko) .row button{line-height:1}
+:lang(zh) .row button>span,:lang(ko) .row button>span{clip-path:inset(-.08em -2em -.1em)}
+:lang(zh) .row button>span+span,:lang(ko) .row button>span+span{margin-top:.08em}
+:lang(zh) .stoa,:lang(ko) .stoa{line-height:1}
+:lang(zh) .stoa b,:lang(ko) .stoa b{padding:.05em 0 .07em}
+/* китайский заголовок переносится по запятой, а не посреди слова */
+:lang(zh) :is(.title,.deposit__big,.hero__what,.god__line,.row p,.laws__list p){word-break:keep-all;overflow-wrap:anywhere}
+:lang(zh).live .cry{column-gap:0}

@@ -133,6 +133,7 @@
   .book__form{--w:52vw;padding:44px 48px 64px}
   .book__form,.ans{scrollbar-width:thin;scrollbar-color:#6B321D transparent}
   .ans{--w:34vw;padding:56px 48px;display:grid;align-items:safe center}
+  .ans__t{padding-inline:32px}
   .book h2{font-size:min(5.4vw,96px)}
   .count__n{font-size:min(17vw,270px);width:min(22vw,360px)}
   .book__bar{display:none}
@@ -144,7 +145,7 @@
   .ans__why{margin-top:8px}.ans__money .ans__pr{padding-bottom:0}
   .ans__money{margin-top:20px}.ans__money>div{padding:9px 0}
   .msg{margin-top:14px;padding:38px 40px 34px}.msg__t{font-size:17px}
-  .ans__do{position:sticky;z-index:1;bottom:46px;grid-template-columns:1fr 1fr;margin-top:4px;padding:10px 0 6px;background:var(--clay)}
+  .ans__do{position:sticky;z-index:1;bottom:46px;grid-template-columns:1.25fr 1fr;margin-top:4px;padding:10px 0 6px;background:var(--clay)}
   .ans__do .btn--big{grid-column:1/-1}
   .ans__note{position:sticky;z-index:1;bottom:0;max-width:none;margin-top:0;padding:8px 0 16px;background:var(--clay);font-size:16px}.ans__inv{margin-bottom:28px}
 }

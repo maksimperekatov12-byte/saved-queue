@@ -1,6 +1,11 @@
 /* Soulist: бархат, темнота и один луч */
 @font-face { font-family: "Solist Display"; src: url("../fonts/display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Solist Text"; src: url("../fonts/text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+/* Турецкие буквы: грузятся, только когда есть на странице */
+@font-face { font-family: "Solist Display"; src: url("../fonts/display-tr.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; unicode-range: U+C2, U+C7, U+CE, U+D6, U+DB-DC, U+E2, U+E7, U+EE, U+F6, U+FB-FC, U+11E-11F, U+130-131, U+15E-15F; }
+@font-face { font-family: "Solist Text"; src: url("../fonts/text-tr.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+C2, U+C7, U+CE, U+D6, U+DB-DC, U+E2, U+E7, U+EE, U+F6, U+FB-FC, U+11E-11F, U+130-131, U+15E-15F; }
+/* Корейские слова не рвутся посередине */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 
 :root {
   --night: #12030A; --wine: #3A0618; --velvet: #A3103F; --velvet-hi: #F0466F; --cream: #FFE9D3; --beam: #FFF1D6; --soft: #E9C9B9;
@@ -53,10 +58,16 @@ h1:focus, h3:focus { outline: none; }
 .sign { position: relative; font-size: .9375rem; text-align: right; }
 /* «Меню» ничего в строке не сдвигает. На широком экране стоит слева от часов. На телефоне занимает левый угол
    и уходит раньше, чем там появится Soulist; без анимации Soulist на месте сразу, тогда ссылка под часами */
-.sign .plain { position: absolute; right: 0; top: 100%; font-size: inherit; }
+.sign .plain { position: absolute; right: 0; top: 100%; font-size: inherit; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .js .mark { opacity: 0; } .js .sign { position: static; } .js .sign .plain { left: 0; right: auto; top: -1.75px; }
 }
+.tongues { display: flex; }
+.tongues a { display: grid; place-items: center; min-width: 38px; min-height: 44px; font-size: .9375rem; line-height: 1; text-decoration: none; color: var(--soft); }
+.tongues [aria-current] { color: var(--beam); text-decoration: underline; }
+@media (hover: hover) { .tongues a:hover { color: var(--beam); text-decoration: underline; } }
+/* На телефоне языки второй строкой, на широком экране в одной строке с часами */
+.top .tongues { position: absolute; left: -9px; top: 100%; }
 /* Край луча у верхней кромки темнее, иначе на нём не прочесть, открыто ли */
 .top::before { content: ""; position: absolute; z-index: -1; inset: -40px calc(-1 * var(--side)) -64px; background: linear-gradient(rgba(18, 3, 10, .78), rgba(18, 3, 10, .5) 52%, transparent); pointer-events: none; }
 .hero { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
@@ -71,7 +82,7 @@ h1:focus, h3:focus { outline: none; }
 [data-c]::before { content: attr(data-c); }
 .hot { position: absolute; left: 0; top: 0; color: var(--cream); opacity: 0; text-shadow: .02em .035em .06em rgba(20, 0, 8, .6); }
 .under { position: absolute; left: var(--side); right: var(--side); bottom: calc(104px + env(safe-area-inset-bottom)); }
-.you { font-size: min(11.6vw, 4rem); text-align: right; white-space: nowrap; }
+.you { font-size: calc(min(11.6vw, 4rem) * var(--fit, 1)); text-align: right; white-space: nowrap; }
 .about { margin-top: 18px; max-width: 21em; line-height: 1.45; text-wrap: balance; text-shadow: 0 1px 12px rgba(18, 3, 10, .8); }
 
 /* Пока скрипт грузится, слова уже читаются, но ещё не в луче */
@@ -82,14 +93,14 @@ h1:focus, h3:focus { outline: none; }
 .lines { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
 .line { position: absolute; margin: 0; color: var(--cream); }
 .js .line { opacity: 0; will-change: transform, opacity; }
-.l1 { left: var(--side); top: 10.5%; font-size: 23vw; }
-.l2 { right: var(--side); top: 12%; font-size: 17.6vw; text-align: right; }
-.l3 { left: var(--side); top: 10%; font-size: 21.5vw; }
-.l4 { left: var(--side); bottom: calc(112px + env(safe-area-inset-bottom)); font-size: 10.6vw; }
+.l1 { left: var(--side); top: 10.5%; font-size: calc(23vw * var(--fit, 1)); }
+.l2 { right: var(--side); top: 12%; font-size: calc(17.6vw * var(--fit, 1)); text-align: right; }
+.l3 { left: var(--side); top: 10%; font-size: calc(21.5vw * var(--fit, 1)); }
+.l4 { left: var(--side); bottom: calc(112px + env(safe-area-inset-bottom)); font-size: calc(10.6vw * var(--fit, 1)); }
 
 /* ---------- 3. кабинки ---------- */
 .cabins { position: relative; padding: 16vh 0 9vh; padding: 16svh 0 9svh; --w: max(168px, min(66vw, calc((100svh - 392px) / 1.4))); --cx: 54vw; --name-room: .9; --name-max: .34; }
-.who { margin: 0 var(--side); font-size: 21.4vw; }
+.who { margin: 0 var(--side); font-size: calc(21.4vw * var(--fit, 1)); }
 .gallery { margin-top: 2svh; }
 .track { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: calc(2 * var(--cx) - 100vw); scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; outline-offset: -4px; }
 .track::-webkit-scrollbar { display: none; }
@@ -140,7 +151,7 @@ h1:focus, h3:focus { outline: none; }
 /* ---------- 4. день рождения ---------- */
 .party { background: transparent; }
 .party .stage { min-height: 620px; }
-.half { position: absolute; left: var(--side); top: 9%; font-size: 13.6vw; }
+.half { position: absolute; left: var(--side); top: 9%; font-size: calc(13.6vw * var(--fit, 1)); }
 .half .lit-base { max-width: 100%; }
 .num { position: relative; display: inline-block; white-space: nowrap; line-height: .74; }
 .mn { display: inline-block; width: .4em; height: .085em; margin-right: .05em; vertical-align: .27em; background: currentColor; transform: skewX(-12deg); }
@@ -162,7 +173,7 @@ h1:focus, h3:focus { outline: none; }
 .lamp { position: absolute; left: 50%; top: -12vh; width: 150vw; height: 110vh; margin-left: -75vw; background: radial-gradient(closest-side, rgba(255, 205, 170, .2), rgba(163, 16, 63, .13) 45%, transparent); pointer-events: none; }
 .notice { position: relative; margin: 0 14px; padding: 30px 24px 34px; background: #FFEFDD url("../img/paper.svg"); color: #2A0512; will-change: transform; box-shadow: 0 40px 60px -20px rgba(0, 0, 0, .8); }
 .notice::before { content: ""; position: absolute; left: 50%; top: 13px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: #4a1224; box-shadow: 1px 2px 0 rgba(42, 5, 18, .3); }
-.notice h2 { font-family: var(--show); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .86; font-size: 13.4vw; margin-top: 18px; }
+.notice h2 { font-family: var(--show); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .86; font-size: calc(13.4vw * var(--fit, 1)); margin-top: 18px; }
 .ages { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(42, 5, 18, .35); color: var(--velvet); }
 .age { display: block; }
 .age small { display: block; font: 500 1.125rem/1.3 var(--text); color: #2A0512; }
@@ -171,7 +182,7 @@ h1:focus, h3:focus { outline: none; }
 .fine { margin-top: 18px; display: grid; gap: 14px; font-size: 1.125rem; }
 
 /* ---------- 6. ваш выход ---------- */
-.yours { position: absolute; right: var(--side); top: 9%; font-size: 29.6vw; text-align: right; }
+.yours { position: absolute; right: var(--side); top: 9%; font-size: calc(29.6vw * var(--fit, 1)); text-align: right; }
 .grand { position: absolute; left: var(--side); right: var(--side); bottom: calc(40px + env(safe-area-inset-bottom) + 100lvh - 100svh); min-height: 68px; font-size: 1.375rem; margin: 0; }
 .foot { position: relative; padding: 24vh var(--side) calc(120px + env(safe-area-inset-bottom)); text-shadow: 0 1px 14px rgba(18, 3, 10, .9); }
 .calls { display: grid; gap: 14px; }
@@ -184,7 +195,7 @@ h1:focus, h3:focus { outline: none; }
 .also { margin-top: 26px; text-wrap: balance; }
 .where .plain { margin-right: 26px; }
 .also { display: flex; flex-wrap: wrap; column-gap: clamp(12px, 50vw - 169px, 30px); } .also p { flex: 1 0 100%; }
-.encore { display: block; width: max-content; margin: 60px 0 0 auto; font-size: 21vw; text-decoration: none; padding: .1em 0; }
+.encore { display: block; width: max-content; margin: 60px 0 0 auto; font-size: calc(21vw * var(--fit, 1)); text-decoration: none; padding: .1em 0; }
 
 /* ---------- билет ---------- */
 .ticket { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; color: #2A0512; transform: translate3d(0, calc(100% + 70px), 0) rotate(2.5deg); visibility: hidden; transition: transform .42s cubic-bezier(.35, .1, .5, 1), visibility 0s .42s; }
@@ -242,21 +253,21 @@ html:has(#rooms[open]) { overflow: hidden; }
 /* ---------- планшет ---------- */
 @media (min-width: 700px) {
   .word { --sy: 1.3; bottom: 296px; }
-  .you { text-align: left; font-size: 4.8rem; }
+  .you { text-align: left; font-size: calc(4.8rem * var(--fit, 1)); }
   .about { margin-left: 38vw; }
-  .l1 { font-size: 20vw; top: 8%; } .l2, .l3 { font-size: 15vw; } .l4 { font-size: 8vw; left: auto; right: var(--side); }
+  .l1 { font-size: calc(20vw * var(--fit, 1)); top: 8%; } .l2, .l3 { font-size: calc(15vw * var(--fit, 1)); } .l4 { font-size: calc(8vw * var(--fit, 1)); left: auto; right: var(--side); }
   .cabins { --w: min(46vw, 46svh); --cx: 58vw; }
   .room { width: min(100%, calc((100svh - 250px) / 1.33)); margin: 0 auto; } .room h2, .room p, .room .cta { margin-left: 0; }
-  .who { font-size: 18vw; }
-  .half { font-size: 9vw; }
+  .who { font-size: calc(18vw * var(--fit, 1)); }
+  .half { font-size: calc(9vw * var(--fit, 1)); }
   .fifty .num { font-size: min(56vw, calc((100svh - 390px) / 1.7)); }
   .notice { margin: 0 9vw; padding: 48px 52px 54px; }
-  .notice h2 { font-size: 11.6vw; } .age b { font-size: 30vw; } .dress { font-size: 3rem; }
+  .notice h2 { font-size: calc(11.6vw * var(--fit, 1)); } .age b { font-size: 30vw; } .dress { font-size: 3rem; }
   .fine { grid-template-columns: 1fr 1fr; gap: 20px 40px; } .fine p:first-child { grid-column: 1 / -1; }
-  .yours { font-size: 27vw; }
+  .yours { font-size: calc(27vw * var(--fit, 1)); }
   .grand { right: auto; min-width: 320px; }
   .calls { grid-template-columns: auto auto; justify-content: space-between; } .phone { font-size: 8vw; }
-  .encore { font-size: 15vw; }
+  .encore { font-size: calc(15vw * var(--fit, 1)); }
 }
 
 /* ---------- компьютер и телефон, повёрнутый набок ---------- */
@@ -264,13 +275,14 @@ html:has(#rooms[open]) { overflow: hidden; }
   body { font-size: 1.1875rem; }
   .sign, .js .sign { position: relative; font-size: 1.0625rem; }
   .sign .plain, .js .sign .plain { left: auto; right: calc(100% + 34px); top: 50%; transform: translateY(-50%); }
+  .top .tongues { position: static; margin: -12px 112px -12px auto; } .tongues a { min-width: 46px; font-size: 1.0625rem; }
   .word { --sy: 1; font-size: min(29.2vw, 62vh); bottom: 174px; transform-origin: 50% 80%; }
   .under { bottom: 40px; right: auto; }
-  .you { font-size: 4.6vw; }
+  .you { font-size: calc(4.6vw * var(--fit, 1)); }
   .about { margin: 12px 0 0; max-width: 25em; }
-  .l1 { font-size: 14vw; top: auto; bottom: max(14%, 118px); } .l2 { font-size: 10.4vw; top: 16%; } .l3 { font-size: 11vw; top: 14%; } .l4 { font-size: 5.4vw; left: var(--side); right: auto; bottom: max(14%, 118px); }
+  .l1 { font-size: calc(14vw * var(--fit, 1)); top: auto; bottom: max(14%, 118px); } .l2 { font-size: calc(10.4vw * var(--fit, 1)); top: 16%; } .l3 { font-size: calc(11vw * var(--fit, 1)); top: 14%; } .l4 { font-size: calc(5.4vw * var(--fit, 1)); left: var(--side); right: auto; bottom: max(14%, 118px); }
   .cabins { --w: min(27vw, 50svh); --cx: 53vw; --name-room: .58; --name-max: .27; --sink: .8; --dusk: 34%; --deep: 84%; --clear: 50%; --full: 74%; padding-top: 14svh; }
-  .who { font-size: 13vw; }
+  .who { font-size: calc(13vw * var(--fit, 1)); }
   .bill { margin-right: 5vw; }
   .cap { position: absolute; top: 0; left: 0; height: 100%; margin-top: 0; }
   .name { position: absolute; left: var(--side); bottom: -.19em; margin: 0; }
@@ -280,19 +292,19 @@ html:has(#rooms[open]) { overflow: hidden; }
   .turn { justify-content: flex-start; margin: -84px 0 0 calc(var(--cx) + var(--w) / 2 + 4vw - 12px); position: relative; width: max-content; }
   .price { margin-top: 40px; max-width: none; }
   .party .stage { min-height: 760px; }
-  .half { font-size: 6vw; top: 10%; }
+  .half { font-size: calc(6vw * var(--fit, 1)); top: 10%; }
   .fifty { bottom: 12%; right: 2vw; } .fifty .num { width: 100%; font-size: min(38.6vw, 80svh); } .fifty .r1, .fifty .r2 { display: inline; }
   .when { left: auto; right: var(--side); top: 11%; bottom: auto; width: 13em; font-size: 1.5rem; }
   .more { display: grid; grid-template-columns: auto 26em; justify-content: space-between; align-items: end; padding-bottom: 15vh; }
   .ten .num { font-size: 21vw; } .rest { margin: 0; } .lead { font-size: 3rem; }
   .notice { width: min(1000px, 74vw); margin: 0 0 0 14vw; padding: 56px 68px 60px; }
-  .notice h2 { font-size: min(10vw, 150px); } .age b { font-size: min(19vw, 270px); } 
+  .notice h2 { font-size: calc(min(10vw, 150px) * var(--fit, 1)); } .age b { font-size: min(19vw, 270px); } 
   .fine { grid-template-columns: 1.25fr 1fr 1fr; } .fine p:first-child { grid-column: auto; }
-  .yours { font-size: 21vw; top: 9%; }
+  .yours { font-size: calc(21vw * var(--fit, 1)); top: 9%; }
   .grand { bottom: 9%; left: var(--side); min-width: 262px; }
   .foot { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px; padding-bottom: 60px; }
   .calls { grid-template-columns: 1fr; } .phone { font-size: 7vw; }
-  .encore { font-size: 11vw; margin: 0; }
+  .encore { font-size: calc(11vw * var(--fit, 1)); margin: 0; }
   .ticket { left: auto; right: 5vw; bottom: 28px; min-width: 410px; }
 }
 /* Снимки на широком экране: слева вся комната, справа имя, кнопка и второй угол */
@@ -313,16 +325,16 @@ html:has(#rooms[open]) { overflow: hidden; }
 }
 
 @media (min-width: 560px) and (max-height: 500px) {
-  body { font-size: 1.0625rem; }
+  body { font-size: 1.0625rem; } .top .tongues { margin-right: 92px; } .tongues a { min-width: 38px; }
   .word { font-size: min(29.2vw, 60svh); bottom: 96px; }
-  .under { bottom: 18px; } .you { font-size: 3rem; }
+  .under { bottom: 18px; } .you { font-size: calc(3rem * var(--fit, 1)); }
   .about { display: none; }
-  .l1 { font-size: 27svh; bottom: 24%; } .l2 { font-size: 22svh; } .l3 { font-size: 21svh; } .l4 { font-size: 11svh; bottom: 23%; }
-  .who { font-size: 27svh; } .cabins { --w: 58svh; }
+  .l1 { font-size: calc(27svh * var(--fit, 1)); bottom: 24%; } .l2 { font-size: calc(22svh * var(--fit, 1)); } .l3 { font-size: calc(21svh * var(--fit, 1)); } .l4 { font-size: calc(11svh * var(--fit, 1)); bottom: 23%; }
+  .who { font-size: calc(27svh * var(--fit, 1)); } .cabins { --w: 58svh; }
   .say { font-size: 1.1875rem; } .cap .cta { max-width: 230px; padding-inline: 14px; font-size: 1.0625rem; }
   .more { grid-template-columns: auto 1fr; gap: 28px; } .ten .num { font-size: 17vw; } .lead { font-size: 2.1rem; } .foot { padding-bottom: 92px; }
-  .party .stage { min-height: 0; } .half { font-size: 12svh; } .when { font-size: 1.0625rem; } .fifty { bottom: 16%; } .fifty .num { font-size: 62svh; }
-  .yours { font-size: 34svh; } .grand { min-width: 250px; }
+  .party .stage { min-height: 0; } .half { font-size: calc(12svh * var(--fit, 1)); } .when { font-size: 1.0625rem; } .fifty { bottom: 16%; } .fifty .num { font-size: 62svh; }
+  .yours { font-size: calc(34svh * var(--fit, 1)); } .grand { min-width: 250px; }
   .ticket { right: var(--side); bottom: calc(10px + env(safe-area-inset-bottom)); min-width: 340px; }
 }
 
@@ -349,7 +361,16 @@ html:not(.js) .cabins, html:not(.js) .party, html:not(.js) .door, html:not(.js) 
   .hero { position: relative; margin-bottom: 30vh; }
   /* Слова стоят колонкой слева, микрофон справа: они не встречаются, как ни прокручивай */
   .lines { position: relative; height: auto; display: grid; gap: 22vh; padding: 14vh var(--side) 30vh; }
-  .js .line { position: static; opacity: 1; text-align: left; font-size: 12.4vw; }
-  .js .l4 { font-size: 9.4vw; }
+  .js .line { position: static; opacity: 1; text-align: left; font-size: calc(12.4vw * var(--fit, 1)); }
+  .js .l4 { font-size: calc(9.4vw * var(--fit, 1)); }
   .js .bill:not(.now) .cap { opacity: 0; }
 }
+/* ---------- другие языки: у иероглифов и хангыля строки крупных слов просторнее, буквы не сжаты ---------- */
+:lang(zh) :is(.big, .line, .you, .encore, .who, .half, .yours), :lang(ko) :is(.big, .line, .you, .encore, .who, .half, .yours) { line-height: 1.1; letter-spacing: 0; }
+:lang(zh) .name, :lang(ko) .name { letter-spacing: 0; }
+:lang(ky) .age small { width: min-content; }
+:lang(zh) .notice h2, :lang(ko) .notice h2 { line-height: 1.06; letter-spacing: 0; }
+:lang(zh) :is(.lead, .dress), :lang(ko) :is(.lead, .dress) { line-height: 1.2; letter-spacing: 0; text-wrap: balance; }
+/* китайский заголовок переносится по запятой, а не посреди слова */
+:lang(zh) :is(.line, .half, .lead, .dress, .say) { word-break: keep-all; overflow-wrap: anywhere; }
+:where(:lang(zh)) p { text-wrap: pretty; }      /* в последней строке абзаца не остаётся один иероглиф */

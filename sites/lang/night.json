@@ -1,0 +1,63 @@
+{
+"ky": {
+  "som": "{n}\u00a0сом", "sep": "\u00a0",
+  "wd": ["жш", "дш", "шш", "шр", "бш", "жм", "иш"],
+  "day": ["жекшемби", "дүйшөмбү", "шейшемби", "шаршемби", "бейшемби", "жума", "ишемби"],
+  "from": ["жекшембиден", "дүйшөмбүдөн", "шейшембиден", "шаршембиден", "бейшембиден", "жумадан", "ишембиден"],
+  "to": ["жекшембиге", "дүйшөмбүгө", "шейшембиге", "шаршембиге", "бейшембиге", "жумага", "ишембиге"],
+  "mon": ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
+  "monAt": ["январда", "февралда", "мартта", "апрелде", "майда", "июнда", "июлда", "августта", "сентябрда", "октябрда", "ноябрда", "декабрда"],
+  "comma": ", ", "quote": "«{name}»", "stamp": "{d}-{mon}, {y}-жыл",
+  "tail": {"00": "гө", "10": "го", "20": "га", "30": "га", "40": "ка", "50": "гө"},
+  "date": "{d}-{mon}", "short": "{d}.{mm}", "full": "{day}, {d}-{mon}",
+  "on": "{day}\u00a0күнү,| {d}-{at}", "at": "{day}\u00a0күнү, {d}-{at}, саат\u00a0{time}",
+  "night": "{from} {to} караган түнү, {d}-{at}, саат\u00a0{time}", "nightDay": "{from}| {to} караган| түнү,| {d}-{at}", "nightOnly": "{from} {to} караган түнү",
+  "line": "{day}, {d}-{mon}, саат\u00a0{clock}", "nightLine": "{from} {to} караган түн, {d}-{mon}, саат\u00a0{clock}"
+},
+"en": {
+  "som": "{n}\u00a0som", "sep": ",",
+  "wd": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  "day": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  "mon": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  "comma": ", ", "quote": "“{name}”", "stamp": "{d}\u00a0{mon} {y}",
+  "date": "{d}\u00a0{mon}", "short": "{d} {abbr}", "full": "{day}, {d}\u00a0{mon}",
+  "on": "on {day},| {d}\u00a0{mon}", "at": "on {day}, {d}\u00a0{mon}, at\u00a0{time}",
+  "night": "on {day} night into {next}, {d}\u00a0{mon}, at\u00a0{time}", "nightDay": "on {day} night| into {next},| {d}\u00a0{mon}", "nightOnly": "on {day} night into {next}",
+  "line": "{day}, {d}\u00a0{mon}, {clock}", "nightLine": "{day} night into {next}, {d}\u00a0{mon}, {clock}"
+},
+"zh": {
+  "som": "{n}索姆", "sep": ",",
+  "wd": ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+  "day": ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+  "mon": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+  "comma": "、", "quote": "“{name}”", "stamp": "{y}年{mon}{d}日",
+  "date": "{mon}{d}日", "short": "{mon}{d}日", "full": "{mon}{d}日{day}",
+  "on": "{mon}{d}日|{day}", "at": "{mon}{d}日{day}{time}",
+  "night": "{day}夜里（{mon}{d}日{next}凌晨{time}）", "nightDay": "{day}夜里|（{mon}{d}日凌晨）", "nightOnly": "{day}夜里",
+  "line": "{mon}{d}日{day}{clock}", "nightLine": "{day}夜里（{mon}{d}日{next}凌晨{clock}）"
+},
+"tr": {
+  "som": "{n}\u00a0som", "sep": ".",
+  "wd": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"],
+  "day": ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"],
+  "from": ["Pazar’ı", "Pazartesi’yi", "Salı’yı", "Çarşamba’yı", "Perşembe’yi", "Cuma’yı", "Cumartesi’yi"],
+  "to": ["Pazar’a", "Pazartesi’ye", "Salı’ya", "Çarşamba’ya", "Perşembe’ye", "Cuma’ya", "Cumartesi’ye"],
+  "mon": ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+  "comma": ", ", "quote": "“{name}”", "stamp": "{d}\u00a0{mon} {y}",
+  "date": "{d}\u00a0{mon}", "short": "{d}.{mm}", "full": "{d}\u00a0{mon} {day}",
+  "on": "{d}\u00a0{mon}| {day} günü", "at": "{d}\u00a0{mon} {day} günü saat\u00a0{time} için",
+  "night": "{from} {to} bağlayan gece, {d}\u00a0{mon}, saat\u00a0{time} için", "nightDay": "{from}| {to} bağlayan| gece,| {d}\u00a0{mon}", "nightOnly": "{from} {to} bağlayan gece",
+  "line": "{d}\u00a0{mon} {day}, saat\u00a0{clock}", "nightLine": "{from} {to} bağlayan gece, {d}\u00a0{mon}, saat\u00a0{clock}"
+},
+"ko": {
+  "som": "{n}솜", "sep": ",",
+  "wd": ["일", "월", "화", "수", "목", "금", "토"],
+  "day": ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
+  "mon": ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"],
+  "comma": ", ", "quote": "‘{name}’", "stamp": "{y}년 {mon} {d}일",
+  "date": "{mon} {d}일", "short": "{mon} {d}일", "full": "{mon} {d}일 {day}",
+  "on": "{mon}\u00a0{d}일| {day}에", "at": "{mon} {d}일 {day} {time}에",
+  "night": "{day} 밤에서 {next}로 넘어가는 {mon} {d}일 새벽 {time}에", "nightDay": "{day} 밤에서| {next}로 넘어가는| {mon} {d}일 새벽에", "nightOnly": "{day}에서 {next}로 넘어가는 밤",
+  "line": "{mon} {d}일 {day} {clock}", "nightLine": "{day} 밤에서 {next}로 넘어가는 {mon} {d}일 새벽 {clock}"
+}
+}

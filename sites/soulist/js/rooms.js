@@ -1,5 +1,6 @@
 // Снимки кабинки крупно: оба ракурса, имя, размер и кнопка брони. Сами снимки и подписи к ним берутся с афиши в index.html.
 import { venue } from './venue.js';
+import { tr } from './tr.js';
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
@@ -10,7 +11,7 @@ const shot = img => {
 };
 
 export function createRooms(dialog) {
-  dialog.innerHTML = `<div class="rm"><button class="shut" type="button" autofocus aria-label="Закрыть фотографии"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button><div class="rooms"></div></div>`;
+  dialog.innerHTML = `<div class="rm"><button class="shut" type="button" autofocus aria-label="${tr('Закрыть фотографии')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button><div class="rooms"></div></div>`;
   const pane = dialog.querySelector('.rm'), list = dialog.querySelector('.rooms'), api = { covers: false, open };
   let pushed = false;
   // Страницу перезагрузили с открытыми снимками: лишний шаг «Назад» не нужен
@@ -24,8 +25,8 @@ export function createRooms(dialog) {
       rooms.set(id, [...rooms.get(id) || [], p.querySelector('img')]);
     }
     const all = [...rooms].map(([id, shots]) => ({ ...venue.places.find(p => p.id === id), shots }));
-    list.innerHTML = all.map(p => `<section class="room"><h2>${p.name}</h2><p>${cap(p.size)}</p>${p.shots.map(shot).join('')}<button class="cta" type="button" data-book data-place="${p.id}">Забронировать «${p.name}»</button></section>`).join('');
-    dialog.setAttribute('aria-label', 'Фотографии: ' + all.map(p => p.name).join(', '));
+    list.innerHTML = all.map(p => `<section class="room"><h2>${tr(p.name)}</h2><p>${cap(p.size)}</p>${p.shots.map(shot).join('')}<button class="cta" type="button" data-book data-place="${p.id}">${tr('Забронировать «{name}»', { name: tr(p.name) })}</button></section>`).join('');
+    dialog.setAttribute('aria-label', `${tr('Фотографии')}: ${all.map(p => tr(p.name)).join(', ')}`);
     dialog.showModal();
     pane.scrollTop = 0;
     setTimeout(() => { api.covers = dialog.open; }, 500);

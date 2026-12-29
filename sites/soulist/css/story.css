@@ -1,0 +1,152 @@
+/* Soulist. Статьи: программа вечера билетами, три сцены рядом, бенефис именинника. Будка суфлёра, лист роли и занавес в answers.css */
+
+/* ---------- будка ---------- */
+.booth .kicker { margin-top: 5vh; max-width: none; font-size: 1.0625rem; line-height: 1.35; color: var(--soft); }
+.booth--story h1 { margin-top: 12px; font-size: calc(clamp(2.6rem, 12.6vw, 4.4rem) * var(--fit, 1)); line-height: .94; text-wrap: balance; overflow-wrap: break-word; }
+.booth p.lead { margin-top: 20px; max-width: 23em; font-size: 1.1875rem; line-height: 1.46; text-wrap: pretty; }
+.booth--story { padding-bottom: 200px; }
+
+/* ---------- билеты ---------- */
+.bill { position: relative; z-index: 1; padding: 0 12px; }
+main { overflow-x: hidden; overflow-x: clip; }
+.booth--story + main > .bill:first-child { padding-top: 44px; }
+.bill + .bill, .lines + .bill, .bill + .lines, .rooms + .lines { margin-top: 84px; }
+.bill__title, .lines__title { font-size: clamp(2.7rem, 13vw, 6.4rem); line-height: .92; text-wrap: balance; }
+.bill__title { margin: 0 auto 30px; padding: 0 10px; color: #FFFAF0; text-shadow: 0 0 .22em rgba(255, 196, 170, .25); }
+.tick { --paper: #FFEFDD; --say: var(--ink); --name: var(--velvet); position: relative; color: var(--say); filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .55)); }
+.tick + .tick { margin-top: 26px; }
+.tick--gold { --paper: #FFDF9E; } .tick--peach { --paper: #FFD2BE; }
+.tick--velvet { --paper: #A3103F; --say: #FFF3E4; --name: #FFF3E4; }
+.tick__main, .tick__stub { background: var(--paper) url("../img/paper.svg"); background-blend-mode: multiply; padding: 26px 22px 24px;
+  -webkit-mask: radial-gradient(circle at var(--mx) var(--my), transparent 11px, #000 11.6px), radial-gradient(circle at var(--nx) var(--ny), transparent 11px, #000 11.6px); -webkit-mask-composite: source-in; mask: radial-gradient(circle at var(--mx) var(--my), transparent 11px, #000 11.6px), radial-gradient(circle at var(--nx) var(--ny), transparent 11px, #000 11.6px); mask-composite: intersect; }
+.tick--velvet :is(.tick__main, .tick__stub) { background-image: linear-gradient(105deg, rgba(255, 170, 130, .16), rgba(60, 0, 20, .28)); background-blend-mode: normal; }
+.tick__main { --mx: 0; --my: 100%; --nx: 100%; --ny: 100%; }
+.tick__stub { --mx: 0; --my: 0; --nx: 100%; --ny: 0; position: relative; padding-top: 22px; transform-origin: 0 0; }
+.tick__stub::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; border-top: 3px dotted currentColor; opacity: .5; }
+.tick picture { display: block; margin: -26px -22px 22px; }
+.tick img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10.4; object-fit: cover; }
+.tick__act { font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
+.tick h3 { margin-top: 6px; font: italic 900 clamp(3.4rem, 17.4vw, 5rem)/.86 var(--show); letter-spacing: -.025em; color: var(--name); padding-bottom: .06em; }
+.tick__say { margin-top: 14px; font-size: 1.125rem; line-height: 1.46; text-wrap: pretty; }
+.tick__big { font: italic 900 clamp(2.3rem, 11vw, 3.2rem)/.95 var(--show); letter-spacing: -.02em; text-wrap: balance; }
+.tick__at { margin-top: 9px; line-height: 1.38; font-weight: 600; }
+.tick__go { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 6px; }
+.tick__go a:not(.cta) { display: inline-flex; align-items: center; min-height: 48px; }
+.tick .cta { margin-top: 12px; width: 100%; background: var(--velvet); color: #FFF3E4; }
+.tick .cta:focus-visible { outline-color: #FFF3E4; }
+@media (hover: hover) { .tick .cta:hover { background: #C0164D; } }
+/* Билет выезжает из-за кулис, потом контроль отрывает корешок */
+.tick { transition: transform 1.1s cubic-bezier(.2, .75, .2, 1), opacity .5s; }
+.tick .tick__stub { transition: transform .9s cubic-bezier(.3, 1.3, .5, 1) .75s; transform: translateY(5px) rotate(-.9deg); }
+.tick:nth-of-type(even) .tick__stub { transform-origin: 100% 0; transform: translateY(5px) rotate(.9deg); }
+.tick.wait { transform: translate3d(-34px, 40px, 0) rotate(-2.2deg); opacity: 0; } .tick:nth-of-type(even).wait { transform: translate3d(34px, 40px, 0) rotate(2.2deg); }
+.tick.wait .tick__stub { transform: none; }
+
+/* ---------- лист роли ---------- */
+.lines__title { padding: 26px 0 8px; font-size: clamp(2.5rem, 12vw, 5rem); color: var(--ink); }
+.lines section + section .lines__title { margin-top: 30px; }
+.lines .prompt { padding-top: 6px; }
+.qa h3 { font: italic 900 2.05rem/.98 var(--show); letter-spacing: -.02em; color: var(--velvet); text-wrap: balance; }
+.fair { padding: 24px 0 8px; border-top: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.46; text-wrap: pretty; }
+.lines .small { margin-top: 14px; font-size: 1.0625rem; }
+.lines table { width: 100%; margin-top: 14px; border-collapse: collapse; text-align: left; }
+
+/* Расписание: на телефоне строка складывается вдвое */
+.plan thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+.plan tr { display: grid; grid-template-columns: 1fr auto; gap: 1px 14px; align-items: baseline; padding: 15px 0 13px; border-top: 1px solid var(--line); }
+.plan tbody tr:last-child { border-bottom: 1px solid var(--line); }
+.plan th { font: italic 900 2rem/1 var(--show); letter-spacing: -.02em; color: var(--velvet); }
+.plan .when { font-size: 1.25rem; font-weight: 600; white-space: nowrap; text-align: right; }
+.plan td { line-height: 1.34; } .plan td:last-child { text-align: right; white-space: nowrap; } .plan td a { display: inline-block; padding: 7px 0; }
+
+/* Три сцены рядом: признак строкой, под ним три ответа */
+.duel table { table-layout: fixed; }
+.duel thead { position: sticky; top: 0; z-index: 2; display: block; margin: 0 -22px; padding: 12px 22px 10px; background: #FFEFDD; box-shadow: 0 1px 0 var(--line); }
+.duel tr { display: grid; grid-template-columns: minmax(0, 7.6fr) minmax(0, 6.3fr) minmax(0, 6.3fr); gap: 0 9px; }
+.duel thead td { display: none; }
+.duel thead th { font: italic 900 clamp(1.45rem, 6.6vw, 2.2rem)/1 var(--show); letter-spacing: -.02em; color: var(--velvet); }
+.duel tbody { display: block; }
+.duel tbody tr { padding: 14px 0 15px; border-bottom: 1px solid var(--line); }
+.duel tbody th { grid-column: 1 / -1; margin-bottom: 3px; font-weight: 400; font-size: 1.0625rem; line-height: 1.3; }
+.duel tbody td { --edge: 86px; font-size: min(1.0625rem, calc((100vw - var(--edge)) / 20.8)); letter-spacing: -.02em; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }  /* «документом» и «Абдрахманова» помещаются в свой столбец на любом телефоне */
+.duel td a { display: inline-block; padding: 6px 0; }
+
+@media (max-width: 359px) { .lines { margin: 0 6px; padding-inline: 14px; } .duel thead { margin: 0 -14px; padding-inline: 14px; } .duel tr { gap: 0 6px; } .duel tbody td { --edge: 52px; } }
+
+/* Реплики для администратора */
+.cues dl { margin-top: 10px; }
+.cues dl div { padding: 17px 0 19px; border-top: 1px solid var(--line); }
+.cues dt { font: italic 900 1.9rem/1 var(--show); letter-spacing: -.02em; color: var(--velvet); }
+.cues dd { margin: 9px 0 0; font-size: 1.125rem; line-height: 1.46; text-wrap: pretty; }
+
+/* ---------- кабинки по числу гостей ---------- */
+.rooms { position: relative; margin-top: 90px; overflow: hidden; }
+.rooms .bill__title { margin-bottom: 14px; padding-inline: var(--side); }
+.rooms__lead { max-width: 24em; padding: 0 var(--side); font-size: 1.1875rem; text-wrap: pretty; }
+.rooms__row { display: flex; gap: 12px; margin-top: 26px; padding: 0 var(--side) 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); scrollbar-width: none; }
+.rooms__row::-webkit-scrollbar { display: none; }
+.rooms figure { position: relative; flex: 0 0 78vw; scroll-snap-align: start; overflow: hidden; background: #000; }
+.rooms img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 4.6; object-fit: cover; }
+.rooms figcaption { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; gap: 14px; padding: 90px 18px 16px; background: linear-gradient(rgba(18, 3, 10, 0), rgba(18, 3, 10, .9) 66%); color: #FFFAF0; line-height: 1.26; }
+.rooms b { font: italic 900 4rem/.84 var(--show); letter-spacing: -.04em; white-space: nowrap; }
+.rooms span { padding-bottom: 2px; font-weight: 600; }
+.rooms__go { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding: 0 var(--side); }
+.rooms__go .cta { margin-top: 14px; } .rooms__go a:not(.cta) { display: inline-flex; align-items: center; min-height: 48px; margin-top: 14px; }
+
+/* ---------- планшет и компьютер ---------- */
+@media (min-width: 760px) {
+  .booth--story { padding-bottom: 260px; }
+  .booth .kicker { margin-top: 5vh; font-size: 1.25rem; }
+  .booth--story h1 { max-width: 11.4em; font-size: clamp(4rem, 7.4vw, 8.4rem); line-height: .9; }
+  .booth p.lead { margin-top: 28px; max-width: 26em; font-size: 1.5rem; }
+  .bill, .rooms__lead, .rooms__go, .rooms .bill__title { width: min(1240px, 90vw); max-width: none; margin-inline: auto; padding-inline: 0; }
+  .rooms__lead { padding-right: 50%; font-size: 1.3125rem; }
+  .bill + .bill, .lines + .bill, .bill + .lines, .rooms + .lines { margin-top: 140px; }
+  .bill__title { margin-bottom: 44px; padding: 0; }
+  .tick { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 27vw, 372px); }
+  .tick + .tick { margin-top: 34px; }
+  .tick__main { --mx: 100%; --my: 0; --nx: 100%; --ny: 100%; padding: 40px 44px 42px; }
+  .tick--photo .tick__main { display: grid; grid-template-columns: 42% 1fr; gap: 0 clamp(28px, 3vw, 48px); align-items: center; padding-left: 0; }
+  .tick--photo picture { align-self: stretch; margin: -40px 0 -42px; min-height: 340px; position: relative; }
+  .tick--photo img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+  .tick__stub, .tick:nth-of-type(n) .tick__stub { --mx: 0; --my: 0; --nx: 0; --ny: 100%; padding: 40px 34px 36px 36px; display: flex; flex-direction: column; justify-content: center; transform-origin: 0 100%; transform: translateX(6px) rotate(.8deg); }
+  .tick:nth-of-type(even) .tick__stub { transform-origin: 0 0; transform: translateX(6px) rotate(-.8deg); }
+  .tick.wait .tick__stub, .tick:nth-of-type(n).wait .tick__stub { transform: none; }
+  .tick__stub::before { left: 0; right: auto; top: 18px; bottom: 18px; border-top: 0; border-left: 3px dotted currentColor; }
+  .tick h3 { font-size: clamp(4.6rem, 7.2vw, 7.6rem); } .tick__act { font-size: 1.25rem; } .tick__say { font-size: 1.25rem; max-width: 31em; }
+  .tick__big { font-size: clamp(2.6rem, 3.6vw, 3.8rem); } .tick__at { font-size: 1.1875rem; margin-top: 14px; }
+  .tick .cta { width: auto; align-self: flex-start; margin: 16px 0 0; min-height: 60px; padding-inline: 32px; font-size: 1.1875rem; }
+  .lines__title { font-size: clamp(3.2rem, 5.4vw, 5.6rem); padding: 26px 0 20px; }
+  .lines section + section .lines__title { margin-top: 60px; }
+  .qa h3 { font-size: clamp(2rem, 2.8vw, 2.7rem); }
+  .plan table, .duel table { display: table; } .plan thead { position: static; clip-path: none; height: auto; display: table-header-group; }
+  .plan tr { display: table-row; } .plan :is(td, th), .plan td:last-child { padding: 17px 20px 19px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; font-size: 1.25rem; text-align: left; } .plan .when { text-align: left; }
+  .plan thead th { font: 400 1.0625rem/1.2 var(--text); letter-spacing: 0; color: inherit; padding-bottom: 10px; } .plan tbody th { font-size: 2.5rem; } .plan .when { font-size: 1.4rem; }
+  .duel thead { display: table-header-group; } .duel tbody { display: table-row-group; } .duel tr { display: table-row; } .duel thead td { display: table-cell; }
+  .duel thead :is(td, th) { position: sticky; top: 0; background: #FFEFDD; padding: 16px 20px 14px 0; } .duel thead th { font-size: 2.9rem; }
+  .duel tbody :is(td, th) { letter-spacing: 0; padding: 17px 20px 18px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; font-size: 1.25rem; } .duel tbody th { width: 24%; }
+  .cues dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(36px, 5vw, 72px); } .cues dt { font-size: 2.4rem; } .cues dd { font-size: 1.25rem; }
+  .fair { font-size: 1.125rem; padding-right: 24%; }
+  .rooms { margin-top: 150px; }
+  .rooms__row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: min(1240px, 90vw); margin: 44px auto 0; padding: 0 0 20px; overflow: visible; }
+  .rooms img { aspect-ratio: 4 / 3; } .rooms b { font-size: 5.4rem; } .rooms figcaption { font-size: 1.25rem; padding: 110px 24px 22px; }
+  .rooms img { transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
+  .rooms figure:hover img { transform: scale(1.045); }
+}
+@media (min-width: 1100px) { .rooms__row { grid-template-columns: repeat(3, 1fr); } }
+/* планшет: фотография билета сверху, как на телефоне, имена и часы мельче */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .tick--photo .tick__main { display: block; padding-left: 44px; }
+  .tick--photo picture { margin: -40px -44px 30px; min-height: 0; position: static; }
+  .tick--photo img { position: static; height: auto; aspect-ratio: 16 / 8.6; }
+  .tick h3 { font-size: clamp(3.6rem, 7.2vw, 5rem); } .tick__big { font-size: 2.2rem; }
+  .plan :is(td, th), .plan td:last-child { padding-right: 14px; font-size: 1.0625rem; } .plan td:last-child { padding-right: 0; } .plan tbody th { font-size: clamp(1.9rem, 3.4vw, 2.5rem); } .plan .when { font-size: 1.1875rem; }
+  .duel thead th { font-size: clamp(2rem, 4.4vw, 2.9rem); } .duel tbody td { padding-right: 10px; font-size: clamp(1.0625rem, 2vw, 1.25rem); }
+}
+@media (prefers-reduced-motion: reduce) { .tick, .tick .tick__stub, .rooms img { transition: none; } }
+/* ---------- другие языки: у иероглифов и хангыля строки крупных слов просторнее, буквы не сжаты ---------- */
+:lang(zh) .booth--story h1, :lang(ko) .booth--story h1 { line-height: 1.12; }
+:lang(zh) :is(.bill__title, .lines__title), :lang(ko) :is(.bill__title, .lines__title) { line-height: 1.12; letter-spacing: 0; }
+/* и остальные строки афишным шрифтом */
+:lang(zh) :is(.tick h3, .tick__big, .qa h3, .plan th, .duel thead th, .cues dt, .rooms b), :lang(ko) :is(.tick h3, .tick__big, .qa h3, .plan th, .duel thead th, .cues dt, .rooms b) { line-height: 1.16; letter-spacing: 0; }
+:lang(zh) :is(.tick__big, .bill__title, .lines__title, .cues dt) { word-break: keep-all; overflow-wrap:anywhere; }
