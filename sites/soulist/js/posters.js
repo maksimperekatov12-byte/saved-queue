@@ -104,8 +104,8 @@ function marley() {
   return wrap('#0E5B38', s);
 }
 
-/* Цой: окна ночного дома и звезда */
-function tsoi() {
+/* Кино: окна ночного дома и звезда */
+function kino() {
   const lit = new Set(['1,2', '4,1', '2,5', '0,7', '3,4', '5,6']); let s = dot(226, 84, 38, LIGHT) + line('M-10 58C90 106 200 122 310 104M-10 84C90 130 200 146 310 132', '#0B1022', 2.5);
   s += path('M0 246H62V420H0Z', '#141B33') + path('M236 212H300V420H236Z', '#141B33') + path('M46 150H252V420H46Z', '#0B1022');
   for (let r = 0; r < 8; r++) for (let c = 0; c < 6; c++) { const on = lit.has(`${c},${r}`); s += path(`M${62 + c * 31} ${168 + r * 32}h19v20h-19Z`, on ? '#FFD37A' : '#222C4D') + (on ? path(`M${70.5 + c * 31} ${168 + r * 32}h2v20h-2Z`, '#0B1022') : ''); }
@@ -162,7 +162,7 @@ export const POSTERS = [
   { id: 'c7', name: 'Тупак', tint: '#5C5650', gel: '#FFF1E2', ink: '#1C1A18', svg: tupac },
   { id: 'c8', name: 'Битлз', tint: '#C08A12', gel: '#FFF0BE', ink: '#1A1511', svg: beatles },
   { id: 'c9', name: 'Боб Марли', tint: '#12713F', gel: '#FFF0B0', ink: '#FFF3DC', svg: marley },
-  { id: 'c10', name: 'Цой', tint: '#36498C', gel: '#FFE9BE', ink: '#FFF3DC', svg: tsoi },
+  { id: 'c10', name: 'Кино', tint: '#36498C', gel: '#FFE9BE', ink: '#FFF3DC', svg: kino },
   { id: 'c11', name: 'Каллас', tint: '#8C1739', gel: '#FFD9CC', ink: '#FFF3DC', svg: callas },
   { id: 'c12', name: 'Хайям', tint: '#13738F', gel: '#D6FBFF', ink: '#FFF3DC', svg: khayyam },
   { id: 'c13', name: 'Токтогул', tint: '#A84D3A', gel: '#FFDDB8', ink: '#3A1E35', svg: toktogul },
