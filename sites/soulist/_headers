@@ -7,6 +7,10 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Снимки меню: второй раз открываются сразу, а новый снимок под тем же именем приезжает следом
+/img/menu/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+
 # Служебный адрес Cloudflare (*.pages.dev) не показывать в поиске: у сайта есть свой адрес
 https://:project.pages.dev/*
   X-Robots-Tag: noindex

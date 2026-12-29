@@ -1,0 +1,432 @@
+/* Soulist, меню: буфет в антракте. Четыре сцены на одной стойке.
+   Сверху висит ламбрекен с именем раздела, снизу стойка с огнями рампы, между ними едет меню. Кремовая бумага на полке, в карте, в кассе и на двери всегда значит цену */
+@font-face { font-family: "Solist Display"; src: url("../fonts/display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Solist Text"; src: url("../fonts/text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+/* Moët, Rosé, Jägermeister: буквы с надстрочными знаками лежат отдельно и приезжают, только если нужны */
+@font-face { font-family: "Solist Display"; src: url("../fonts/display-latin.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; unicode-range: U+BC-BE, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153; }
+@font-face { font-family: "Solist Text"; src: url("../fonts/text-latin.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+BC-BE, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153; }
+:root {
+  --night: #12030A; --wine: #3A0618; --velvet: #A3103F; --velvet-hi: #F0466F; --cream: #FFE9D3; --beam: #FFF1D6; --soft: #E9C9B9; --ink: #2A0512; --rose: #FF9DB3;
+  --side: max(16px, env(safe-area-inset-left)); --pad: 16px; --bar: 60px; --rail: 2.5625rem; --foot: env(safe-area-inset-bottom); --fold: 46px;
+  --show: "Solist Display", "Noto Serif Display", "Didot", Georgia, serif;
+  --text: "Solist Text", Literata, Georgia, serif;
+  --slow: cubic-bezier(.16, .84, .3, 1);
+  --cloth: repeating-linear-gradient(90deg, #17030d 0, #4b0b20 calc(var(--fold) * .37), #2b0614 calc(var(--fold) * .63), #14020a var(--fold));
+  --paper: #FFEFDD url("../img/paper.svg"); --card: #2C0513; --hair: rgba(255, 233, 211, .26);
+  --lit: linear-gradient(#FFDDB0 0, #FFC27E 1px, #C4684F 2px, #6b1230 3px, #4a0a20 40%, #24050f);
+}
+@media (min-width: 700px) { :root { --side: 5vw; } }
+@media (min-width: 1100px) { :root { --bar: 66px; --fold: 62px; --rail: 2.9375rem; } }
+@media (max-height: 500px) { :root { --bar: 50px; } }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--night); color: var(--cream); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: 84px 0 calc(var(--bar) + var(--foot) + 20px); scrollbar-color: #5c1a30 var(--night); }
+body { min-width: 320px; font: 400 1.0625rem/1.45 var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; padding-bottom: calc(var(--bar) + var(--foot)); }
+ul, ol { list-style: none; padding: 0; }
+a { color: inherit; text-underline-offset: .24em; text-decoration-thickness: 1px; }
+b { font-weight: inherit; } i { font-style: normal; } small { font-size: inherit; }
+img, svg { display: block; } img { max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--beam); outline-offset: 4px; border-radius: 3px; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 30; left: 12px; top: 12px; padding: 12px 18px; background: var(--cream); color: var(--night); transform: translateY(-90px); }
+.skip:focus { transform: none; }
+.caps { font-variant-caps: all-small-caps; letter-spacing: .06em; }
+h1, h2, h3, h4, .mark, .yours, .phone, .big, .valance { font-family: var(--show); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .96; }
+
+/* Занавес неподвижен, свет идёт снизу, от стойки. Едет только то, что на полках */
+body::before { content: ""; position: fixed; z-index: -2; inset: 0 0 auto; height: 100vh; height: 100lvh;
+  background: radial-gradient(110% 44% at 50% 100%, rgba(255, 150, 100, .34), rgba(163, 16, 63, .3) 44%, rgba(163, 16, 63, 0) 80%), linear-gradient(rgba(18, 3, 10, .72), rgba(18, 3, 10, .34) 55%, rgba(18, 3, 10, .2)), var(--cloth); }
+
+/* ---------- фойе: стойка накрыта ---------- */
+.foyer { position: relative; min-height: 440px; height: calc(100vh - var(--bar) - var(--foot)); height: calc(100svh - var(--bar) - var(--foot)); overflow: hidden; overflow: clip; }
+.bar-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: max(8px, env(safe-area-inset-top)) max(20px, calc(var(--side) - 0px)) 0; }
+.mark { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.75rem; text-decoration: none; }
+.tongues { display: flex; margin-right: -10px; }
+.tongues a { display: grid; place-items: center; min-width: 44px; min-height: 44px; font-size: .9375rem; text-decoration: none; color: var(--soft); }
+.tongues [aria-current] { color: var(--beam); text-decoration: underline; }
+/* Слово вытянуто, как на вывеске; хвост буквы «р» проходит сквозь вторую строку */
+h1 { --sy: 2.2; position: relative; z-index: 1; height: calc(1.12em * var(--sy)); margin: 2vh 0 0 5.9vw; margin: 2svh 0 0 5.9vw; font-size: 20.2vw; line-height: 1; color: #FFFAF0; white-space: nowrap; }
+.word { display: block; transform: scaleY(var(--sy)); transform-origin: 0 0; text-shadow: 0 0 .22em rgba(255, 196, 170, .24); }
+.plain { position: absolute; left: 0; top: calc(1.11em * var(--sy) - .308em); color: var(--cream); }
+.plain span { position: absolute; font-size: .35em; line-height: 1; } .plain span + span { left: 6.72em; }
+.props { position: absolute; inset: 0; pointer-events: none; }
+.props::before { content: ""; position: absolute; left: -20%; right: -20%; bottom: 0; height: 78%; background: radial-gradient(50% 60% at 50% 100%, rgba(255, 178, 116, .62), rgba(190, 30, 70, .44) 45%, rgba(163, 16, 63, 0)); }
+.foyer::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(#FFDDB0, #C4684F); }
+.prop { position: absolute; bottom: 1px; } .prop img { width: 100%; }
+.p2 { left: 50%; height: min(118vw, 97vh - 118px - 51vw); height: min(118vw, 97svh - 118px - 51vw); transform: translateX(-50%); } .p2 img { width: auto; height: 100%; max-width: none; }
+.p1 { z-index: 1; left: -13vw; width: 46vw; } .p3 { z-index: 1; right: -14vw; width: 48vw; } .p4 { display: none; }
+
+/* Рампа зажигается один раз, когда страница открылась */
+@keyframes ignite { from { opacity: 0; } } .props::before { animation: ignite 1.6s .15s var(--slow) both; } .counter::before { animation: ignite .9s .1s steps(3) both; }
+
+/* ---------- стойка: четыре части всегда под рукой, по краю огни рампы ---------- */
+.counter { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; height: calc(var(--bar) + var(--foot)); padding: 0 8px var(--foot); background: var(--lit); box-shadow: 0 -10px 30px rgba(5, 0, 3, .5); }
+.counter::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 13px; background: radial-gradient(44% 100% at 50% 100%, #FFF6E2 0, #FFD091 26%, rgba(255, 150, 90, .42) 60%, rgba(255, 130, 80, 0)) 50% 0 / var(--fold) 13px repeat-x; pointer-events: none; }
+.counter nav { display: flex; justify-content: space-between; height: 100%; max-width: 560px; margin: 0 auto; isolation: isolate; }
+.counter nav a { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-width: 60px; padding: 0 10px 2px; font: italic 900 1.3125rem/1 var(--show); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+/* Где вы сейчас: на стойке стоит карточка */
+.counter nav a::before { content: ""; position: absolute; z-index: -1; inset: -10px 2px 9px; background: var(--paper); box-shadow: 0 7px 12px -2px rgba(5, 0, 3, .7); opacity: 0; transform: translateY(22px); transition: transform .5s var(--slow), opacity .16s; }
+.counter .now { color: var(--ink); } .counter .now::before { opacity: 1; transform: none; }
+/* Список поднят: его корешок уходит в стойку */
+.counter [aria-expanded="true"] { color: var(--beam); } .counter nav a[aria-expanded="true"]::before { inset: -3px 2px 9px; background: var(--card) url("../img/paper.svg"); box-shadow: none; opacity: 1; transform: none; }
+.counter .now:focus-visible { outline-color: var(--ink); outline-offset: -6px; }
+.counter .cta { display: none; }
+
+/* ---------- указатель разделов ---------- */
+.index { padding: 30px 0 10px; }
+.index ul { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.index a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font: italic 900 1.375rem/1 var(--show); letter-spacing: -.01em; text-decoration: none; }
+.index p { margin-top: 10px; color: var(--rose); font-size: .9375rem; line-height: 1.3; }
+.index .whole { display: none; }
+.index [aria-current] { text-decoration: underline; text-decoration-color: var(--rose); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+@media (hover: hover) { .index a:hover, .links a:hover { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; } }
+.shade { position: fixed; z-index: 8; inset: 0; background: rgba(8, 1, 4, .66); opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; touch-action: none; cursor: default; }
+.shade.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+@media (max-width: 1099px) {
+  /* Со скриптом указатель выходит из-за стойки карточкой буфета */
+  .js .index { position: fixed; z-index: 9; left: 0; right: 0; bottom: calc(var(--bar) + var(--foot)); max-height: calc(100vh - var(--bar) - var(--foot) - 36px); max-height: calc(100svh - var(--bar) - var(--foot) - 36px); max-width: 720px; margin: 0 auto; padding: 14px 24px 30px; overflow-y: auto; overscroll-behavior: contain; background: var(--card) url("../img/paper.svg"); outline: 1px solid var(--hair); outline-offset: -7px; visibility: hidden; transform: translateY(calc(100% + 80px)); transition: transform .55s var(--slow), visibility 0s .55s; }
+  .js .index.open { visibility: visible; transform: none; transition-delay: 0s; }
+  .js .index .whole { display: inline-flex; min-height: 64px; font-size: 2.75rem; } .index .shut { position: absolute; right: 12px; top: 14px; display: grid; place-items: center; width: 56px; height: 56px; }
+}
+
+/* ---------- вывески частей ---------- */
+.part { position: relative; overflow-x: clip; }
+.top { position: relative; padding: 92px var(--side) 0; }
+h2 { padding-bottom: .24em; font-size: 30.5vw; line-height: .78; color: #FFFAF0; text-shadow: 0 0 .22em rgba(255, 196, 170, .22); }
+.kitchen::before { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(rgba(74, 10, 32, .95), rgba(36, 5, 15, .8) 40%, rgba(18, 3, 10, 0)); }
+.part + .part::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.bar::before { background: linear-gradient(rgba(70, 30, 4, 0), rgba(70, 30, 4, .5) 70vh, rgba(40, 14, 4, .5) calc(100% - 60vh), rgba(40, 14, 4, 0)); }
+.crazy::before { background: linear-gradient(rgba(163, 16, 63, 0), rgba(163, 16, 63, .24) 60vh, rgba(163, 16, 63, 0) 90%); }
+.services::before { background: linear-gradient(rgba(10, 1, 14, 0), rgba(10, 1, 14, .6) 50vh, rgba(10, 1, 14, .6) calc(100% - 50vh), rgba(10, 1, 14, 0)); }
+
+/* Ламбрекен: имя раздела висит у верхнего края, пока вы в разделе */
+.group, .part { scroll-margin-top: -84px; }
+.group { position: relative; }
+h3, .valance { position: sticky; z-index: 4; top: 0; isolation: isolate; padding: 13px var(--side) 34px; margin-bottom: -18px; font-size: min(7.6vw, 2.4rem); line-height: 1; background: linear-gradient(rgba(5, 0, 3, .85), rgba(5, 0, 3, 0)) 0 100% / 100% 28px no-repeat; pointer-events: none; }
+h3::before, .valance::before { content: ""; position: absolute; z-index: -1; inset: 0 0 14px; background: linear-gradient(rgba(18, 3, 10, .3), rgba(255, 120, 130, .1)), var(--cloth);
+  --cut: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 11px) no-repeat, radial-gradient(50% 100% at 50% 0, #000 96%, transparent) 0 100% / var(--fold) 12px repeat-x; -webkit-mask: var(--cut); mask: var(--cut); }
+h3::after, .valance::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 14px; height: 12px; background: radial-gradient(50% 100% at 50% 0, transparent 78%, rgba(255, 190, 130, .85) 84%, #FFE0B0 92%, transparent 98%) 0 0 / var(--fold) 12px repeat-x; }
+.folio > .valance { display: none; }
+
+/* Полки за экраном браузер не рисует, а имена разделов остаются: по ним ходят те, кому страницу читают вслух. Скрипт включает это после первой раскладки: рост каждой полки уже запомнен, и якоря не промахиваются */
+.shelf, .bottles { contain-intrinsic-size: auto 100vw auto 900px; } .far .shelf:not(.near), .far .bottles:not(.near) { content-visibility: auto; }
+
+/* ---------- ценник ---------- */
+.tag { color: var(--ink); white-space: nowrap; }
+.tag b { font: italic 900 1.625rem/1.1 var(--show); letter-spacing: -.02em; }
+.tag i { font-size: .9375rem; font-weight: 600; }
+.tag .size { font-size: .9375rem; }
+.about { font-size: .9375rem; line-height: 1.38; color: var(--soft); }
+.about p + p { margin-top: .6em; }
+.fresh { color: var(--rose); line-height: 1; }
+
+/* ---------- кухня: полки ---------- */
+.shelf { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); isolation: isolate; overflow: hidden; overflow: clip; padding: 8px calc(var(--side) - var(--pad)) 0; }
+.dish { grid-column: span var(--a); position: relative; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.plate { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.plate picture { display: block; width: 100%; } .plate img { width: 100%; }
+.shelf .plate { aspect-ratio: var(--rs, var(--r)); margin: 18px 8px 0; }
+.shelf .plate::before { content: ""; position: absolute; z-index: -2; inset: -16% -16% -6%; background: radial-gradient(50% 54% at 50% 72%, rgba(255, 168, 112, .46), rgba(163, 16, 63, .32) 50%, rgba(163, 16, 63, 0)); }
+.shelf .plate::after { content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -2px; height: 18px; background: radial-gradient(closest-side, rgba(5, 0, 3, .9), rgba(5, 0, 3, 0)); }
+/* В разметке имя идёт раньше цены, на глаз рейка с ценой ближе к тарелке */
+.dish .text { position: relative; margin-top: -6px; padding: calc(var(--rail) + 12px) 4px 26px var(--pad); }
+.shelf .tag { position: absolute; inset: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; height: var(--rail); padding: 5px 10px 0 var(--pad); background: var(--paper); box-shadow: inset 0 1px #fff, inset 0 -2px rgba(150, 70, 50, .3), 0 12px 18px -8px rgba(5, 0, 3, .9); }
+.shelf .tag::before { content: ""; position: absolute; z-index: 1; left: -2px; top: 7px; bottom: 7px; border-left: 2px dotted rgba(42, 5, 18, .42); }
+.dish h4 { font-size: clamp(1.0625rem, 5.4vw, 1.375rem); line-height: 1.02; overflow-wrap: break-word; }
+.dish .fresh { padding-top: 7px; } .dish .about { padding-top: 8px; }
+.solo .about { max-width: 34em; }
+/* Ряд держит общую линию: рейка у соседей на одной высоте, какой бы ни была тарелка */
+@supports (grid-template-rows: subgrid) { .dish { grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; } .shelf .plate { aspect-ratio: auto !important; align-self: end; } }
+.plate:focus-visible { z-index: 2; outline-offset: 0; }
+.extra { padding: 0 var(--side) 30px; } .extra .what { font: italic 900 1.375rem/1.1 var(--show); letter-spacing: -.02em; } .extra .what small, .extra .also { font: 400 .9375rem/1.38 var(--text); letter-spacing: 0; } .extra .line { padding: 9px 0; }
+
+/* ---------- строки ---------- */
+.line { display: flex; flex-wrap: wrap; align-items: baseline; align-items: last baseline; gap: 7px; padding: 5px 0; }
+/* Отточие начинается сразу за последним словом, даже если имя заняло две строки */
+.what { flex: 1 1 0; min-width: 0; overflow-x: clip; } .what::after { content: ""; display: inline-block; width: 100%; height: 2px; margin: 0 calc(-100% - 6px) 0 6px; background: radial-gradient(circle at 1px 1px, rgba(255, 233, 211, .5) 1px, transparent 1.3px) 0 0 / 6px 2px repeat-x; } .what small { color: var(--soft); font-size: .875rem; }
+.also { flex: 0 0 100%; margin-top: -3px; padding-right: 20%; font-size: .9375rem; line-height: 1.38; color: var(--soft); }
+.line .cost { flex: none; text-align: right; white-space: nowrap; }
+.cost b { font: italic 900 1.3125rem/1 var(--show); color: var(--beam); letter-spacing: -.01em; }
+.cost i, .cost small { font-size: .875rem; color: var(--soft); }
+.sum { white-space: nowrap; } .cost .sum + .sum { display: block; margin-top: 4px; }
+
+/* ---------- карта: тёмная бумага, кремовая печать, не слепит в тёмной кабинке ---------- */
+.leaf, .cards > .list, .cake { position: relative; margin: 30px 6px; padding: 10px 18px 30px; background: var(--card) url("../img/paper.svg"); box-shadow: 0 30px 50px -20px rgba(5, 0, 3, .9), 0 -1px 0 rgba(255, 190, 140, .35); }
+.leaf::before, .cards > .list::before, .cake::before { content: ""; position: absolute; inset: 6px; border: 1px solid var(--hair); pointer-events: none; }
+.list h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin: 0 -11px; padding: 22px 11px 10px; background: var(--card) url("../img/paper.svg"); }
+.list h3::before { content: none; } .list h3::after { inset: 100% 0 auto; height: 10px; background: linear-gradient(var(--card), rgba(44, 5, 19, 0)); }
+.list h3 small { font: 400 .9375rem/1 var(--text); letter-spacing: 0; color: var(--soft); white-space: nowrap; }
+.list h4 { margin: 14px 0 0; font: 400 1.0625rem/1.2 var(--text); font-variant-caps: all-small-caps; letter-spacing: .08em; color: var(--rose); }
+.list + .list { margin-top: 22px; }
+.flat { display: inline-flex; align-items: baseline; gap: 7px; margin: 9px 0 10px; padding: 4px 16px 6px 14px; background: var(--paper); color: var(--ink); white-space: nowrap; }
+.flat b { font: italic 900 1.75rem/1.1 var(--show); letter-spacing: -.02em; } .flat i { font-weight: 600; font-size: .9375rem; } .flat .sum + .sum { margin-left: 6px; padding-left: 14px; border-left: 2px dotted rgba(42, 5, 18, .42); } .flat .sum small { display: block; margin: 2px 0 -3px; font-size: .875rem; line-height: 1.1; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.name { padding: 7px 0; font: italic 900 1.1875rem/1.08 var(--show); letter-spacing: -.01em; } .name small { display: block; margin-top: 3px; font: 400 .875rem/1 var(--text); letter-spacing: 0; color: var(--soft); }
+.basket { max-width: 340px; margin: 6px auto 16px; }
+
+/* ---------- десерты Michelle: этикетка с коробки ---------- */
+.cake { padding: 24px 24px 34px; }
+.michelle .plate { width: min(100%, 420px); margin: 0 auto 20px; }
+.made h4 { font-size: min(5.6vw, 1.375rem); line-height: 1.05; margin-bottom: 8px; }
+.made li { padding: 4px 0; line-height: 1.35; } .recipe li + li { border-top: 1px solid rgba(255, 233, 211, .14); }
+.order { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; margin-top: 34px; }
+.order .big, .order .say, .order .tag { grid-column: 1 / -1; } .order .big { font-size: 2rem; } .order .say { margin-bottom: -10px; color: var(--soft); }
+.order .tag { justify-self: start; padding: 4px 16px 6px; background: var(--paper); } .order .tag .size { margin-left: 8px; }
+.sign { margin-top: 26px; font-size: .9375rem; color: var(--soft); }
+
+/* ---------- бар: бутылки на просвет ---------- */
+.bar h2 { font-size: 54vw; }
+.bottles { display: grid; grid-template-columns: repeat(120, minmax(0, 1fr)); isolation: isolate; overflow: hidden; overflow: clip; padding: 24px calc(var(--side) - var(--pad)) 0; background: radial-gradient(90% 60% at 50% 40%, rgba(255, 160, 80, .3), rgba(255, 160, 80, 0)); }
+.bottle { grid-column: span var(--a); position: relative; padding-bottom: 28px; }
+.bottle .plate { height: 47vw; margin: 14px 8px 0; } .bottle .plate picture { display: contents; } .bottle .plate img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.bottle .plate::before { content: ""; position: absolute; z-index: -2; inset: -12% -30% -4%; background: radial-gradient(50% 56% at 50% 64%, rgba(255, 190, 110, .8), rgba(214, 90, 60, .42) 46%, rgba(163, 16, 63, 0)); }
+.bottle .plate::after { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: 100%; height: 46px; background: linear-gradient(#FFE3B4 0, #FFC884 2px, rgba(90, 22, 30, .94) 3px, rgba(90, 22, 30, .4) 50%, rgba(90, 22, 30, 0)); }
+.bottle img { -webkit-box-reflect: below -1px linear-gradient(transparent 84%, rgba(0, 0, 0, .28)); }
+.bottle h4 { padding: 38px 6px 0 var(--pad); font-size: 1.5rem; }
+.bottle .tag { display: inline-flex; align-items: baseline; gap: min(2.4vw, 10px); margin: 10px 0 0 var(--pad); padding: 3px min(2.8vw, 12px) 5px; background: var(--paper); }
+.bottle .about { padding: 9px 6px 0 var(--pad); }
+.bill { display: grid; grid-template-columns: 43% 1fr; gap: 16px; align-items: center; margin: 6px 0 14px; }
+.bill .plate { box-shadow: 0 14px 30px rgba(5, 0, 3, .8); }
+.bill .big { font-size: 2.6rem; line-height: .9; } .bill-say p + p { margin-top: 16px; line-height: 1.6; } .bill .tag { display: inline-flex; align-items: baseline; gap: 8px; padding: 2px 10px 4px; background: var(--paper); }
+@media (max-width: 380px), (min-width: 1100px) and (max-width: 1290px) { .bill .size { display: none; } }
+.cans { max-width: 420px; margin: 6px auto 10px; }
+
+/* ---------- касса: окно и лента билетов на желания ---------- */
+.booth { padding: 110px var(--side) 34px; }
+.window, .sill { width: min(100%, 460px); margin: 0 auto; }
+.window { position: relative; aspect-ratio: 2; }
+.window::before { content: ""; position: absolute; inset: -40% -30% -20%; background: radial-gradient(50% 50% at 50% 60%, rgba(255, 190, 120, .5), rgba(163, 16, 63, .4) 50%, rgba(163, 16, 63, 0)); }
+.window img { position: absolute; inset: 11% 5.5% 0; width: 89%; height: 89%; object-fit: cover; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.window svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #FFE2B0; animation: chase 1.8s steps(1) infinite; } .window svg + svg { animation-delay: -.9s; }
+@keyframes chase { 50% { opacity: .32; } }
+.sill { position: relative; padding: 5px 0 9px; background: var(--lit); font: italic 900 1.5rem/1 var(--show); text-align: center; }
+.crazy h2 { position: relative; margin-top: 38px; font-size: 25vw; line-height: .82; }
+.lead { max-width: 30em; font-size: 1.125rem; }
+.tickets { padding: 0 12px; }
+.ticket { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 30vw, 118px); min-height: 104px; background: var(--paper); color: var(--ink);
+  --hole: radial-gradient(circle at 0 0, transparent 8px, #000 8.6px) 0 0 / 51% 51% no-repeat, radial-gradient(circle at 100% 0, transparent 8px, #000 8.6px) 100% 0 / 51% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 8px, #000 8.6px) 0 100% / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent 8px, #000 8.6px) 100% 100% / 51% 51% no-repeat; -webkit-mask: var(--hole); mask: var(--hole); }
+.ticket + .ticket { border-top: 2px dotted rgba(42, 5, 18, .5); }
+.wish { padding: 16px 12px 16px 20px; align-self: center; } .wish h4 { font-size: 1.4375rem; line-height: 1; } .wish .about { margin-top: 7px; color: #5E2233; }
+.stub { position: relative; display: grid; align-content: center; justify-items: center; padding: 8px 20px 10px 6px; border-left: 2px dotted rgba(42, 5, 18, .5); line-height: 1; }
+.stub .sum { display: grid; justify-items: center; gap: 2px; font-size: 0; }
+.stub b { font: italic 900 calc(1.5rem + var(--n) * .36rem)/1 var(--show); letter-spacing: -.02em; color: var(--velvet); } .stub i { font-size: .9375rem; font-weight: 600; }
+.control { position: absolute; right: 3px; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font-size: .75rem; font-variant-caps: all-small-caps; letter-spacing: .12em; color: #6E3547; }
+.ticket:nth-child(3n + 2) { background-color: #FFD2BE; } .ticket:nth-child(3n) { background-color: #FFDF9E; }
+.ticket.grand { grid-template-columns: 1fr; background-color: var(--velvet); color: #FFF3E4; }
+.grand h4 { font-size: min(13vw, 3.4rem); } .grand .about { color: #FFE0D6; } .grand .stub { justify-items: start; border: 0; padding: 0 20px 20px; } .grand .sum { display: flex; align-items: baseline; gap: 8px; } .grand .stub b { font-size: min(21vw, 9rem); line-height: .9; color: #FFF3E4; } .grand .control { color: #FFD0CC; }
+
+/* ---------- особые подачи: каждая в своём луче ---------- */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+.show { position: relative; padding: 30px var(--side) 50px; isolation: isolate; }
+.show::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 0; width: 480px; height: 520px; margin-left: -240px; background: linear-gradient(rgba(255, 241, 214, .5), rgba(255, 241, 214, .16) 70%, rgba(255, 241, 214, 0) 97%); -webkit-clip-path: polygon(44% 0, 56% 0, 92% 100%, 8% 100%); clip-path: polygon(44% 0, 56% 0, 92% 100%, 8% 100%); }
+.show::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 426px; width: 420px; height: 120px; margin-left: -210px; background: radial-gradient(closest-side, rgba(255, 236, 205, .62), rgba(255, 200, 150, .24) 60%, rgba(255, 236, 205, 0)); }
+.show .plate { height: 460px; } .show .plate picture { display: contents; } .show .plate img { width: auto; max-width: 100%; max-height: 100%; }
+.show { display: flex; flex-direction: column; align-items: flex-start; } .show .plate { align-self: stretch; } .show .tag { order: 1; } .show h4 { order: 2; } .show .about { order: 3; }
+.show h4 { margin-top: 18px; font-size: min(10.4vw, 2.6rem); line-height: .94; } .show .tag { margin-top: 24px; padding: 4px 16px 7px; background: var(--paper); } .show .tag b { font-size: 2rem; } .show .about { max-width: 34em; margin-top: 14px; font-size: 1.0625rem; }
+
+/* ---------- коридор кабинок ---------- */
+.services h2 { font-size: 23vw; }
+.whose { margin-top: -4px; padding-bottom: 14px; font: italic 900 1.5rem/1.1 var(--show); letter-spacing: -.01em; } .whose span { display: block; margin-top: 6px; font: 400 1.0625rem/1.4 var(--text); letter-spacing: 0; color: var(--soft); }
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 14px; padding: 30px 16px 26px; }
+.door { position: relative; aspect-ratio: 5 / 8.4; min-height: 11.25rem; padding: 17px 2px 0 14px; background: linear-gradient(100deg, rgba(255, 233, 211, .1), rgba(18, 3, 10, .3)), var(--paint, #5E0B2C); box-shadow: 0 0 0 5px #1b0410, 0 0 0 6px rgba(255, 190, 140, .3), 0 16px 16px 0 rgba(255, 170, 100, .5); }
+.door::before, .door::after { content: ""; position: absolute; left: 7px; right: 7px; border: 1px solid rgba(255, 233, 211, .3); box-shadow: 1px 1px 0 rgba(18, 3, 10, .5), inset 1px 1px 0 rgba(18, 3, 10, .5); pointer-events: none; }
+.door::before { top: 7px; height: 49%; } .door::after { bottom: 7px; height: 39%; }
+.door h4 { position: relative; z-index: 1; font-size: 1.125rem; line-height: 1; } .door h4 small { font: 400 .8125rem/1 var(--text); letter-spacing: 0; }
+/* Табличка висит на ручке двери */
+.hang { position: absolute; z-index: 1; right: 6px; bottom: 16px; padding: 17px 8px 6px; background: radial-gradient(circle at 50% 9px, #FFD28E 2.6px, #1b0410 3.2px 5px, transparent 5.6px), var(--paper); color: var(--ink); text-align: center; line-height: 1; box-shadow: 0 5px 8px rgba(5, 0, 3, .5); }
+.hang b { font: italic 900 1.5rem/1 var(--show); letter-spacing: -.02em; } .hang i, .hang small { font-size: .8125rem; font-weight: 600; } .hang small { display: block; font-weight: 400; margin-top: 1px; }
+.double { grid-column: span 2; aspect-ratio: auto; } .double::before, .double::after { box-shadow: 1px 1px 0 rgba(18, 3, 10, .5), inset 1px 1px 0 rgba(18, 3, 10, .5); }
+.hall { background: linear-gradient(#5a1a10, #FFB56A 60%, #FFE6BE); } .hall::before, .hall::after { content: none; }
+.choose { max-width: 40em; padding: 14px var(--side) 40px; }
+.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; margin-top: 22px; padding: 8px 32px 10px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: 1.1875rem; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color .5s;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.6px), radial-gradient(circle at 100% 50%, transparent 7px, #000 7.6px); -webkit-mask-composite: source-in; mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.6px), radial-gradient(circle at 100% 50%, transparent 7px, #000 7.6px); mask-composite: intersect; }
+.cta:focus-visible { outline: 3px solid var(--ink); outline-offset: -7px; }
+@media (hover: hover) { .cta:hover { background: #fff; } }
+.services > .list { margin: 20px 6px; padding: 10px 18px 26px; background: var(--card) url("../img/paper.svg"); }
+.note { max-width: 44em; padding: 10px var(--side) 30px; font-size: .9375rem; color: var(--soft); }
+
+/* ---------- третий звонок ---------- */
+.bell { position: relative; padding: 96px 20px 56px; display: grid; justify-items: start; }
+.yours { margin-bottom: 30px; font-size: 17vw; line-height: .9; } .phone { display: inline-flex; align-items: center; min-height: 64px; font-size: 13.4vw; line-height: 1; text-decoration: none; white-space: nowrap; }
+.links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 26px; } .links a { display: inline-flex; align-items: center; min-height: 48px; }
+.bell .small { margin-top: 8px; color: var(--soft); }
+
+/* ---------- лежачий экран: слово и тарелки слева, пирамида во весь рост справа ---------- */
+@media (min-aspect-ratio: 11/10) {
+  h1 { --sy: 1.85; margin-left: 5.6vw; font-size: 15vw; }
+  .plain span { font-size: .28em; } .plain { top: calc(1.11em * var(--sy) - .246em); } .plain span + span { left: 8.4em; }
+  .p2 { left: auto; right: 5vw; height: min(94%, 42vw); transform: none; }
+  .p1 { left: 4vw; width: 18vw; } .p4 { display: block; left: 22.5vw; width: 25vw; } .p3 { right: auto; left: 48vw; width: 19.5vw; }
+  .props::before { left: -10%; right: -10%; }
+}
+@media (max-height: 500px) {
+  .foyer { min-height: 0; } h1 { --sy: 1.5; margin-top: 0; font-size: 12.5vw; } .p1 { width: 15vw; } .p4 { left: 19vw; width: 21vw; } .p3 { left: 41vw; width: 16vw; }
+  h3, .valance { padding: 9px var(--side) 30px; font-size: 1.5rem; } .p2 { height: 82%; }
+}
+@media (max-width: 340px) { .bottle .tag { margin-left: 10px; padding-inline: 7px; } .bottle .tag b { font-size: 1.375rem; } }
+
+/* ---------- планшет ---------- */
+@media (min-width: 700px) {
+  .dish { grid-column: span var(--b); } .shelf .plate { aspect-ratio: var(--r); } .shelf .tag { background: none; box-shadow: 0 12px 18px -8px rgba(5, 0, 3, .9); }
+  .shelf .tag::after { content: ""; position: absolute; inset: 0 -100vw; background: var(--paper); box-shadow: inset 0 1px #fff, inset 0 -2px rgba(150, 70, 50, .3); } .shelf .tag > * { position: relative; z-index: 1; }
+  .bottle { grid-column: span var(--b); } .bottle .plate { height: 24vw; } .bottle h4 { font-size: 1.375rem; }
+  h2 { font-size: 20vw; } .bar h2 { font-size: 30vw; } .services h2 { font-size: 20vw; } .crazy h2 { font-size: 17.5vw; }
+  .leaf, .cards > .list, .cake { margin-inline: 2vw; padding: 24px 28px 44px; }
+  .folio > .valance { display: block; } .leaf .group { scroll-margin-top: -4px; } .cards .group, .services > .list { scroll-margin-top: -58px; } .leaf { columns: 2; column-gap: 38px; } .leaf .list { break-inside: avoid; } .leaf .long { break-inside: auto; }
+  .leaf h3, .cards h3, .services > .list h3 { position: static; margin: 0; padding: 14px 0 8px; background: none; } .list h3::after { content: none; } .leaf .line, .leaf .list h4 { break-inside: avoid; } .leaf .list h4 { break-after: avoid; }
+  .leaf .list, .leaf .list + .list { margin-top: 0; padding-top: 22px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2vw; padding: 0 2vw; } .cards > .list { margin-inline: 0; } .cards .list + .list { margin-top: 30px; }
+  .cake { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; align-items: start; } .cake .plate { grid-row: 1; } .order { margin-top: 0; } .michelle .plate { width: 100%; }
+  .tickets { padding: 0 var(--side); } .ticket { grid-template-columns: minmax(0, 1fr) 168px; } .wish { padding-left: 30px; }
+  .stage { grid-template-columns: 1fr 1fr; } .one .stage { grid-template-columns: 1fr; }
+  .doors { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 34px var(--side) 30px; }
+  .services > .list { margin-inline: var(--side); padding: 18px 34px 34px; } .services .lines { columns: 2; column-gap: 44px; } .services .line { break-inside: avoid; }
+  .bell { padding-inline: var(--side); grid-template-columns: auto 1fr; gap: 0 6vw; } .yours, .links, .small { grid-column: 1 / -1; } .yours { font-size: 12.4vw; white-space: nowrap; } .phone { font-size: 6.4vw; } .bell .cta { justify-self: start; }
+}
+
+@media (min-width: 700px) and (max-width: 1099px) { .eb .tag::before { content: none; } }
+
+/* ---------- компьютер ---------- */
+@media (min-width: 1100px) {
+  .index .shut { display: none; }
+  .counter .cta { display: inline-flex; position: absolute; right: var(--side); top: 9px; min-height: 48px; margin: 0; padding: 6px 28px 8px; font-size: 1.0625rem; }
+  .counter nav a { font-size: 1.5rem; }
+  .dish { grid-column: span var(--c); } .ec .tag::before { content: none; } .shelf .plate { aspect-ratio: var(--rc, var(--r)); }
+  .dish h4 { font-size: clamp(1.25rem, 1.75vw, 1.875rem); } .dish .text { padding-right: 14px; } .leaf h3 { font-size: clamp(1.75rem, 2.7vw, 2.6rem); } .about { font-size: 1rem; } .tag b { font-size: 1.875rem; } 
+  .share { display: grid; grid-template-columns: calc(var(--side) - var(--pad)) repeat(60, minmax(0, 1fr)) calc(var(--side) - var(--pad)); }
+  .first { grid-column: 1 / span calc(var(--span) + 1); } .first .shelf { padding-right: 0; } .second { grid-column: span calc(var(--span) + 1) / -1; } .second .shelf { padding-left: 0; } .second h3 { padding-left: var(--pad); }
+  .bottle { grid-column: span var(--c); } .bottle .plate { height: 17vw; } .bottle h4 { font-size: clamp(1.375rem, 1.75vw, 1.875rem); }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 5vw; } .index { padding: 0 0 30px; align-self: end; }
+  .bar .top { padding-top: 70px; } .bar h2 { height: 1.72em; padding: 0; font-size: 22vw; transform: scaleY(1.8); transform-origin: 0 0; } .bar .index { align-self: start; columns: 3; column-gap: 30px; } .knot { break-inside: avoid; } .bar .index ul { display: block; } .bar .index p { margin-top: 0; padding-top: 14px; } .index a { padding: 5px 0; font-size: 1.25rem; line-height: 1.05; } .kitchen .index ul { display: block; columns: 2; column-gap: 34px; }
+  .leaf, .cake { margin-inline: var(--side); } .cards { gap: 0 24px; padding: 0 var(--side); } .leaf { columns: 3; column-gap: 54px; padding: 34px 46px 54px; } .cards > .list, .cake { padding: 30px 46px 48px; }
+  .leaf[data-leaf="cocktails"] { columns: auto; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: auto 1fr; gap: 0 54px; } .leaf[data-leaf="cocktails"] #cocktails { grid-row: 1 / 3; } #cocktails .names { grid-template-columns: repeat(4, 1fr); } #cocktails .name { padding: 9px 0; font-size: 1.375rem; }
+  .office { display: grid; grid-template-columns: 38fr 62fr; gap: 0 4vw; padding: 60px var(--side) 40px; align-items: start; } .booth { position: sticky; top: 20px; padding: 26px 0 0; } .booth .window, .booth .sill { width: min(100%, 44vh); margin-left: 0; } .crazy h2 { margin-top: 26px; font-size: min(10vw, 15.5vh); } .lead { font-size: 1rem; } .booth .index { padding: 12px 0 0; } .tickets { padding: 0; } .ticket { grid-template-columns: minmax(0, 1fr) 210px; } .wish h4 { font-size: 1.75rem; } .wish .about { font-size: 1.0625rem; } .stub b { font-size: calc(1.9rem + var(--n) * .5rem); } .grand h4 { font-size: 5rem; }
+  .stage { grid-template-columns: repeat(4, 1fr); padding: 0 calc(var(--side) - 14px); } .show { padding: 30px 14px 50px; } .show::before { left: 0; width: 100%; margin: 0; } .show::after { left: 0; width: 100%; margin: 0; } .show h4 { font-size: 2.1rem; } .show .about { font-size: 1rem; }
+  .one .show { display: grid; grid-template-columns: 38fr 54fr; grid-template-rows: 1fr auto auto 1fr; gap: 0 5vw; } .one .plate { grid-row: 1 / -1; height: min(560px, 74vh); } .one .show .tag { grid-column: 2; grid-row: 2; justify-self: start; margin: 0; } .one .show h4 { grid-column: 2; grid-row: 3; margin-top: 16px; font-size: 4.6vw; } .one .show .about { grid-column: 2; grid-row: 4; font-size: 1.1875rem; } .one .show::before { width: 40%; height: 80%; } .one .show::after { width: 42%; top: auto; bottom: 0; }
+  .doors { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 36px 18px; }
+  .services .lines { columns: 3; } .services h2 { font-size: 15vw; grid-row: 1 / 3; } .whose { align-self: end; padding: 0; font-size: 2.25rem; } .services .index { align-self: start; padding: 10px 0 0; }
+}
+@media (min-width: 1100px) and (pointer: fine) { .index a { min-height: 34px; } }
+/* ---------- телефон боком ---------- */
+@media (max-height: 500px) {
+  .top { padding-top: 46px; } .bar h2 { font-size: 22vw; } .booth { padding-top: 46px; } .window, .sill { width: 320px; }
+  .show .plate { height: 272px; } .show::before { width: 320px; margin-left: -160px; height: 310px; } .show::after { top: 244px; width: 300px; height: 80px; margin-left: -150px; }
+}
+@media (min-width: 1700px) { html { font-size: 112.5%; } } @media (min-width: 2300px) { html { font-size: 137.5%; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- снимок крупно ---------- */
+#look { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; color: var(--cream); overflow: hidden; background: radial-gradient(90% 50% at 50% 62%, rgba(255, 160, 104, .4), rgba(163, 16, 63, .34) 46%, rgba(163, 16, 63, 0) 80%), linear-gradient(rgba(10, 1, 5, .55), rgba(10, 1, 5, .3)), var(--cloth); }
+#look:not([open]) { display: none; }
+#look[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; animation: lights .45s var(--slow); }
+#look::backdrop { background: var(--night); }
+@keyframes lights { from { opacity: 0; transform: translateY(18px); } }
+#look::before { content: ""; position: absolute; left: 50%; top: 0; width: 760px; height: 66%; margin-left: -380px; background: linear-gradient(rgba(255, 241, 214, .34), rgba(255, 241, 214, 0) 96%); -webkit-clip-path: polygon(47% 0, 53% 0, 84% 100%, 16% 100%); clip-path: polygon(47% 0, 53% 0, 84% 100%, 16% 100%); }
+.track { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; } .track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+.stand-by { position: relative; min-height: 0; margin: min(5vh, 48px) 10px 0; } .stand-by img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.slide > .tag { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 16px; min-height: 54px; padding: 7px 20px 10px; margin-top: -8px; background: var(--paper); box-shadow: inset 0 1px #fff, inset 0 -2px rgba(150, 70, 50, .3), 0 14px 22px -8px rgba(5, 0, 3, .9); }
+.slide > .tag b { font-size: 2.25rem; } .slide > .tag i, .slide > .tag small { font-size: 1.125rem; color: var(--ink); } .slide > .bare { min-height: 8px; padding: 0; }
+.told .tag { color: inherit; } .told .tag b { color: var(--beam); }
+.told { height: 208px; padding: 20px 22px 16px; overflow-y: auto; overscroll-behavior: contain; text-align: center; } .told h2 { padding: 0; font-size: 2.125rem; line-height: .98; text-shadow: none; } .told .about { max-width: 38em; margin: 12px auto 0; font-size: 1.0625rem; }
+.ledge { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; height: calc(var(--bar) + var(--foot)); padding: 0 6px var(--foot); background: var(--lit); }
+.ledge button { display: grid; place-items: center; width: 100%; max-width: 160px; min-height: 48px; } .ledge button:disabled { opacity: .3; cursor: default; }
+@media (max-height: 500px) {
+  .slide { grid-template-columns: 54% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .stand-by { grid-row: 1 / 3; margin-top: 14px; } .slide > .tag { margin: 34px 0 0; justify-content: flex-start; } .told { height: auto; text-align: left; } .told .about { margin-inline: 0; } #look::before { left: 27%; height: 90%; }
+}
+
+/* ---------- слово на трёх языках: «Intermission» длиннее, зато выше тянется, а хвоста буквы «р» у него нет ---------- */
+:lang(en) h1 { --sy: 2.5; font-size: 14.1vw; } :lang(en) .plain { top: calc(1.02em * var(--sy)); display: flex; gap: .11em; } :lang(en) .plain span { position: static; font-size: .5em; }
+:lang(ky) .plain { top: calc(1.11em * var(--sy) - .264em); } :lang(ky) .plain span { font-size: .3em; word-spacing: .08em; } :lang(ky) .plain span + span { left: 7.85em; }
+:lang(ky) h2 { font-size: 24.6vw; } :lang(en) h2 { font-size: 26.6vw; } :lang(ky) .services h2 { font-size: 18vw; } :lang(en) .services h2 { font-size: 25vw; }
+@media (min-aspect-ratio: 11/10) {
+  :lang(en) h1 { --sy: 2.3; font-size: 10.5vw; } :lang(en) .plain span { font-size: .4em; }
+  :lang(ky) .plain { top: calc(1.11em * var(--sy) - .22em); } :lang(ky) .plain span { font-size: .25em; } :lang(ky) .plain span + span { left: 9.4em; }
+}
+@media (max-height: 500px) { :lang(en) h1 { --sy: 1.8; font-size: 8.8vw; } }
+@media (min-width: 700px) { .part h2:lang(ky), .part h2:lang(en) { font-size: 20vw; } .part.bar h2:lang(ky), .part.bar h2:lang(en) { font-size: 30vw; } .part.crazy h2:lang(ky), .part.crazy h2:lang(en) { font-size: 17.5vw; } .part.services h2:lang(ky) { font-size: 16vw; } }
+@media (min-width: 1100px) { .part.bar h2:lang(ky), .part.bar h2:lang(en) { font-size: 22vw; } .part.crazy h2:lang(ky), .part.crazy h2:lang(en) { font-size: min(10vw, 15.5vh); } .part.services h2:lang(en) { font-size: 15vw; } .part.services h2:lang(ky) { font-size: 12vw; } }
+
+/* ---------- дверь открывается: за ней снимки кабинки ---------- */
+.door { display: block; padding: 17px 8px 0 15px; } .door > a { display: block; position: absolute; inset: 0; padding: inherit; text-decoration: none; }
+.door.hall { background: linear-gradient(#4A1016 0 30%, #B9592C 58%, #FFC27A 84%, #FFE9C4); }
+.fits { position: relative; margin-top: 5px; font-size: .8125rem; line-height: 1.15; }
+.index .tongues { display: none; }
+@media (max-width: 1099px) { .js .index .tongues { display: flex; margin: 14px 0 0 -10px; } .js .index .tongues a { font: 400 .9375rem/1 var(--text); letter-spacing: 0; } }
+.told .cta { min-height: 52px; margin-top: 14px; padding: 6px 28px 8px; font-size: 1.0625rem; }
+.two { display: grid; grid-template-rows: 856fr 572fr; gap: 6px; justify-content: center; } .two picture { position: relative; display: block; min-height: 0; } .two img { position: static !important; width: auto !important; }
+@media (min-aspect-ratio: 11/10) { .two { grid-template: 1fr / auto auto; } }
+
+/* ---------- узкие места ---------- */
+/* Капители для «é» в шрифте нет: по-английски подзаголовки набраны заглавными того же роста */
+.list h4:lang(en) { font-size: .8125rem; line-height: 1.57; font-variant-caps: normal; text-transform: uppercase; letter-spacing: .1em; }
+.what small, .control { white-space: nowrap; }
+@media (max-width: 379px) {
+  .stub { padding-right: 18px; } .stub b { font-size: calc(1.375rem + var(--n) * .26rem); } .bottle .tag { gap: 5px; padding-inline: 8px; } .bottle .tag b { font-size: 1.5rem; }
+}
+@media (max-width: 359px) {
+  .counter nav a { min-width: 52px; padding-inline: 6px; font-size: 1.1875rem; } :lang(ky) .counter nav a { font-size: 1.0625rem; }
+  .shelf .tag { gap: 4px; padding-right: 6px; } .shelf .tag b, .bottle .tag b { font-size: 1.375rem; } .shelf .tag i, .shelf .tag .size { font-size: .875rem; }
+  .dish .about { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } .bottle h4 { font-size: 1.25rem; } .grand .stub b { font-size: 18vw; }
+}
+@media (min-width: 700px) and (max-width: 1099px) { .bottle .tag { gap: 5px; margin-left: 10px; padding-inline: 8px; } .bottle .tag b { font-size: 1.5rem; } }
+@media (min-width: 1100px) { .kitchen h2:lang(ky) { font-size: 17vw !important; } }
+.services > .list::before { content: ""; position: absolute; inset: 6px; border: 1px solid var(--hair); pointer-events: none; }
+/* Листы на компьютере: разделы целиком, шапки в ряд, внизу нет пустых колонок. Новый раздел встанет в следующий ряд сам */
+@media (min-width: 1100px) {
+  .leaf[data-leaf="champagne"], .leaf[data-leaf="soft-drinks"] { columns: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 54px; align-items: start; } .leaf[data-leaf="champagne"] { grid-template-rows: auto 1fr; }
+  #champagne { grid-area: 1 / 1; } #sparkling-wine { grid-area: 2 / 1; } #white-wine { grid-area: 1 / 2 / 3; } #red-wine { grid-area: 1 / 3 / 3; }
+  #soft-drinks { grid-area: 1 / 1; } #lemonades { grid-area: 1 / 2; } #coffee { grid-area: 1 / 3; } #mineral-water { grid-area: 2 / 1; } #energy-drinks { grid-area: 2 / 2; } #national-drinks { grid-area: 2 / 3; } #teas { grid-column: 1 / -1; } #teas .names { grid-template-columns: repeat(4, 1fr); } #teas h3 { justify-content: flex-start; gap: 0 22px; }
+}
+
+/* ---------- после проверки ---------- */
+/* Дефис в курсиве толщиной с волос: «Том-ям» читался как ошибка. Берём его из текстового шрифта */
+@font-face { font-family: "Solist Display"; src: url("../fonts/text.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; unicode-range: U+2D, U+2010, U+2011; }
+.nb { white-space: nowrap; }
+/* Окно ноутбука ниже его экрана на панели браузера: слово и тарелки держат меру и по высоте, вторая строка всегда открыта */
+@media (min-aspect-ratio: 11/10) and (min-height: 501px) {
+  .foyer { --u: min(1vw, calc((100vh - 140px) / 47)); } @supports (height: 1svh) { .foyer { --u: min(1vw, calc((100svh - 140px) / 47)); } } h1 { font-size: calc(15 * var(--u)); } :lang(en) h1 { font-size: calc(10.5 * var(--u)); }
+  .p1 { width: calc(18 * var(--u)); } .p4 { width: calc(25 * var(--u)); } .p3 { width: calc(19.5 * var(--u)); }
+}
+/* Двери не шире своего места, а имя всегда внутри рамки: самое длинное, «Армстронг», занимает 5,4 своего роста */
+.doors { --in: calc(33.3vw - 39px); } .door { aspect-ratio: auto; min-height: 0; height: max(11.25rem, calc((100vw - 48px) * .56)); }
+@media (max-width: 699px) { .doors { padding-inline: 10px; } }
+@media (min-width: 700px) { .doors { --in: calc(15vw - 35px); } .door { height: max(11.25rem, calc((90vw - 70px) * .28)); } }
+@media (min-width: 1100px) { .doors { --in: calc(10vw - 41px); } .door { height: max(11.25rem, calc((90vw - 144px) * .187)); } }
+@supports (container-type: inline-size) { .doors { --in: 100cqw; } .door { container-type: inline-size; } }
+.door h4 { font-size: clamp(.75rem, calc(var(--in) / 5.4), 1.125rem); }
+.peek { padding: 6px var(--side) 0; color: var(--soft); }
+/* Снимок зала с толпой не вырезан, поэтому стоит в арке, как портал сцены */
+.one .show .plate img { border-radius: 50% 50% 0 0 / 38% 38% 0 0; box-shadow: 0 0 0 5px #1b0410, 0 0 0 6px rgba(255, 190, 140, .45); }
+/* К третьему звонку зал снова освещён */
+.bell::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(80% 85% at 50% 100%, rgba(240, 70, 111, .5), rgba(163, 16, 63, .42) 45%, rgba(163, 16, 63, 0) 82%); }
+/* Две цены у одного напитка: имя стоит у первой */
+.line:has(.sum + .sum) { align-items: first baseline; }
+@media (max-width: 1099px) { .tickets { padding-bottom: 44px; } }
+@media (min-width: 1100px) {
+  .share .shelf .plate { aspect-ratio: var(--rc, var(--r)) !important; } .extra .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5vw; align-items: start; } .services .index { padding-bottom: 28px; }
+  .cake .plate { grid-area: 1 / 1 / 3; } .recipe { grid-area: 1 / 2; } .sign { grid-area: 2 / 2; align-self: end; margin: 0; }
+  .order { grid-area: 3 / 1 / auto / -1; grid-template-columns: 2fr 1fr 1fr; gap: 0 44px; margin-top: 30px; } .order .big, .order .tag, .order .say { grid-column: 1; } .order .big { max-width: 14em; } .order .tag { margin: 16px 0 18px; } .order .say { margin: 0; }
+  .order .made:nth-last-child(2) { grid-area: 1 / 2 / span 3; } .order .made:last-child { grid-area: 1 / 3 / span 3; }
+}
+/* Телефон боком: тарелка, имя и цена помещаются над стойкой вместе */
+@media (max-height: 500px) { .shelf .plate img { max-height: 38vh; object-fit: contain; object-position: 50% 100%; } }
+/* В поднятом списке языки и дорога на главную всегда у большого пальца */
+.index .ways { display: none; } .tongues a { padding-inline: 4px; }
+@media (max-width: 1099px) {
+  .js .index .ways { position: sticky; bottom: -30px; display: flex; justify-content: space-between; align-items: center; margin: 14px -24px -30px; padding: 4px 24px 12px 14px; background: var(--card) url("../img/paper.svg"); box-shadow: 0 -1px var(--hair); }
+  .js .index .ways .tongues { margin: 0; } .js .index .home { font: 400 .9375rem/1 var(--text); letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; }
+}
+/* По-кыргызски разделы длиннее: на стойке узкого телефона «Кабиналар» не упирается в край бумажки */
+@media (max-width: 699px) { :lang(ky) .counter nav a { font-size: min(1.3125rem, 5.4vw); } }
+.index:focus { outline: none; } @media (max-width: 1099px) { .js .index:focus { outline: 1px solid var(--hair); } }
+/* Старый Safari (15.4–15.8) не знает overflow: clip: отточия шли по ценам и раздвигали страницу */
+@supports not (overflow: clip) { .part, .what { overflow: hidden; } }
+/* Гость увеличил шрифт в браузере: по одной тарелке на полке, цены и вес целы. При обычном шрифте этих правил нет */
+@media (max-width: 19.9em) {
+  .dish, .bottle { grid-column: 1 / -1; } .counter { padding-inline: 2px; } .counter nav a { min-width: 0; padding-inline: 4px; font-size: min(1.3125rem, 5.4vw); }
+  .doors { grid-template-columns: 1fr 1fr; } .door { height: auto; min-height: 13rem; } .door h4 { font-size: min(1.125rem, 5.4vw); }
+  .ticket { grid-template-columns: 1fr; } .ticket:not(.grand) .stub { justify-items: start; border-left: 0; padding: 0 20px 16px; } .ticket:not(.grand) .stub .sum { display: flex; align-items: baseline; gap: 6px; } .control { display: none; } .names { grid-template-columns: 1fr; }
+}

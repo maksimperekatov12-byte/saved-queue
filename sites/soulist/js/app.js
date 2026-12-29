@@ -44,8 +44,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-book]');
   if (b) booking.open({ place: b.dataset.place, occasion: b.dataset.occasion, pick: b.dataset.pick }, b);
 });
-// Прямая ссылка на бронь: адрес сайта и #bron на конце. Годится для Instagram и карточек на картах
-const byLink = () => { if (location.hash === '#bron') { history.replaceState(history.state, '', location.pathname + location.search); booking.open({}, null); } };
+// Прямая ссылка на бронь: адрес сайта и #bron на конце. Годится для Instagram и карточек на картах. #bron-c1 открывает её сразу с кабинкой: так ведут двери со страницы меню
+const byLink = () => { const to = location.hash.match(/^#bron(?:-(c\d+))?$/); if (to) { history.replaceState(history.state, '', location.pathname + location.search); booking.open({ place: to[1] }, null); } };
 byLink(); addEventListener('hashchange', byLink);
 
 /* ---------- слова и свет ---------- */

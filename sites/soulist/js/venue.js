@@ -3,7 +3,7 @@ import { plural } from './night.js';
 
 const ICONS = ['Монро', 'Тиффани', 'Хьюстон', 'Шанель', 'Синатра', 'Джексон', 'Тупак', 'Битлз', 'Боб Марли', 'Кино', 'Каллас', 'Хайям', 'Токтогул', 'Queen', 'Пресли', 'Армстронг'];
 // Имена, размеры и цены: фотографии кабинок прежнего сайта и меню menu.soulist.kg/services, 29.12.2026: там тоже 16 кабинок
-const room = (max, min, hour) => { const size = `на\u00a0${min ? min + '–' : ''}${max}\u00a0человек`; return { max, size, hour, line: `Кабинка ${size}.` }; };
+const room = (max, min, hour) => { const size = `на\u00a0${min ? min + '–' : ''}${max}\u00a0человек`; return { min, max, size, hour, line: `Кабинка ${size}.` }; };
 const KNOWN = {
   'Хьюстон': room(6, 0, 600), 'Монро': room(8, 6, 800), 'Queen': room(8, 0, 800), 'Тупак': room(8, 0, 600),
   'Тиффани': room(10, 8, 600), 'Джексон': room(10, 8, 600), 'Кино': room(10, 8, 600), 'Хайям': room(10, 8, 600), 'Пресли': room(10, 0, 800),

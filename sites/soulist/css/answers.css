@@ -79,5 +79,6 @@ h1 span + span { text-align: right; }
 .lost { min-height: 100vh; min-height: 100svh; overflow: hidden; padding-bottom: min(210px, 28vh); }
 @media (min-width: 760px) { .lost h1 { font-size: min(12.4vw, 19vh); } }
 .lost .cta { position: relative; z-index: 2; margin-top: 30px; }
-.lost .call { display: inline-flex; align-items: center; min-height: 52px; margin: 10px 0 0 4px; white-space: nowrap; }
-.lost p + .cta { margin-right: 22px; }
+.lost .call { display: inline-flex; align-items: center; min-height: 52px; margin: 10px 12px 0 0; white-space: nowrap; }
+.lost p + .cta { margin-right: 14px; }
+@media (min-width: 760px) { .lost .call { margin-right: 20px; } .lost p + .cta { margin-right: 28px; } }

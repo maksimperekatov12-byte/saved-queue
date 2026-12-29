@@ -7,5 +7,9 @@
 /ky / 302
 /ky/ / 302
 
+# Русское меню живёт на /menu/, но рядом с /menu/ky/ и /menu/en/ его ищут и так
+/menu/ru /menu/ 302
+/menu/ru/ /menu/ 302
+
 # Значок для тех, кто просит его по старинке
 /favicon.ico /img/touch.png 302
