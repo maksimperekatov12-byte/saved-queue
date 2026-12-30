@@ -1,0 +1,91 @@
+/* Michelle. Штукатурка в солнце, тёмная зелень, малиновый только у кнопок. Углы срезаны, как лист в логотипе. */
+@font-face { font-family: Marmelad; src: url(../fonts/marmelad.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Alegreya Sans; src: url(../fonts/text.woff2) format('woff2'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: Alegreya Sans; src: url(../fonts/bold.woff2) format('woff2'); font-weight: 600 800; font-display: swap; }
+/* Кыргызские и турецкие буквы: грузятся, только когда есть на странице */
+@font-face { font-family: Marmelad; src: url(../fonts/marmelad-ky.woff2) format('woff2'); font-display: swap; unicode-range: U+4A2-4A3, U+4AE-4AF, U+4E8-4E9; }
+@font-face { font-family: Alegreya Sans; src: url(../fonts/text-ky.woff2) format('woff2'); font-weight: 400 500; font-display: swap; unicode-range: U+4A2-4A3, U+4AE-4AF, U+4E8-4E9; }
+@font-face { font-family: Alegreya Sans; src: url(../fonts/bold-ky.woff2) format('woff2'); font-weight: 600 800; font-display: swap; unicode-range: U+4A2-4A3, U+4AE-4AF, U+4E8-4E9; }
+@font-face { font-family: Marmelad; src: url(../fonts/marmelad-tr.woff2) format('woff2'); font-display: swap; unicode-range: U+C2, U+C7, U+CE, U+D6, U+DB-DC, U+E2, U+E7, U+EE, U+F6, U+FB-FC, U+11E-11F, U+130-131, U+15E-15F; }
+@font-face { font-family: Alegreya Sans; src: url(../fonts/text-tr.woff2) format('woff2'); font-weight: 400 500; font-display: swap; unicode-range: U+C2, U+C7, U+CE, U+D6, U+DB-DC, U+E2, U+E7, U+EE, U+F6, U+FB-FC, U+11E-11F, U+130-131, U+15E-15F; }
+@font-face { font-family: Alegreya Sans; src: url(../fonts/bold-tr.woff2) format('woff2'); font-weight: 600 800; font-display: swap; unicode-range: U+C2, U+C7, U+CE, U+D6, U+DB-DC, U+E2, U+E7, U+EE, U+F6, U+FB-FC, U+11E-11F, U+130-131, U+15E-15F; }
+/* Запасные шрифты подогнаны по ширине: пока грузятся свои, строки не прыгают */
+@font-face { font-family: ZapasH; src: local('Georgia'), local('Times New Roman'), local('Noto Serif'); size-adjust: 98%; ascent-override: 99%; descent-override: 23%; line-gap-override: 0%; }
+@font-face { font-family: ZapasT; src: local('Arial'), local('Helvetica Neue'), local('Roboto'); size-adjust: 86%; ascent-override: 105%; descent-override: 35%; line-gap-override: 0%; }
+
+:root {
+  --green: #17433A; --deep: #12362D; --cream: #F8F5EA; --leaf: #5FB084; --pale: #A9D0B4; --berry: #C2415A; --wall: #E6E8E0; --line: rgb(23 67 58 / .26);
+  --h: Marmelad, ZapasH, Georgia, serif; --f: 'Alegreya Sans', ZapasT, system-ui, sans-serif;
+  --side: 20px; --cut: 26px 6px 26px 6px; --bar: 0px;
+  --t: max(0px, env(safe-area-inset-top)); --b: max(0px, env(safe-area-inset-bottom));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--wall); color: var(--green); font: 500 20px/1.36 var(--f); font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 84px; }
+body { margin: 0; overflow-x: clip; }
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, h3, p, dl, dd, ol, ul, figure { margin: 0; padding: 0; }
+h1, h2, h3 { font: 400 1em/1.02 var(--h); letter-spacing: -.012em; text-wrap: balance; }
+ol, ul { list-style: none; }
+a { color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+address { font-style: normal; }
+canvas, svg, img { display: block; max-width: 100%; }
+img { height: auto; }
+:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+.nb { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 30; left: 12px; top: -80px; background: var(--berry); color: #fff; padding: 12px 18px; }
+.skip:focus { top: 12px; }
+
+h2 { font-size: calc(clamp(38px, 10.6vw, 78px) * var(--fit, 1)); }
+.lead { font-size: clamp(20px, 5.2vw, 25px); line-height: 1.32; text-wrap: pretty; }
+.fine { font-size: 18px; line-height: 1.32; text-wrap: pretty; }
+
+/* Кнопка: лист из логотипа */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 2px 28px 4px; color: #fff; font-size: 21px; font-weight: 700; line-height: 1.12; text-align: center; text-decoration: none; background: var(--berry); border-radius: var(--cut); box-shadow: 0 8px 22px rgb(120 30 46 / .24); transition: border-radius .35s cubic-bezier(.3, .8, .3, 1), background-color .25s, box-shadow .25s; }
+.btn.line { color: inherit; background: none; box-shadow: inset 0 0 0 2px currentColor; }
+@media (hover: hover) { .btn:hover { border-radius: 6px 26px 6px 26px; } .btn:not(.line):hover { background: #AF3249; } a:not(.btn):hover { text-decoration-thickness: 2px; } }
+.btn:active { transform: translateY(1px); }
+
+/* Шапка */
+.head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 0 14px; padding: calc(8px + var(--t)) calc(var(--side) - 8px) 0 var(--side); transition: color .45s; }
+.brand { display: block; padding: 13px 0; }
+.brand svg { height: clamp(15px, 4.6vw, 20px); width: auto; aspect-ratio: 445 / 69; fill: currentColor; }
+.tag { display: flex; align-items: center; margin-left: auto; }
+.tongues { display: flex; }
+.tongues a { display: grid; place-items: center; min-width: clamp(31px, 9.4vw, 38px); min-height: 44px; font-size: 16px; line-height: 1; text-decoration: none; }
+.tongues a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+@media (hover: hover) { .tongues a:hover { text-decoration: underline; text-underline-offset: 6px; } }
+.sections, .head-call, .head .head-book { display: none; }
+.dark .head { color: var(--cream); }
+
+/* Нижняя полоска на телефоне */
+.bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; padding: 9px 12px calc(9px + var(--b)); background: #EEF0E8; box-shadow: 0 -1px 0 var(--line); transition: transform .4s cubic-bezier(.3, 0, .1, 1), visibility .4s; }
+.bar a { display: grid; place-items: center; min-height: 54px; font-size: 20px; font-weight: 700; text-decoration: none; border-radius: var(--cut); box-shadow: inset 0 0 0 2px var(--green); }
+.bar .btn { min-height: 54px; padding-inline: 12px; box-shadow: none; }
+@media (max-width: 899px) { :root { --bar: calc(72px + var(--b)); } }
+
+/* Подвал */
+.foot { position: relative; z-index: 1; padding: 56px 0 calc(48px + var(--bar)); color: var(--cream); background: var(--deep); }
+.foot-word { width: min(100%, 420px); fill: var(--cream); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 2px 26px; margin: 30px 0 22px; }
+.foot-links a { padding: 9px 0; font-size: 20px; }
+.wrap { width: 100%; max-width: 2000px; margin: 0 auto; padding: 0 var(--side); }
+
+@media (min-width: 600px) { :root { --side: 36px; } }
+@media (min-width: 900px) {
+  :root { --side: clamp(44px, 5vw, 84px); }
+  .bar { display: none; }
+  .head { position: fixed; gap: 0 26px; padding: 14px var(--side); transition: color .45s, background-color .35s, box-shadow .35s; }
+  .head.solid { background: rgb(238 240 232 / .96); box-shadow: 0 1px 0 var(--line); color: var(--green); }
+  .brand svg { height: 23px; }
+  .sections { display: flex; gap: 0 24px; margin-left: 10px; } .sections a { padding: 12px 0; font-size: 19px; text-decoration: none; } .sections a:hover { text-decoration: underline; }
+  /* Бирка на ветках: языки и телефон читаются в любой час */
+  .tag { gap: 0 14px; height: 48px; padding: 0 20px 2px 12px; background: rgb(240 241 234 / .93); border-radius: 20px 5px 20px 5px; transition: background-color .45s; }
+  .dark .tag { background: rgb(30 56 50 / .9); } .head.solid .tag { background: none; padding-right: 0; }
+  .tongues a { min-width: 34px; }
+  .head-call { display: block; font-size: 20px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+  .head .head-book { display: inline-flex; min-height: 48px; padding-inline: 22px; font-size: 19px; border-radius: 20px 5px 20px 5px; box-shadow: none; }
+}
+@media (min-width: 900px) and (max-width: 1239px) { .sections { display: none; } }
