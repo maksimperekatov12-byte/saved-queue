@@ -54,7 +54,7 @@ h2 { font-size: calc(clamp(38px, 10.6vw, 78px) * var(--fit, 1)); }
 .brand svg { height: clamp(15px, 4.6vw, 20px); width: auto; aspect-ratio: 445 / 69; fill: currentColor; }
 .tag { display: flex; align-items: center; margin-left: auto; }
 .tongues { display: flex; }
-.tongues a { display: grid; place-items: center; min-width: clamp(31px, 9.4vw, 38px); min-height: 44px; font-size: 16px; line-height: 1; text-decoration: none; }
+.tongues a { display: grid; place-items: center; min-width: clamp(31px, 9.4vw, 38px); min-height: 44px; font-size: 16px; line-height: 1; white-space: nowrap; text-decoration: none; }
 .tongues a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 @media (hover: hover) { .tongues a:hover { text-decoration: underline; text-underline-offset: 6px; } }
 .sections, .head-call, .head .head-book { display: none; }

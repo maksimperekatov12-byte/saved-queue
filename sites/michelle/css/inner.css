@@ -1,0 +1,18 @@
+/* Внутренние страницы: стена в солнце и тень листвы. Главная рисует их сама, здесь две картинки и медленное покачивание. */
+.inner { position: relative; padding-bottom: 0; }
+.inner::before { content: ''; position: fixed; z-index: -2; inset: 0; height: 100vh; height: 100lvh; background: var(--wall) image-set(url(../img/wall.avif) type('image/avif'), url(../img/wall.webp) type('image/webp')) 0 0 / 1024px; }
+.inner::after { content: ''; position: fixed; z-index: -1; inset: -16vmax; background: image-set(url(../img/shade.avif) type('image/avif'), url(../img/shade.webp) type('image/webp')) 0 0 / clamp(760px, 78vw, 1300px); animation: sway 17s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes sway { from { transform: rotate(-1.1deg) translate3d(-10px, 6px, 0); } to { transform: rotate(1.3deg) translate3d(14px, -8px, 0); } }
+@media (prefers-reduced-motion: reduce) { .inner::after { animation: none; } }
+main { position: relative; }
+
+/* Шапка здесь уезжает вместе со страницей */
+.inner .head { position: absolute; }
+.sections a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 18px; }
+.crumbs a { padding: 8px 0; } .crumbs li + li::before { content: '/'; margin-right: 8px; opacity: .6; }
+.inner .foot { margin-top: clamp(72px, 9vw, 130px); }
+
+/* Овал из логотипа вокруг снимка */
+.oval { position: relative; width: min(100%, 420px); padding: 14px; border-radius: 50%; background: #EEF0E8; box-shadow: inset 0 0 0 7px var(--leaf), inset 0 0 0 11px #EEF0E8, inset 0 0 0 13px var(--green), 0 18px 40px rgb(23 50 44 / .2); }
+.oval img { width: 100%; border-radius: 50%; aspect-ratio: 900 / 1196; object-fit: cover; }
