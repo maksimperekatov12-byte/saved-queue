@@ -1,7 +1,7 @@
 // Окно заявки: солнце из веток выбирает время. Тексты заявки лежат в request.js, здесь только вид и касания.
 import { venue } from './venue.js';
 import { days, today, addDays, when, dayNumber, hhmm, plural } from './hours.js';
-import { tr, T, neat } from './tr.js';
+import { lang, tr, T, neat } from './tr.js';
 import { MODES, PARTY, WISHES, branch, mins, initial, canCome, cakePrice, kilos, message, foods, waLink, copy } from './request.js';
 import { createDial, minuteAt, angle } from './dial.js';
 import { reduce, tween, inOutCubic, clamp } from './core.js';
@@ -60,7 +60,7 @@ export function createBooking({ now }) {
     const t = now(); if (s.date < today(t)) s.date = today(t); fix(); s.wishes = [...picked]; s.note = note.value.trim().slice(0, 160);
     dlg.dataset.mode = s.mode; put($('[data-title]'), tr(HEAD[s.mode]));
     group($('.modes', dlg), MODES.map(m => ({ v: m.id, html: `<b>${tr(m.label)}</b>` })), s.mode, v => { turn(v); render(); draw(); });
-    group($('.branches-pick', dlg), venue.branches.map(b => ({ v: b.id, html: `<b>${tr(b.name)}</b><small>${b.open === null ? '24/7' : `${hhmm(b.open)}–${hhmm(b.close)}`}</small>` })), s.branch, v => { s.branch = v; render(); draw(); });
+    group($('.branches-pick', dlg), venue.branches.map(b => ({ v: b.id, html: `<b>${tr(b.name)}</b><small>${b.open === null ? (lang === 'tr' ? '7/24' : '24/7') : `${hhmm(b.open)}–${hhmm(b.close)}`}</small>` })), s.branch, v => { s.branch = v; render(); draw(); });
     group($('.dates', dlg), days(t, 14).map(n => ({ v: n.date, k: n.label, cls: n.weekend ? 'we' : '', name: neat(`${n.label}, ${n.full}`), html: `<b>${n.day}</b><small>${n.wd}</small>` })), s.date, v => { s.date = v; render(); draw(); });
     const m = mins(s.time); put($('[data-time]'), s.time); put($('[data-part]'), tr(partOfDay(m))); sun.setAttribute('aria-valuenow', m); sun.setAttribute('aria-valuetext', s.time);
     const line = when(s.date, s.time); put($('[data-when]'), line[0].toUpperCase() + line.slice(1));

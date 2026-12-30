@@ -15,12 +15,16 @@
 .sun-plates img { width: 100%; height: 100%; object-fit: cover; }
 .sun-plates::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 10px 26px rgb(23 50 44 / .34); z-index: -1; }
 .sun li { --a: calc(var(--n) * 30deg); position: absolute; left: calc(50% + (var(--R) + var(--gap)) * sin(var(--a))); top: calc(50% - (var(--R) + var(--gap)) * cos(var(--a))); }
-.sun li a { position: absolute; display: block; padding: 9px 2px; font: 400 calc(clamp(18px, 4.9vw, 22px) * var(--fit, 1))/1 var(--h); white-space: nowrap; text-decoration: none; transition: transform .4s cubic-bezier(.3, .8, .3, 1); }
+.sun li a { position: absolute; display: block; padding: 9px 2px; font: 400 calc(clamp(18px, 4.9vw, 22px) * var(--all, 1))/1 var(--h); white-space: nowrap; text-decoration: none; transition: transform .4s cubic-bezier(.3, .8, .3, 1); }
 .sun .h0 a { transform: translate(-50%, -84%); } .sun .h6 a { transform: translate(-50%, -16%); }
 .sun .h1 a { transform: translate(-6%, -70%); } .sun .h2 a { transform: translate(0, -62%); } .sun .h3 a { transform: translate(0, -50%); } .sun .h4 a { transform: translate(0, -38%); } .sun .h5 a { transform: translate(-6%, -30%); }
 .sun .h7 a { transform: translate(-94%, -30%); } .sun .h8 a { transform: translate(-100%, -38%); } .sun .h9 a { transform: translate(-100%, -50%); } .sun .h10 a { transform: translate(-100%, -62%); } .sun .h11 a { transform: translate(-94%, -70%); }
 .sun a::after { content: ''; position: absolute; left: 2px; right: 2px; bottom: 5px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s cubic-bezier(.3, .8, .3, 1); }
 .sun .on a::after { transform: none; }
+/* В других языках слова длиннее: на телефоне солнце чуть меньше, подписи по-прежнему одного кегля */
+@media (max-width: 699px) { .sun:is(:lang(ky), :lang(en), :lang(tr)) { --R: 29.6vw; } .sun:lang(ky) { --all: .9; } }
+@media (max-width: 349px) { .sun:lang(ky) { --all: .82; } .sun:lang(tr) { --all: .92; } }
+@media (min-width: 900px) and (max-width: 1023px) { .sun:is(:lang(ky), :lang(en), :lang(tr)) { --all: .87; } }
 
 /* Полоска разделов */
 .rail { position: sticky; z-index: 4; top: 0; display: flex; align-items: center; background: #EEF0E8; box-shadow: 0 1px 0 var(--line); padding-top: var(--t); }
@@ -80,12 +84,12 @@
 
 /* Узкая колонка: объём уходит под название */
 @media (max-width: 379px), (min-width: 700px) and (max-width: 899px), (min-width: 1100px) and (max-width: 1199px) { .rows li { grid-template: 'n b' auto 'w b' auto / minmax(0, 1fr) auto; gap: 0 12px; } .rows .n { grid-area: n; } .rows .w { grid-area: w; margin-top: 1px; font-size: 16px; } .rows b { grid-area: b; } }
-@media (max-width: 379px) { .sun { --gap: 6px; } .sun li a { font-size: calc(17px * var(--fit, 1)); } }
+@media (max-width: 379px) { .sun { --gap: 6px; } .sun li a { font-size: calc(17px * var(--all, 1)); } }
 @media (min-width: 700px) { .rows ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; } .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px 22px; } .dish.big { grid-column: span 2; grid-row: span 2; } .big .pic { flex: 1; } .big picture, .big .pic img { display: block; height: 100%; aspect-ratio: auto; } }
 @media (min-width: 900px) {
   .hero { grid-template-columns: minmax(300px, 5fr) 7fr; align-items: center; min-height: min(100vh, 860px); padding-top: 100px; padding-bottom: 40px; }
   .hero h1 { font-size: calc(min(178px, 13vw) * var(--fit, 1)); } .hero-go { display: flex; flex-wrap: wrap; }
-  .sun { --R: min(19vw, 31vh, 300px); --gap: 16px; height: calc(var(--R) * 2 + 120px); margin: 0; } .sun li a { font-size: calc(clamp(20px, 1.9vw, 28px) * var(--fit, 1)); }
+  .sun { --R: min(19vw, 31vh, 300px); --gap: 16px; height: calc(var(--R) * 2 + 120px); margin: 0; } .sun li a { font-size: calc(clamp(20px, 1.9vw, 28px) * var(--all, 1)); }
   .rail-sun { width: 64px; height: 66px; margin-left: calc(var(--side) - 14px); } .rail-list { gap: 2px; padding-block: 10px; } .rail-list a { min-height: 46px; padding: 0 clamp(9px, 1.15vw, 18px) 2px; }
   .part, .dish, .rows li { scroll-margin-top: 76px; } .part { scroll-margin-top: 0; }
   .look { width: min(1120px, 94vw); height: min(780px, 92vh); margin: auto; border-radius: 60px 10px 60px 10px; overflow: hidden; } .look[open] { display: grid; grid-template-columns: 1fr 1fr; }

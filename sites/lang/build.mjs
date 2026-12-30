@@ -168,7 +168,7 @@ function tidy(lang, s) {
 }
 const esc = s => s.replace(/&(?!\w+;)/g, '&amp;').replace(/\u00a0/g, '&nbsp;');
 // Диапазон «600–700», название улицы и корейская частица после скобки не рвутся на две строки
-const glue = s => s.replace(/(\d)–(?=\d)/g, '$1–&NoBreak;').replace(/(Sukhe|Сухэ)-(?=Bator|Батор)/g, '$1-&NoBreak;').replace(/(\d)-(?=\p{Ll})/gu, '$1-&NoBreak;').replace(/(?<=[가-힣])\(노래방\)/g, '&NoBreak;(노래방)').replace(/([)’”%])(?=[가-힣])/g, '$1&NoBreak;').replace(/(?<=Cad\.) (?=\d)/g, '&nbsp;').replace(/(\d)(?=[岁号])/g, '$1&NoBreak;').replace(/(\d)索姆/g, '$1&NoBreak;索&NoBreak;姆');
+const glue = s => s.replace(/(\d)–(?=\d)/g, '$1–&NoBreak;').replace(/(Sukhe|Сухэ)-(?=Bator|Батор)/g, '$1-&NoBreak;').replace(/(gluten|lactose)-(?=free)/gi, '$1-&NoBreak;').replace(/(\d)-(?=\p{Ll})/gu, '$1-&NoBreak;').replace(/(?<=[가-힣])\(노래방\)/g, '&NoBreak;(노래방)').replace(/([)’”%])(?=[가-힣])/g, '$1&NoBreak;').replace(/(?<=Cad\.) (?=\d)/g, '&nbsp;').replace(/(\d)(?=[岁号])/g, '$1&NoBreak;').replace(/(\d)索姆/g, '$1&NoBreak;索&NoBreak;姆');
 const escAttr = s => esc(s).replace(/"/g, '&quot;');
 // Числа без слов: 4,9 и 1 535 в разных странах пишут по-разному
 const DOT = new Set(['en', 'zh', 'ko']);

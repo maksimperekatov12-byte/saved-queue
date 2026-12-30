@@ -21,7 +21,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--wall); color: var(--green); font: 500 20px/1.36 var(--f); font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 84px; }
-body { margin: 0; overflow-x: clip; }
+body { margin: 0; overflow-x: clip; } main { overflow-x: clip; }   /* повёрнутая тарелка не раздвигает страницу на телефоне */
 :lang(ko) { word-break: keep-all; overflow-wrap: break-word; } :root:lang(ko) h1 { line-height: 1.06; } :root:lang(ko) :is(h2, h3) { line-height: 1.14; }
 :lang(zh) :is(h1, h2, h3, h4, .shot-name) { word-break: keep-all; overflow-wrap: break-word; }   /* переносы между словами ставит sites/lang/phrase.mjs */
 h1, h2, h3, p, dl, dd, ol, ul, figure { margin: 0; padding: 0; }
@@ -83,7 +83,7 @@ h2 { font-size: calc(clamp(38px, 10.6vw, 78px) * var(--fit, 1)); }
   .head { position: fixed; gap: 0 26px; padding: 14px var(--side); transition: color .45s, background-color .35s, box-shadow .35s; }
   .head.solid { background: rgb(238 240 232 / .96); box-shadow: 0 1px 0 var(--line); color: var(--green); }
   .brand svg { height: 23px; }
-  .sections { display: flex; gap: 0 24px; margin-left: 10px; } .sections a { padding: 12px 0; font-size: 19px; text-decoration: none; } .sections a:hover { text-decoration: underline; }
+  .sections { display: flex; gap: 0 24px; margin-left: 10px; } .sections a { padding: 12px 0; font-size: 19px; white-space: nowrap; text-decoration: none; } .sections a:hover { text-decoration: underline; }
   /* Бирка на ветках: языки и телефон читаются в любой час */
   .tag { gap: 0 14px; height: 48px; padding: 0 20px 2px 12px; background: rgb(240 241 234 / .93); border-radius: 20px 5px 20px 5px; transition: background-color .45s; }
   .dark .tag { background: rgb(30 56 50 / .9); } .head.solid .tag { background: none; padding-right: 0; }
@@ -92,5 +92,6 @@ h2 { font-size: calc(clamp(38px, 10.6vw, 78px) * var(--fit, 1)); }
   .head .head-book { display: inline-flex; min-height: 48px; padding-inline: 22px; font-size: 19px; border-radius: 20px 5px 20px 5px; box-shadow: none; }
 }
 @media (min-width: 900px) and (max-width: 1239px) { .sections { display: none; } }
+@media (min-width: 1240px) and (max-width: 1339px) { .sections:lang(ky) { gap: 0 16px; } .sections:lang(ky) a { font-size: 18px; } }
 /* телефон на боку: полоска ниже */
 @media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) { :root { --bar: calc(54px + var(--b)); } .bar { padding: 5px var(--side) calc(5px + var(--b)); } .bar a, .bar .btn { min-height: 44px; font-size: 18px; } }
