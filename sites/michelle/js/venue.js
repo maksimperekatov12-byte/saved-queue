@@ -34,7 +34,7 @@ export const venue = {
     { id: 'mushroom', kind: 'side', short: 'Грибы', name: 'Шампиньоны', price: 80, at: [4, 2], size: .62 },
     { id: 'tomato', kind: 'side', name: 'Томат', price: 65, at: [2, 2], size: .52 },
     { id: 'beans', kind: 'side', short: 'Фасоль', name: 'Фасоль в томате', price: 105, at: [5, 2], size: .56 },
-    { id: 'chuka', kind: 'side', name: 'Чукка', price: 65, at: [1, 3], size: .52 },
+    { id: 'chuka', kind: 'side', name: 'Чука', price: 65, at: [1, 3], size: .52 },
     { id: 'onion', kind: 'side', name: 'Лук', price: 45, at: [2, 3], size: .48 },
     { id: 'jalapeno', kind: 'side', name: 'Халапеньо', price: 55, at: [0, 3], size: .54 },
   ],

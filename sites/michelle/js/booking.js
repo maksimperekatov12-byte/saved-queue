@@ -69,6 +69,7 @@ export function createBooking({ now }) {
     for (const b of $$('[data-step]', dlg)) b.disabled = b.dataset.step < 0 ? n <= 1 : n >= 30;
     group($('.party', dlg), PARTY.map(p => ({ v: p.id, html: `<b>${tr(p.label)}</b>` })), s.party, v => { s.party = v; render(); });
     group($('.flavours', dlg), [...venue.cakes.list.map(c => ({ v: c, html: `<b>${tr(c)}</b>` })), { v: '', html: `<b>${tr('Посоветуйте')}</b>` }], s.cake || '', v => { s.cake = v || null; render(); });
+    note.placeholder = s.mode === 'cake' ? tr('Например, что написать на торте') : kids ? tr('Например, имениннику пять лет') : tr('Например, приедем с\u00a0коляской');
     put($('[data-kg]'), `${kilos(s.kg)}\u00a0${tr('кг')}`); put($('[data-cakesum]'), `${tr('примерно')} ${cakePrice(s)}`); for (const b of $$('[data-kgstep]', dlg)) b.disabled = b.dataset.kgstep < 0 ? s.kg <= 1 : s.kg >= 10;
     const w = $('.wishes', dlg); if (!w.childElementCount) w.innerHTML = WISHES.map(x => `<button type="button" data-v="${x.id}"><b>${tr(x.label)}</b></button>`).join(''); for (const b of w.children) b.setAttribute('aria-pressed', picked.has(b.dataset.v));
     const eat = $('[data-eat]'); eat.hidden = !(s.breakfast && s.mode === 'table'); if (!eat.hidden) put($('span', eat), s.breakfast.list.map(x => tr(x)).join(', '));

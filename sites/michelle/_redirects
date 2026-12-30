@@ -1,0 +1,8 @@
+# Адреса прежнего меню на michelle.kg: старые ссылки ведут на новую страницу
+/about/ / 302
+/about / 302
+/categories/* /menu/ 302
+/dish/* /menu/ 302
+/dishes/* /menu/ 302
+/constructor/* /#konstruktor 302
+/constructor /#konstruktor 302
