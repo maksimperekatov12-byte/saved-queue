@@ -2,6 +2,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 export const HOME = new URL('../', import.meta.url), SITE = 'https://michelle.kg/';
+// Картинка для ссылок в мессенджерах берётся со служебного адреса: он открывается всегда, и до переезда домена, и после
+const CARD = 'https://michelle-coffee.pages.dev/';
 export const read = p => readFileSync(new URL(p, HOME), 'utf8'), has = p => existsSync(new URL(p, HOME));
 
 /* ---------- буквы ---------- */
@@ -39,7 +41,7 @@ export function page({ path, title, about, og = {}, css = [], js = [], ld = [], 
 <meta property="og:title" content="${esc(og.title || title)}">
 <meta property="og:description" content="${esc(og.text || about)}">
 <meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${SITE}img/${og.image || 'og.jpg'}">
+<meta property="og:image" content="${CARD}img/${og.image || 'og.jpg'}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
