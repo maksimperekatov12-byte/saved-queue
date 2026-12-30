@@ -1,7 +1,7 @@
 // Ответы, статьи и 404: солнце-часы, снимки, ветка, «кто открыт ночью».
 import { onFrame, onResize, view, reduce, wake, clamp, smooth, tween } from './core.js';
 import { createDial, minuteAt } from './dial.js';
-import { minutes, openAt, hhmm, plural } from './hours.js';
+import { minutes, openAt, hhmm } from './hours.js';
 import { tr } from './tr.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -44,7 +44,7 @@ if (range) {
   const paint = () => { frame = 0; dial.draw({ tall: m => .56 + .2 * light(m) + .3 * near(m, at % 1440), glow: m => clamp(light(m) * .62 + near(m, at % 1440)), rim: '#C9A878' }); };
   function set(t, hand) {
     at = clamp(t, A, B); if (!hand) range.value = at; const v = Math.round(at / 10) * 10, n = D.filter(d => works(d, v)).length;
-    label.textContent = hhmm(v % 1440); range.setAttribute('aria-valuetext', hhmm(v % 1440)); count.textContent = `${tr('{n} из {all}', { n, all: D.length })} ${plural(n, tr('открыто'), tr('открыты'), tr('открыты'))}`;
+    label.textContent = hhmm(v % 1440); range.setAttribute('aria-valuetext', hhmm(v % 1440)); count.textContent = tr('Открыто {n} из {all}', { n, all: D.length });
     box.style.setProperty('--now', ((at - A) / (B - A) * 100).toFixed(2)); D.forEach(d => d.li.classList.toggle('on', works(d, v))); if (!frame) frame = requestAnimationFrame(paint); wake();
   }
   range.addEventListener('input', () => { free = false; set(+range.value, true); });

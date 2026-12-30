@@ -62,7 +62,7 @@ const main = `<section class="hero wrap">
   <nav class="sun" aria-label="Разделы меню по&nbsp;кругу">
     <canvas aria-hidden="true"></canvas>
     <div class="sun-plates" aria-hidden="true">${parts.map((p, n) => `<picture${n ? '' : ' class="on"'}><source type="image/avif" srcset="${plate(p)}.avif"><img src="${plate(p)}.webp" width="560" height="560" alt=""${n ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></picture>`).join('')}</div>
-    <ol>${parts.map((p, n) => `<li style="--n:${n}" class="h${n}"><a href="#${p.id}">${tie(p.short)}</a></li>`).join('')}</ol>
+    <ol>${parts.map((p, n) => `<li style="--n:${n}" class="h${n}"><a class="ray" href="#${p.id}">${tie(p.short)}</a></li>`).join('')}</ol>
   </nav>
 </section>
 

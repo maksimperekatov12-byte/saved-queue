@@ -5,12 +5,11 @@ export const venue = {
   kidsPhone: { label: '0999 777 758', tel: '+996999777758' },
   whatsapp: '996550444493',
   instagram: { label: '@michelle_bishkek', url: 'https://www.instagram.com/michelle_bishkek/' },
-  prices: 'Цены на декабрь 2026, уточняйте при заказе.',
 
   // open и close: минуты от полуночи, null значит круглосуточно
   branches: [
-    { id: 'tok', name: 'Токомбаева', full: 'проспект Аалы Токомбаева, 21/1', at: 'на\u00a0Токомбаева', open: null, close: null },
-    { id: 'san', name: 'Санжыра', full: 'сквер «Санжыра», проспект Чынгыза Айтматова, 299а/1', at: 'в\u00a0сквере «Санжыра»', open: 450, close: 120 },
+    { id: 'tok', name: 'Токомбаева', full: 'проспект Аалы Токомбаева, 21/1', open: null, close: null },
+    { id: 'san', name: 'Санжыра', full: 'сквер «Санжыра», проспект Чынгыза Айтматова, 299а/1', open: 450, close: 120 },
   ],
 
   // Конструктор завтрака, с 06:00 до 12:00. at: клетка на картинке img/bits (колонка, строка), size: доля радиуса тарелки

@@ -36,7 +36,7 @@ export function createBuilder() {
 
   function show(id) {
     for (const b of buttons) b.setAttribute('aria-pressed', on.has(b.dataset.bit));
-    const full = free('side') < 0, all = names().join(', '); total.textContent = som(sum()); box.classList.toggle('full', full);
+    const full = free('side') < 0, all = names().join(tr(', ')); total.textContent = som(sum()); box.classList.toggle('full', full);
     list.textContent = full ? tr('Тарелка полная: {list}', { list: all[0].toLocaleLowerCase(lang) + all.slice(1) }) : all;
     for (const b of buttons) b.disabled = full && BY[b.dataset.bit].kind === 'side' && !on.has(b.dataset.bit);
     if (id) said.textContent = `${tr(BY[id].name)}: ${on.has(id) ? tr('на тарелке') : tr('убрали')}. ${tr('Сумма')} ${som(sum())}.`;

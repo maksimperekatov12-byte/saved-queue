@@ -1,7 +1,7 @@
 // Заявка: стол, торт или детский праздник. Чистые функции: что написать администратору и сколько это примерно стоит.
 import { venue } from './venue.js';
 import { today, addDays, minutes, when, som, plural, openAt } from './hours.js';
-import { tr, T, inRussian, forStaff, neat } from './tr.js';
+import { tr, T, inRussian, forStaff, neat, lang, pack } from './tr.js';
 
 export const MODES = [{ id: 'table', label: T('Стол') }, { id: 'cake', label: T('Торт') }, { id: 'kids', label: T('Детям') }];
 export const PARTY = [{ id: 'class', label: T('Мастер-класс') }, { id: 'birthday', label: T('День рождения') }];
@@ -25,7 +25,7 @@ export function initial(ts) {
 export const canCome = (s, ts, m) => openAt(branch(s.branch), m) && (s.date !== today(ts) || m >= minutes(ts) + 10);
 
 export const cakePrice = s => som(venue.cakes.perKg * s.kg);
-export const kilos = kg => String(kg).replace('.', ',');
+export const kilos = kg => String(kg).replace('.', pack() && /en|zh|ko/.test(lang) ? '.' : ',');
 
 // С иностранной страницы уходит два одинаковых текста: на языке гостя и по-русски, для администратора
 export const message = s => forStaff ? `${letter(s)}\n\n${inRussian(() => letter(s))}` : letter(s);
@@ -45,7 +45,7 @@ function letter(s) {
     const n = s.people, who = n === 1 ? tr('Гость один.') : n === 2 ? tr('Нас двое.') : n >= 30 ? tr('Нас 30 или больше.') : tr('Нас {n}.', { n });
     out.push((n === 1 ? tr('Хочу забронировать стол {when}.', at) : tr('Хотим забронировать стол {when}.', at)) + ' ' + who);
     out.push(tr('Место: {place}.', at));
-    if (s.breakfast) out.push(tr('Завтрак из конструктора: {list}, примерно {sum}.', { list: s.breakfast.list.map(x => tr(x)).join(', '), sum: som(s.breakfast.sum) }));
+    if (s.breakfast) out.push(tr('Завтрак из конструктора: {list}, примерно {sum}.', { list: s.breakfast.list.map(x => tr(x)).join(tr(', ')), sum: som(s.breakfast.sum) }));
     out.push(...s.wishes.map(id => WISHES.find(w => w.id === id)).filter(Boolean).map(w => tr(w.text)));
     if (s.note) out.push(tr('Пожелание: {note}', { note: s.note }));
     out.push(tr('Есть ли место?'));

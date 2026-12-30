@@ -16,7 +16,7 @@ function height(list, W, size, lang) {                              // скол�
   return n;
 }
 
-const F = { olymp: { font: 'flare', upper: true }, '40x40': { font: 'jost', ls: -.024 }, soulist: { font: 'solist', ls: -.02 } };
+const F = { olymp: { font: 'flare', upper: true }, '40x40': { font: 'jost', ls: -.024 }, soulist: { font: 'solist', ls: -.02 }, michelle: { font: 'marmelad' } };
 export const FIT = {
   olymp: [
     [/^h1\.word$/, { one: 'fit', max: 1.08 }],
@@ -49,6 +49,15 @@ export const FIT = {
     [/^p\.line\.l4$/, { wrap: [8.4] }],
     [/^h2\.big\.half$/, { wrap: [6.5] }],
     [/^h2$/, { when: /^Служебный вход$/, wrap: [6.6] }],
+  ],
+  michelle: [
+    [/^h1$/, { when: /<span>/, ls: -.022, line: 'fit' }],
+    [/^h1$/, { when: /^Завтраки/, wrap: [5.1] }],
+    [/^h1$/, { when: /^Меню$/, wrap: [4.5] }],
+    [/^h1$/, { wrap: [6.1] }],
+    [/^a\.ray$/, { one: 'fit', max: 1 }],
+    [/^h2$/, { when: /^(Ещё|По&nbsp;дороге|Собрать|Всей|Проспали|Завтрак)/, wrap: [5.3] }],
+    [/^h2$/, { wrap: [7.2] }],
   ],
 };
 

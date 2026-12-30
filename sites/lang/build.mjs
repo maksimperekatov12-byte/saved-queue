@@ -14,7 +14,7 @@ const ALL = [['ky', 'KG', 'Кыргызча'], ['ru', 'RU', 'Русский'], [
 const CODE = { zh: 'zh-Hans' }, code = l => CODE[l] || l;
 const LOCALE = { ru: 'ru_RU', ky: 'ky_KG', en: 'en_GB', zh: 'zh_CN', tr: 'tr_TR', ko: 'ko_KR' };
 const PICK = { ru: 'Язык', ky: 'Тил', en: 'Language', zh: '语言', tr: 'Dil', ko: '언어' };
-const HOME = { olymp: 'https://olympkaraoke.kg/', '40x40': 'https://40x40.kg/', soulist: 'https://soulist.kg/' };
+const HOME = { olymp: 'https://olympkaraoke.kg/', '40x40': 'https://40x40.kg/', soulist: 'https://soulist.kg/', michelle: 'https://michelle.kg/' };
 const NEAR = ['https://pivnica.kg/'];                              // у соседа те же шесть языков, но только на главной
 const MENU = { ky: 'menu/ky/', en: 'menu/en/', zh: 'menu/en/', tr: 'menu/en/', ko: 'menu/en/' };
 const CYR = /[А-Яа-яЁёҢңӨөҮү]/, today = new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10);
@@ -26,7 +26,7 @@ const cjk = existsSync(HERE + 'cjk.json') ? JSON.parse(read(HERE + 'cjk.json')) 
 const words = Object.fromEntries(LANGS.map(l => [l, existsSync(`${HERE}${l}.json`) ? JSON.parse(read(`${HERE}${l}.json`)) : {}]));
 
 /* ---------- страницы сайта ---------- */
-const pagesOf = site => ['', ...readdirSync(SITES + site, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== 'menu' && !LANGS.includes(d.name) && existsSync(`${SITES}${site}/${d.name}/index.html`)).map(d => d.name + '/').sort()];
+const pagesOf = site => ['', ...readdirSync(SITES + site, { withFileTypes: true }).filter(d => d.isDirectory() && !(site === 'soulist' && d.name === 'menu') && !LANGS.includes(d.name) && existsSync(`${SITES}${site}/${d.name}/index.html`)).map(d => d.name + '/').sort()];
 const PAGES = Object.fromEntries(Object.keys(HOME).map(s => [s, pagesOf(s)]));
 
 /* ---------- разбор HTML: ничего не теряет, собранное обратно совпадает до знака ---------- */
@@ -99,6 +99,7 @@ function inner(n) {
 const SHOW = {
   olymp: { face: 'font-family:Flare;font-weight:900', tags: 'h1 h2 h3 h4 dt td legend button b', names: 'home btn title word hero__cry past seven cry deposit__big dates__nojs fin__a fin__b shard__till' },
   soulist: { face: 'font-family:"Solist Display";font-weight:900;font-style:italic', tags: 'h1 h2 h3 h4 dt th legend b', names: 'mark yours phone big word line name you num encore lead dress tick__big btn' },
+  michelle: { face: 'font-family:Marmelad;font-weight:400', tags: 'h1 h2 h3', names: 'ray shot-name bk-name bk-kilo sum fame rules price build-link plans clock' },
 };
 for (const s of Object.values(SHOW)) { s.tags = new Set(s.tags.split(' ')); s.names = new Set(s.names.split(' ')); }
 export const GLYPH = { zh: /[\u2e80-\u9fff\uff00-\uffef]/, ko: /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/ }, RANGE = { zh: 'U+2E80-9FFF,U+FF00-FFEF', ko: 'U+1100-11FF,U+3130-318F,U+AC00-D7AF' };
@@ -107,7 +108,7 @@ const shown = {};
 const note = (site, lang, s) => { if (!SHOW[site] || !GLYPH[lang]) return; const set = (shown[`${site}/${lang}`] ??= new Set()); for (const c of s) if (GLYPH[lang].test(c)) set.add(c); };
 
 /* ---------- строки в скриптах ---------- */
-const SKIP = { olymp: ['tr.js'], '40x40': ['tr.js'], soulist: ['tr.js', 'menu.js', 'posters.js'] };
+const SKIP = { olymp: ['tr.js'], '40x40': ['tr.js'], soulist: ['tr.js', 'menu.js', 'posters.js'], michelle: ['tr.js'] };
 const TABLES = /^\s*(?:export )?const (WD|ACC|NOM|GEN|MON|TOGETHER) = .*$/gm;       // русские падежи: у других языков свои таблицы в night.json
 const OWN = new Set(['{n} сом', 'в', 'во']);
 function literals(js, file) {
@@ -129,17 +130,25 @@ function literals(js, file) {
       if (src[k] === '$' && src[k + 1] === '{') { let depth = 1, a = k + 2, b = a; while (depth) { const ch = src[b]; if (ch === "'" || ch === '"') { let q = b + 1; while (src[q] !== ch) q += src[q] === '\\' ? 2 : 1; b = q + 1; continue; } if (ch === '`') { b = skip(b); continue; } if (ch === '{') depth++; if (ch === '}') depth--; b++; } out.push(...literals(src.slice(a, b - 1), file)); k = b; continue; }
       text += src[k++];
     }
-    if (CYR.test(text) && /from '\.\/tr\.js'/.test(js) && !file.endsWith('night.js')) throw Error(`${file}: русский текст в шаблоне мимо tr(): ${text.match(/[^<>]*[А-Яа-яЁё][^<>]*/)[0].trim().slice(0, 80)}`);
+    if (CYR.test(text) && /from '\.\/tr\.js'/.test(js) && !/(night|hours)\.js$/.test(file)) throw Error(`${file}: русский текст в шаблоне мимо tr(): ${text.match(/[^<>]*[А-Яа-яЁё][^<>]*/)[0].trim().slice(0, 80)}`);
     return k + 1;
   }
   function skip(at) { let k = at + 1; while (src[k] !== '`') { if (src[k] === '\\') { k += 2; continue; } if (src[k] === '$' && src[k + 1] === '{') { let depth = 1; k += 2; while (depth) { const ch = src[k]; if (ch === '`') { k = skip(k); continue; } if (ch === "'" || ch === '"') { let q = k + 1; while (src[q] !== ch) q += src[q] === '\\' ? 2 : 1; k = q + 1; continue; } if (ch === '{') depth++; if (ch === '}') depth--; k++; } continue; } k++; } return k + 1; }
   return out.filter(s => !OWN.has(s));
 }
+// У Michelle свои скрипты и на внутренних страницах: каждая получает слова только тех файлов, которые загружает
+const spokenBy = (site, entry) => { const seen = new Set(), out = []; const go = f => { if (seen.has(f)) return; seen.add(f); const js = read(`${SITES}${site}/js/${f}`); if (!SKIP[site].includes(f)) out.push(...literals(js, `${site}/js/${f}`)); for (const m of js.matchAll(/(?:from|import)\s*\(?\s*'\.\/([\w-]+\.js)'/g)) go(m[1]); }; go(entry + '.js'); return [...new Set(out)]; };
 const spoken = site => [...new Set(readdirSync(`${SITES}${site}/js`).filter(f => f.endsWith('.js') && !SKIP[site].includes(f)).sort().flatMap(f => literals(read(`${SITES}${site}/js/${f}`), `${site}/js/${f}`)))];
+
+// Вес, объём и цена без других слов: «510 г», «200/400 мл», «400 мл/чайник», «390 сом». Их в словарь не пишем
+const UNIT = { ky: { г: ' г', мл: ' мл', л: ' л', см: ' см', чайник: 'чайнек' }, en: { г: ' g', мл: ' ml', л: ' L', см: ' cm', чайник: 'teapot' }, zh: { г: '克', мл: '毫升', л: '升', см: '厘米', чайник: '一壶' }, tr: { г: ' g', мл: ' ml', л: ' L', см: ' cm', чайник: 'demlik' }, ko: { г: 'g', мл: 'ml', л: 'L', см: 'cm', чайник: '주전자' } };
+const MEASURE = /^\d[\d ]*(?: ?(?:г|мл|л|см|сом))?(?:\/(?:чайник|\d[\d ]*(?: ?(?:г|мл|л|см|сом))?))*$/;
+const measure = (lang, key) => !MEASURE.test(key) ? undefined : key.replace(/(\d[\d ]*?)(?: ?(г|мл|л|см|сом))?(?=\/|$)/g, (_, n, u) => { const x = n.trim().replace(/ (?=\d{3})/g, night[lang].sep.replace('\u00a0', ' ')); return u === 'сом' ? night[lang].som.replace('{n}', x) : x + (u ? UNIT[lang][u] : ''); }).replace('чайник', UNIT[lang].чайник);
 
 /* ---------- перевод ---------- */
 const units = new Map(), missing = new Map();
 function translate(site, lang, key, where) {
+  if (MEASURE.test(key) && LANGS.every(l => words[l][key] === undefined)) return lang === 'ru' ? key : tidy(lang, measure(lang, key));
   if (!units.has(key)) units.set(key, { site: new Set(), where: new Set() });
   units.get(key).site.add(site); units.get(key).where.add(where);
   if (lang === 'ru') return key;
@@ -245,7 +254,8 @@ function render(site, lang, page, html) {
     if (lang === 'ru') return show(n);
     const code = body.replace(/^\s*\/\/.*\n/gm, '').replace(/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.{1,2}\/[^'"]+)\2/g, (_, a, q, u) => `${a}${q}${(m => m.startsWith('.') ? m : './' + m)(move(site, lang, here, u))}${q}`);
     // словарь для скриптов кладём перед первым модулем, который ими говорит
-    const talk = /type="module"/.test(n.open) && /src="[^"]*js\/app\.js"/.test(n.open) ? `<script>WORDS=${JSON.stringify({ lang, night: night[lang], s: { ', ': night[lang].comma, '«{name}»': night[lang].quote, ...Object.fromEntries(spoken(site).map(k => [k, translate(site, lang, k, `${site}/js`).replace(/([)’”%])(?=[가-힣])/g, '$1\u2060')])) } }).replace(/</g, '\\u003c')}</script>\n` : '';
+    const entry = /type="module"/.test(n.open) && n.open.match(/src="[^"]*js\/([\w-]+)\.js"/)?.[1], heard = site === 'michelle' ? entry && spokenBy(site, entry) : entry === 'app' && spoken(site);
+    const talk = heard ? `<script>WORDS=${JSON.stringify({ lang, night: night[lang], s: { ', ': night[lang].comma, '«{name}»': night[lang].quote, ...Object.fromEntries(heard.map(k => [k, translate(site, lang, k, `${site}/js`).replace(/([)’”%])(?=[가-힣])/g, '$1\u2060')])) } }).replace(/</g, '\\u003c')}</script>\n` : '';
     return talk + me + code + n.close;
   };
   // Данные для поисковиков: переводим слова, адреса страниц ведём на свой язык. Само заведение (@id и url) одно на все языки
@@ -321,7 +331,7 @@ else if (listing) console.log(JSON.stringify([...units].map(([ru, u]) => ({ ru, 
 else {
   console.log(`Записано страниц: ${count}. Строк для перевода: ${units.size}.`);
   for (const [lang, list] of missing) console.log(`${lang}: без перевода ${list.size}, например: ${[...list.keys()].slice(0, 3).map(s => `«${s.slice(0, 60)}»`).join(', ')}`);
-  for (const l of LANGS) { const extra = Object.keys(words[l]).filter(k => !units.has(k.replace(/^(olymp|40x40|soulist):/, ''))); if (extra.length) console.log(`${l}: лишние строки в словаре ${extra.length}, например: ${extra.slice(0, 3).map(s => `«${s.slice(0, 60)}»`).join(', ')}`); }
+  for (const l of LANGS) { const extra = Object.keys(words[l]).filter(k => !units.has(k.replace(/^(olymp|40x40|soulist|michelle):/, ''))); if (extra.length) console.log(`${l}: лишние строки в словаре ${extra.length}, например: ${extra.slice(0, 3).map(s => `«${s.slice(0, 60)}»`).join(', ')}`); }
   for (const [k, set] of Object.entries(shown)) { const [site, lang] = k.split('/'), have = new Set(cjk[site]?.[lang]?.chars ?? ''), no = [...set].filter(c => !have.has(c)); if (no.length) console.log(`${lang}: в шрифте заголовков ${site} нет ${no.length} знаков (${no.slice(0, 12).join('')}…), запустите node sites/lang/cjk.mjs и соберите ещё раз`); }
   if (missing.size) process.exitCode = 1;
 }
