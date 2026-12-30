@@ -36,6 +36,7 @@ html:not(.js) .clock canvas { background: image-set(url(../img/ring.avif) type('
 .price { display: grid; gap: 30px; margin-top: clamp(84px, 11vw, 160px); } .price p { margin-top: 12px; max-width: 28em; } .price .btn { margin-top: 24px; } .price dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 13px 0 14px; border-bottom: 1px solid var(--line); } .price dt { font-size: 21px; line-height: 1.2; } .price dd { font: 400 26px/1 var(--h); white-space: nowrap; }
 
 /* ---------- ночь ---------- */
+:root:has(.night) { background-color: #113127; }
 .night { --line: rgb(248 245 234 / .24); --lamp: #FFC77E; color: var(--cream); }
 .night::before { background-color: #113127; background-blend-mode: multiply; } .night::after { opacity: .55; } .night .foot { background: #0B211B; }
 .night .head { color: var(--cream); } .night .tag { background: none; } .night .bar { color: var(--green); }

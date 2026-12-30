@@ -19,14 +19,14 @@ const pic = (i, big) => {
   const base = `../img/menu/${i.id}`, img = `<img src="${base}.webp" width="560" height="560" alt="${esc(i.name)}"${big ? '' : ' loading="lazy"'} decoding="async">`;
   return `<a class="pic" href="${base}-l.avif"><picture>${big ? `<source type="image/avif" srcset="${base}.avif 560w, ${base}-l.avif 800w" sizes="(min-width: 900px) 44vw, 92vw">` : `<source type="image/avif" srcset="${base}.avif">`}${img}</picture></a>`;
 };
-const card = (i, big) => `<li class="dish${big ? ' big' : ''}" id="d${i.id}">${pic(i, big)}<h4>${tie(i.name)}</h4>${i.what ? `<p>${tie(i.what)}</p>` : ''}<div class="cost"><b>${prices(i.price)}</b>${i.size ? `<span>${tie(i.size)}</span>` : ''}</div></li>`;
+const card = (i, big, up) => `<li class="dish${big ? ' big' : ''}" id="d${i.id}">${pic(i, big)}<h4${up ? ' aria-level="3"' : ''}>${tie(i.name)}</h4>${i.what ? `<p>${tie(i.what)}</p>` : ''}<div class="cost"><b>${prices(i.price)}</b>${i.size ? `<span>${tie(i.size)}</span>` : ''}</div></li>`;
 const row = i => `<li${/^\d/.test(i.id) ? ` id="d${i.id}"` : ''}><span class="n">${tie(i.name)}</span>${i.size ? `<span class="w">${tie(i.size)}</span>` : ''}<b>${prices(i.price)}</b></li>`;
 const PHOTO = { kofe: 'coffee', chay: 'chay', napitki: 'napitki', garnir: 'garnir' };
 
 const block = (s, first) => {
   const head = s.name ? `<div class="sub-head"><h3>${tie(s.name)}</h3>${s.note ? `<p>${tie(s.note)}</p>` : ''}</div>` : '';
   if (s.list) { const photo = s.photo === 'garnir' ? oval(PHOTO.garnir) : ''; return `${head}<div class="rows${photo ? ' with' : ''}"><ul>${s.items.map(row).join('')}</ul>${photo}</div>`; }
-  return `${head}<ul class="grid">${s.items.map((i, n) => card(i, first && n === 0)).join('\n')}</ul>`;
+  return `${head}<ul class="grid">${s.items.map((i, n) => card(i, first && n === 0, !s.name)).join('\n')}</ul>`;
 };
 const puzzle = p => `<div class="puzzle"><h3>${tie(p.name)}</h3><p>Выберите основу и&nbsp;добавьте, что любите. На&nbsp;воде ${som(p.price[0])}&nbsp;сом, на&nbsp;любой другой основе ${som(p.price[1])}. Стакан ${tie(p.size)}.</p><dl><div><dt>Основа</dt><dd>${tie(p.base)}</dd></div><div><dt>Добавить</dt><dd>${tie(p.add)}</dd></div></dl></div>`;
 const section = p => {

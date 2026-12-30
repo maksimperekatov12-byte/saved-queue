@@ -13,7 +13,7 @@ export const tie = s => glue(esc(s));
 export const prose = html => html.split(/(<[^>]+>)/).map((s, i) => i % 2 ? s : glue(s)).join('');
 export const som = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '&nbsp;');
 
-export const oval = (name, w = 900, h = 1196, alt = '') => `<div class="oval"><picture><source type="image/avif" srcset="../img/${name}.avif"><img src="../img/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></picture></div>`;
+export const oval = (name, w = 900, h = 1196, alt = '') => `<div class="oval"><picture><source type="image/avif" srcset="../img/${name}.avif"><img src="../img/${name.replace(/-l$/, '')}.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></picture></div>`;
 
 /* ---------- страница ---------- */
 const word = read('index.html').match(/<symbol id="word".*?<\/symbol>/s)[0];
