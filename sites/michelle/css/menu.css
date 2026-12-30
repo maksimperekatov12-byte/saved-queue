@@ -49,7 +49,7 @@
 .big .pic img { aspect-ratio: 8 / 9; object-position: 50% 56%; }
 /* Своего снимка нет: название на листе */
 .leaf { position: relative; display: grid; align-content: end; aspect-ratio: 1; padding: 14px 10px 15px 14px; color: var(--cream); background: var(--green); border-radius: 36% 6px 36% 6px; overflow: hidden; } .leaf svg { position: absolute; inset: 0; width: 100%; height: 100%; } .leaf path { fill: none; stroke: #fff; stroke-opacity: .17; stroke-width: 2; vector-effect: non-scaling-stroke; } .leaf h4 { position: relative; margin: 0; font-size: clamp(16px, 5vw, 22px); }
-.dish h4 { margin: 12px 0 0; font: 400 clamp(18px, 5.4vw, 21px)/1.12 var(--h); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 9 4 4; letter-spacing: -.006em; text-wrap: balance; } .big h4 { font-size: 28px; }
+.dish h4 { margin: 12px 0 0; font: 400 clamp(18px, 5.4vw, 21px)/1.12 var(--h); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 12 5 5; letter-spacing: -.006em; text-wrap: balance; } .big h4 { font-size: 28px; }
 .dish p { margin-top: 5px; font-size: 17px; line-height: 1.28; color: #2F5349; overflow-wrap: break-word; text-wrap: pretty; } .big p { font-size: 19px; }
 .cost { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 17px; } .cost b { font: 700 21px/1 var(--f); } .cost span { color: #2F5349; } .big .cost b { font-size: 25px; }
 .cost i, .rows i { font-style: normal; font-weight: 500; opacity: .55; margin: 0 5px; }
@@ -78,11 +78,13 @@
 .look-go { position: fixed; left: 0; right: 0; bottom: calc(20px + var(--b)); display: flex; justify-content: space-between; padding: 0 14px; pointer-events: none; } .look-go button { pointer-events: auto; }
 ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
 
-@media (max-width: 379px) { .rows li { gap: 0 9px; } .rows .w { font-size: 16px; } .sun { --gap: 6px; } .sun li a { font-size: calc(17px * var(--fit, 1)); } }
+/* Узкая колонка: объём уходит под название */
+@media (max-width: 379px), (min-width: 700px) and (max-width: 899px), (min-width: 1100px) and (max-width: 1199px) { .rows li { grid-template: 'n b' auto 'w b' auto / minmax(0, 1fr) auto; gap: 0 12px; } .rows .n { grid-area: n; } .rows .w { grid-area: w; margin-top: 1px; font-size: 16px; } .rows b { grid-area: b; } }
+@media (max-width: 379px) { .sun { --gap: 6px; } .sun li a { font-size: calc(17px * var(--fit, 1)); } }
 @media (min-width: 700px) { .rows ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; } .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px 22px; } .dish.big { grid-column: span 2; grid-row: span 2; } .big .pic { flex: 1; } .big picture, .big .pic img { display: block; height: 100%; aspect-ratio: auto; } }
 @media (min-width: 900px) {
   .hero { grid-template-columns: minmax(300px, 5fr) 7fr; align-items: center; min-height: min(100vh, 860px); padding-top: 100px; padding-bottom: 40px; }
-  .hero-go { display: flex; flex-wrap: wrap; }
+  .hero h1 { font-size: calc(min(178px, 13vw) * var(--fit, 1)); } .hero-go { display: flex; flex-wrap: wrap; }
   .sun { --R: min(19vw, 31vh, 300px); --gap: 16px; height: calc(var(--R) * 2 + 120px); margin: 0; } .sun li a { font-size: calc(clamp(20px, 1.9vw, 28px) * var(--fit, 1)); }
   .rail-sun { width: 64px; height: 66px; margin-left: calc(var(--side) - 14px); } .rail-list { gap: 2px; padding-block: 10px; } .rail-list a { min-height: 46px; padding: 0 clamp(9px, 1.15vw, 18px) 2px; }
   .part, .dish, .rows li { scroll-margin-top: 76px; } .part { scroll-margin-top: 0; }
@@ -92,7 +94,7 @@
 }
 @media (min-width: 1100px) {
   .part-in { display: grid; grid-template-columns: minmax(280px, 1fr) 3fr; gap: 0 clamp(40px, 4.4vw, 84px); } .part-head { position: sticky; top: 104px; align-self: start; } .part-body { margin-top: 8px; } .part-body > .sub-head:first-child { border-top: 0; padding-top: 0; }
-  .part h2 { font-size: calc(clamp(46px, 4.1vw, 68px) * var(--fit, 1)); } .part-head .oval { margin: 34px 0 0 6px; width: min(100%, 320px); }
+  .part h2 { font-size: calc(clamp(46px, 4.1vw, 68px) * var(--fit1, 1)); } .part-head .oval { margin: 34px 0 0 6px; width: min(100%, 320px); }
   .rows.with { display: grid; grid-template-columns: 1fr minmax(220px, 300px); gap: 0 48px; align-items: center; } .rows.with ul { grid-template-columns: 1fr; } .rows .oval { margin: 0; width: 100%; }
 }
 @media (min-width: 1700px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

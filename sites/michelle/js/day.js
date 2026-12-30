@@ -19,8 +19,15 @@ export function createDay({ bits }) {
 
   /* ---------- размеры: меряем один раз, в кадре только считаем ---------- */
   let H = 1, top = 0, end = 0, pageEnd = 1, place = [], solids = [], small = '';
+  // длинная строка на невысоком телефоне: солнце отступает от текста
+  const low = el => el.offsetTop + el.offsetHeight, set = (k, v) => v > 0 ? stage.style.setProperty(k, `${v.toFixed(1)}px`) : stage.style.removeProperty(k);
+  const give = () => {
+    for (const k of ['--low', '--less', '--down']) set(k, 0); if (view.w > 899 || view.w > view.h) return;
+    const [a, b] = spots, r = a.offsetWidth / 2, q = b.offsetWidth / 2, need = Math.max(...scenes.slice(0, -1).map(low)) + 6 - (a.offsetTop + r - r * 2.05);
+    set('--low', Math.min(24, need)); set('--less', (need - 24) / 3.05); set('--down', low($('.build-text')) + 6 - (b.offsetTop + q - q * 1.66));
+  };
   onResize(() => {
-    const y = scrollY, s = stage.getBoundingClientRect(), f = film.getBoundingClientRect(); H = stage.offsetHeight; top = f.top + y; end = f.bottom + y - H; pageEnd = root.scrollHeight - view.h;
+    give(); const y = scrollY, s = stage.getBoundingClientRect(), f = film.getBoundingClientRect(); H = stage.offsetHeight; top = f.top + y; end = f.bottom + y - H; pageEnd = root.scrollHeight - view.h;
     place = spots.map(el => { const r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, r: r.width / 2 }; });
     solids = $$('[data-solid]').map(el => { const r = el.getBoundingClientRect(); return [r.top + y, r.bottom + y]; });
     small = place[0].r * view.dpr < 300 ? '-s' : '';
