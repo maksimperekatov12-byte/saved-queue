@@ -87,3 +87,5 @@ ${after}</body>
   writeFileSync(new URL(path + 'index.html', HOME), html);
   return html;
 }
+// Жилки листа: на карточках соседей и на блюде без своего снимка
+export const veins = '<svg class="veins" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300C120 230 250 130 400 0M96 240C100 190 110 130 92 70M170 185C180 130 196 80 184 24M250 122C262 86 272 56 268 10M96 240C150 238 210 250 262 276M170 185C230 186 290 200 346 232M250 122C300 124 344 136 384 160"/></svg>';

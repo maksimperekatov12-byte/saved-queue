@@ -2,7 +2,7 @@
 // Цены блюд берутся из art/menu.txt, остальное правится здесь. Папка art на сайт не попадает.
 import { writeFileSync } from 'node:fs';
 import { cost, dish, month, range } from './data.mjs';
-import { HOME, SITE, crumbs, esc, oval, page, prose, som, tie } from './shell.mjs';
+import { HOME, SITE, crumbs, esc, oval, page, prose, som, tie, veins } from './shell.mjs';
 
 const GIS = { tok: 'https://2gis.kg/bishkek/firm/70000001047006378', piv: 'https://2gis.kg/bishkek/firm/70000001094517734', olymp: 'https://2gis.kg/bishkek/firm/70000001105642654', k40: 'https://2gis.kg/bishkek/firm/70000001020156270', soul: 'https://2gis.kg/bishkek/firm/70000001059993351' };
 const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`, tel = (n, l) => `<a class="nb" href="tel:${n}">${l}</a>`;
@@ -86,11 +86,11 @@ ${G.map(g => group(...g)).join('\n')}
   const about = `Где позавтракать в Бишкеке рано утром, днём и в пять утра после караоке. Завтраки Michelle по часам, с фото и ценами: ${range('zavtraki').replace(/&nbsp;/g, ' ')} сом.`;
   page({ path, css: ['story'], js: ['story'], cls: 'morning', about, title: 'Завтраки в Бишкеке: где поесть рано утром, днём и в пять утра', og: { title: 'Завтраки в Бишкеке по часам' },
     ld: [crumbs('Завтраки в Бишкеке', path), article(path, 'Завтраки в Бишкеке', about, 'og.jpg')],
-    main: `<section class="hello three wrap"><div><h1>Завтраки в&nbsp;Бишкеке</h1><p class="lead">${prose('Утро у всех начинается в разное время: у кого-то в пять после караоке, у кого-то в два часа дня. Мы разложили свои завтраки по часам: что взять, сколько стоит и куда ехать.')}</p><p class="fine">${prose(`Цены на ${month}, в сомах.`)}</p></div><div class="ovals" aria-hidden="true">${oval('menu/22-l', 800, 1200)}${oval('menu/9-l', 800, 1200)}${oval('menu/1-l', 800, 1200)}</div></section>
+    main: `<section class="hello three wrap"><div><h1>Завтраки в&nbsp;Бишкеке</h1><p class="lead">${prose('Утро у всех начинается в разное время: у кого-то в пять после караоке, у кого-то в два часа дня. Мы разложили свои завтраки по часам: что взять, сколько стоит и куда ехать.')}</p><p class="fine">${prose(`Цены на ${month}, в сомах.`)}</p></div><div class="ovals" aria-hidden="true">${oval('menu/23-l', 800, 1200)}${oval('menu/9-l', 800, 1200)}${oval('menu/1-l', 800, 1200)}</div></section>
 <div class="hours">
 ${H.map(([time, m, name, text, shots, more], i) => `<section class="hour wrap${i % 2 ? ' flip' : ''}"><div class="hour-side"><div class="clock" data-m="${m}"><canvas aria-hidden="true"></canvas><p><b>${time}</b></p></div></div><div class="hour-text"><h2>${name}</h2>${text.map(p => `<p>${prose(p)}</p>`).join('')}${more}</div>${shots ? `<div class="shots n${shots.length}">${shots.map(s => shot(...s)).join('')}</div>` : plate}</section>`).join('\n')}
 </div>
-<section class="price wrap"><div><h2>Сколько стоит завтрак</h2><p>${prose(`Завтрак с кофе на одного: от ${som(+dish(4).price[0] + +dish(125).price[0])} сом. Столько стоят блины со сметаной и капучино.`)}</p><a class="btn line" href="../menu/#zavtraki">Все ${all}&nbsp;завтрака с&nbsp;фото</a></div>
+<section class="price wrap"><div><h2>Сколько стоит завтрак</h2><p>${prose(`Завтрак с кофе на одного: от ${som(+dish(4).price[0] + +dish(125).price[0])} сом. Столько стоят блины со сметаной и капучино.`)}</p><a class="btn line" href="../menu/#zavtraki">Все ${all}&nbsp;завтрака</a></div>
 <dl>${[['Каши', 'Каши'], ['Блины', 'Блины'], ['Яйца и омлеты', 'Яичницы и омлеты'], ['Сладкие', 'Сырники, вафли, творожный боул'], ['Кето и лёгкие', 'Кето и лёгкие'], ['Сытные', 'Английский, турецкий и другие сытные']].map(([k, n]) => `<div><dt>${tie(n)}</dt><dd>${range('zavtraki', k)}</dd></div>`).join('')}<div><dt>${tie('Яйца в конструкторе')}</dt><dd>95</dd></div><div><dt>Капучино</dt><dd>${dish(125).price.map(som).join(' / ')}</dd></div></dl></section>
 ${asks('Коротко', [
       ['Где позавтракать в Бишкеке рано утром?', 'В Michelle на проспекте Аалы Токомбаева, 21/1: кофейня открыта круглосуточно. Вторая Michelle, в сквере «Санжыра» на проспекте Чынгыза Айтматова, 299а/1, открывается в 07:30.'],
@@ -149,7 +149,6 @@ ${asks('Коротко', [
     { id: 'soulist', tag: 'Нарядиться', name: 'Soulist', what: 'BarOrPub', text: 'Караоке-бар (Солист): шестнадцать кабинок, не похожих друг на друга, на компанию от четырёх до тридцати. Есть дресс-код. Десерты Michelle там уже в меню. Девушкам с 21 года, мужчинам с 23.', where: 'ул. Жусупа Абдрахманова, 487', hours: '18:00–06:00', rate: '4,9', url: 'https://soulist.kg/', site: 'Сайт Soulist', gis: GIS.soul, tel: '+996990998998' },
     { id: 'michelle', tag: 'Начать и закончить', name: 'Michelle', what: 'CafeOrCoffeeShop', text: 'Наша кофейня (Мишель), лучшая в городе по премии 2ГИС 2026 года. До вечера встречаемся за чаем и десертом, под утро за яичницей. На Токомбаева открыто круглые сутки, в сквере «Санжыра» с 07:30 до 02:00.', where: 'проспект Аалы Токомбаева, 21/1', hours: 'круглосуточно', rate: '4,9', url: SITE, own: true, gis: GIS.tok, tel: '+996999999924' },
   ];
-  const veins = '<svg class="veins" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300C120 230 250 130 400 0M96 240C100 190 110 130 92 70M170 185C180 130 196 80 184 24M250 122C262 86 272 56 268 10M96 240C150 238 210 250 262 276M170 185C230 186 290 200 346 232M250 122C300 124 344 136 384 160"/></svg>';
   const card = (v, i) => `<li class="twig ${i % 2 ? 'right' : 'left'} ${v.id}"><i class="stalk" aria-hidden="true"></i><article class="sheet">${veins}<p class="for">${tie(v.tag)}</p><h2>${tie(v.name)}</h2><p>${prose(v.text)}</p><p class="at">${tie(v.where)}<br>${v.hours}, ${v.rate}&nbsp;в&nbsp;2ГИС</p><p class="go">${v.own ? `<a href="../#stol">Забронировать стол</a> <a href="../menu/">Меню</a>` : `${out(v.url, v.site)} ${out(v.gis, '2ГИС')}`}</p></article></li>`;
   const about = 'Куда пойти до и после кофейни Michelle в Бишкеке: гастропаб «Пивница», караоке 40×40, «Олимп» и Soulist. Чем они отличаются, часы, адреса, оценки в 2ГИС и три готовых плана на вечер.';
   const PLAN = [

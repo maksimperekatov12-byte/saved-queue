@@ -47,15 +47,17 @@
 .pic { display: block; border-radius: var(--cut); overflow: hidden; background: #D5DACF; transform: translateZ(0); cursor: zoom-in; transition: border-radius .45s cubic-bezier(.3, .8, .3, 1); }
 .pic img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
 .big .pic img { aspect-ratio: 8 / 9; object-position: 50% 56%; }
+/* Своего снимка нет: название на листе */
+.leaf { position: relative; display: grid; align-content: end; aspect-ratio: 1; padding: 14px 10px 15px 14px; color: var(--cream); background: var(--green); border-radius: 36% 6px 36% 6px; overflow: hidden; } .leaf svg { position: absolute; inset: 0; width: 100%; height: 100%; } .leaf path { fill: none; stroke: #fff; stroke-opacity: .17; stroke-width: 2; vector-effect: non-scaling-stroke; } .leaf h4 { position: relative; margin: 0; font-size: clamp(16px, 5vw, 22px); }
 .dish h4 { margin: 12px 0 0; font: 400 clamp(18px, 5.4vw, 21px)/1.12 var(--h); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 9 4 4; letter-spacing: -.006em; text-wrap: balance; } .big h4 { font-size: 28px; }
 .dish p { margin-top: 5px; font-size: 17px; line-height: 1.28; color: #2F5349; overflow-wrap: break-word; text-wrap: pretty; } .big p { font-size: 19px; }
 .cost { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 17px; } .cost b { font: 700 21px/1 var(--f); } .cost span { color: #2F5349; } .big .cost b { font-size: 25px; }
 .cost i, .rows i { font-style: normal; font-weight: 500; opacity: .55; margin: 0 5px; }
 @media (hover: hover) { .pic:hover { border-radius: 6px 26px 6px 26px; } .pic:hover img { transform: scale(1.05); } }
-.dish.here .pic { animation: here 2.6s ease-out .4s; } @keyframes here { 0%, 60% { box-shadow: 0 0 0 4px var(--wall), 0 0 0 7px var(--berry); } 100% { box-shadow: 0 0 0 4px transparent, 0 0 0 7px transparent; } }
+.dish.here :is(.pic, .leaf) { animation: here 2.6s ease-out .4s; } @keyframes here { 0%, 60% { box-shadow: 0 0 0 4px var(--wall), 0 0 0 7px var(--berry); } 100% { box-shadow: 0 0 0 4px transparent, 0 0 0 7px transparent; } }
 /* Карточки поднимаются, когда до них доходят */
-.js .dish:not(.seen) .pic, .js .dish:not(.seen) h4, .js .dish:not(.seen) p, .js .dish:not(.seen) .cost { opacity: 0; } .js .dish:not(.seen) .pic { transform: translateY(34px); }
-.seen .pic { transition: opacity .6s var(--d, 0s), transform .9s var(--d, 0s) cubic-bezier(.2, .8, .2, 1), border-radius .45s cubic-bezier(.3, .8, .3, 1); } .seen h4, .seen p, .seen .cost { transition: opacity .7s calc(var(--d, 0s) + .12s); }
+.js .dish:not(.seen) :is(.pic, .leaf), .js .dish:not(.seen) h4, .js .dish:not(.seen) p, .js .dish:not(.seen) .cost { opacity: 0; } .js .dish:not(.seen) :is(.pic, .leaf) { transform: translateY(34px); }
+.seen :is(.pic, .leaf) { transition: opacity .6s var(--d, 0s), transform .9s var(--d, 0s) cubic-bezier(.2, .8, .2, 1), border-radius .45s cubic-bezier(.3, .8, .3, 1); } .seen h4, .seen p, .seen .cost { transition: opacity .7s calc(var(--d, 0s) + .12s); }
 @media (prefers-reduced-motion: reduce) { .js .dish:not(.seen) > * { opacity: 1 !important; transform: none !important; } .js .dish > *, .pic img, .js .dish .pic { transition: none !important; } }
 
 /* Строки без фото: гарниры, кофе, чай, напитки */

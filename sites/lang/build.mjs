@@ -142,7 +142,7 @@ const spokenBy = (site, entry) => { const seen = new Set(), out = []; const go =
 const spoken = site => [...new Set(readdirSync(`${SITES}${site}/js`).filter(f => f.endsWith('.js') && !SKIP[site].includes(f)).sort().flatMap(f => literals(read(`${SITES}${site}/js/${f}`), `${site}/js/${f}`)))];
 
 // Вес, объём и цена без других слов: «510 г», «200/400 мл», «400 мл/чайник», «390 сом». Их в словарь не пишем
-const UNIT = { ky: { г: ' г', мл: ' мл', л: ' л', см: ' см', чайник: 'чайнек' }, en: { г: ' g', мл: ' ml', л: ' L', см: ' cm', чайник: 'teapot' }, zh: { г: '克', мл: '毫升', л: '升', см: '厘米', чайник: '一壶' }, tr: { г: ' g', мл: ' ml', л: ' L', см: ' cm', чайник: 'demlik' }, ko: { г: 'g', мл: 'ml', л: 'L', см: 'cm', чайник: '주전자' } };
+const UNIT = { ky: { г: ' г', мл: ' мл', л: ' л', см: ' см', чайник: 'чайнек' }, en: { г: ' g', мл: ' ml', л: ' L', см: ' cm', чайник: 'teapot' }, zh: { г: '克', мл: '毫升', л: '升', см: '厘米', чайник: '一壶' }, tr: { г: ' g', мл: ' ml', л: ' L', см: ' cm', чайник: 'demlik' }, ko: { г: 'g', мл: 'ml', л: 'L', см: 'cm', чайник: '티포트' } };
 const MEASURE = /^\d[\d ]*(?: ?(?:г|мл|л|см|сом))?(?:\/(?:чайник|\d[\d ]*(?: ?(?:г|мл|л|см|сом))?))*$/;
 const measure = (lang, key) => !MEASURE.test(key) ? undefined : key.replace(/(\d[\d ]*?)(?: ?(г|мл|л|см|сом))?(?=\/|$)/g, (_, n, u) => { const x = n.trim().replace(/ (?=\d{3})/g, night[lang].sep.replace('\u00a0', ' ')); return u === 'сом' ? night[lang].som.replace('{n}', x) : x + (u ? UNIT[lang][u] : ''); }).replace('чайник', UNIT[lang].чайник);
 

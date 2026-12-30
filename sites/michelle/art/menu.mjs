@@ -2,7 +2,7 @@
 //   node sites/michelle/art/menu.mjs --check   сверить цены с электронным меню кофейни (только читает)
 // Папка art на сайт не попадает. Снимки лежат в img/menu: <номер>.avif и .webp для карточки, <номер>-l.avif во весь рост.
 import { all, month, parts } from './data.mjs';
-import { SITE, crumbs, esc, has, oval, page, som, tie } from './shell.mjs';
+import { SITE, crumbs, esc, has, oval, page, som, tie, veins } from './shell.mjs';
 
 /* ---------- сверка с меню кофейни ---------- */
 if (process.argv.includes('--check')) {
@@ -19,7 +19,7 @@ const pic = (i, big) => {
   const base = `../img/menu/${i.id}`, img = `<img src="${base}.webp" width="560" height="560" alt="${esc(i.name)}"${big ? '' : ' loading="lazy"'} decoding="async">`;
   return `<a class="pic" href="${base}-l.avif"><picture>${big ? `<source type="image/avif" srcset="${base}.avif 560w, ${base}-l.avif 800w" sizes="(min-width: 900px) 44vw, 92vw">` : `<source type="image/avif" srcset="${base}.avif">`}${img}</picture></a>`;
 };
-const card = (i, big, up) => `<li class="dish${big ? ' big' : ''}" id="d${i.id}">${pic(i, big)}<h4${up ? ' aria-level="3"' : ''}>${tie(i.name)}</h4>${i.what ? `<p>${tie(i.what)}</p>` : ''}<div class="cost"><b>${prices(i.price)}</b>${i.size ? `<span>${tie(i.size)}</span>` : ''}</div></li>`;
+const card = (i, big, up) => `<li class="dish${big ? ' big' : ''}" id="d${i.id}">${i.bare ? `<div class="leaf">${veins}` : pic(i, big)}<h4${up ? ' aria-level="3"' : ''}>${tie(i.name)}</h4>${i.bare ? '</div>' : ''}${i.what ? `<p>${tie(i.what)}</p>` : ''}<div class="cost"><b>${prices(i.price)}</b>${i.size ? `<span>${tie(i.size)}</span>` : ''}</div></li>`;
 const row = i => `<li${/^\d/.test(i.id) ? ` id="d${i.id}"` : ''}><span class="n">${tie(i.name)}</span>${i.size ? `<span class="w">${tie(i.size)}</span>` : ''}<b>${prices(i.price)}</b></li>`;
 const PHOTO = { kofe: 'coffee', chay: 'chay', napitki: 'napitki', garnir: 'garnir' };
 

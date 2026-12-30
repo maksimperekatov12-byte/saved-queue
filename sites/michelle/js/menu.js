@@ -42,12 +42,13 @@ addEventListener('hashchange', point); point();
 
 /* ---------- блюдо крупно ---------- */
 const look = $('.look'), img = $('img', look), name = $('h2', look), what = $('p', look), cost = $('.cost', look); let open = -1, pushed = false;
+const shots = dishes.filter(d => $('.pic', d));   // у некоторых блюд своего снимка нет
 const small = d => $('.pic img', d);
 function fill(n) {
-  open = (n + dishes.length) % dishes.length; const d = dishes[open], big = $('.pic', d).href, thumb = small(d);
+  open = (n + shots.length) % shots.length; const d = shots[open], big = $('.pic', d).href, thumb = small(d);
   img.src = thumb.currentSrc || thumb.src; img.alt = thumb.alt; name.innerHTML = $('h4', d).innerHTML; what.textContent = $('p', d)?.textContent || ''; what.hidden = !what.textContent; cost.innerHTML = $('.cost', d).innerHTML; look.scrollTop = 0;
-  const full = new Image(); full.onload = () => { if (dishes[open] === d) img.src = big; }; full.src = big;
-  new Image().src = $('.pic', dishes[(open + 1) % dishes.length]).href;
+  const full = new Image(); full.onload = () => { if (shots[open] === d) img.src = big; }; full.src = big;
+  new Image().src = $('.pic', shots[(open + 1) % shots.length]).href;
 }
 // снимок вырастает из карточки, где браузер это умеет
 function morph(from, to, act) {
@@ -57,9 +58,9 @@ function morph(from, to, act) {
   for (const k of ['ready', 'updateCallbackDone', 'finished']) t[k].catch(() => {});   // нажали ещё раз до конца перехода: это не ошибка
   t.finished.finally(() => { if (to) to.style.viewTransitionName = ''; });
 }
-function show(n) { morph(small(dishes[n]), img, () => { fill(n); look.showModal(); document.documentElement.style.overflow = 'hidden'; }); history.pushState({ look: 1 }, ''); pushed = true; }
-function hide(back) { if (!look.open) return; const d = dishes[open], r = d.getBoundingClientRect(), on = r.bottom > 0 && r.top < innerHeight; morph(img, on ? small(d) : null, () => { look.close(); document.documentElement.style.overflow = ''; if (!on) d.scrollIntoView({ block: 'center' }); d.classList.add('seen'); $('.pic', d).focus({ preventScroll: true }); }); if (pushed && !back) history.back(); pushed = false; }
-document.addEventListener('click', e => { const a = e.target.closest('.pic'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !look.showModal) return; e.preventDefault(); show(dishes.indexOf(a.parentElement)); });
+function show(n) { morph(small(shots[n]), img, () => { fill(n); look.showModal(); document.documentElement.style.overflow = 'hidden'; }); history.pushState({ look: 1 }, ''); pushed = true; }
+function hide(back) { if (!look.open) return; const d = shots[open], r = d.getBoundingClientRect(), on = r.bottom > 0 && r.top < innerHeight; morph(img, on ? small(d) : null, () => { look.close(); document.documentElement.style.overflow = ''; if (!on) d.scrollIntoView({ block: 'center' }); d.classList.add('seen'); $('.pic', d).focus({ preventScroll: true }); }); if (pushed && !back) history.back(); pushed = false; }
+document.addEventListener('click', e => { const a = e.target.closest('.pic'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !look.showModal) return; e.preventDefault(); show(shots.indexOf(a.parentElement)); });
 look.addEventListener('click', e => { const go = e.target.closest('[data-go]'); if (go) return fill(open + +go.dataset.go); if (e.target === look || e.target.closest('.look-close')) hide(); });
 look.addEventListener('cancel', e => { e.preventDefault(); hide(); });
 look.addEventListener('keydown', e => { if (e.key === 'ArrowRight') fill(open + 1); if (e.key === 'ArrowLeft') fill(open - 1); });

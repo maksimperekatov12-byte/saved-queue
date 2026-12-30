@@ -45,9 +45,9 @@ html:not(.live) :is(.spot, .spot-build, .clock) { display: none; }
 .trays::-webkit-scrollbar { display: none; }
 .rack { flex: none; } .rack h3 { font: 700 17px/1 var(--f); letter-spacing: 0; margin-bottom: 7px; }
 .bits { display: flex; gap: 7px; }
-.bit { position: relative; width: 88px; padding: 4px 4px 8px; font-size: 16px; line-height: 1.06; text-align: center; border-radius: 20px 5px 20px 5px; background: rgb(255 255 255 / .62); transition: background-color .25s, color .25s, opacity .25s; }
+.bit { container-type: inline-size; position: relative; width: 88px; padding: 4px 4px 8px; font-size: 16px; line-height: 1.06; text-align: center; border-radius: 20px 5px 20px 5px; background: rgb(255 255 255 / .62); transition: background-color .25s, color .25s, opacity .25s; }
 .bit i { display: block; width: 66px; height: 66px; margin: 0 auto 2px; background: image-set(url(../img/bits.avif) type('image/avif'), url(../img/bits.webp) type('image/webp')) calc(var(--c) * 20%) calc(var(--r) * 33.3333%) / 600% 400%; transition: transform .35s cubic-bezier(.3, .9, .3, 1); }
-.bit b { display: block; font-weight: 500; white-space: nowrap; } .bit span { display: block; margin-top: 3px; font-weight: 700; font-size: 17px; }
+.bit b { display: block; font-weight: 500; font-size: min(16px, 22cqw); white-space: nowrap; } :is(:lang(zh), :lang(ko)) .bit b { font-size: 15px; } .bit span { display: block; margin-top: 3px; font-weight: 700; font-size: 17px; }
 .bit[aria-pressed=true] { background: var(--green); color: var(--cream); } .bit[aria-pressed=true] i { transform: scale(.86) rotate(-8deg); }
 .bit:disabled { opacity: .42; cursor: default; }
 @media (hover: hover) { .bit:not(:disabled):hover i { transform: scale(1.08) rotate(5deg); } }
@@ -84,7 +84,7 @@ html:not(.live) :is(.spot, .spot-build, .clock) { display: none; }
   .build h2 { font-size: calc(min(4vw, 7.4svh) * var(--fit, 1)); } .live .build-text .what { font-size: clamp(19px, 1.45vw, 22px); line-height: 1.28; } .build-text .more-of { display: inline; }
   .live .trays { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1svh 7px; margin-top: 2.2svh; padding: 0; overflow: visible; }
   .live .rack, .live .bits { display: contents; } .live .rack h3 { display: none; }
-  .live .bit { width: auto; padding: 3px 2px 6px; } .live .bit i { width: min(7svh, 66px); height: min(7svh, 66px); } .live .bit b { min-height: 0; font-size: 17px; white-space: nowrap; }
+  .live .bit { width: auto; padding: 3px 2px 6px; } .live .bit i { width: min(7svh, 66px); height: min(7svh, 66px); } .live .bit b { font-size: min(17px, 22cqw); } .live:is(:lang(zh), :lang(ko)) .bit b { font-size: min(16px, 19.2cqw); }
   .live .bit span { margin-top: 1px; }
   .live .build-sum { grid-template-columns: 1fr auto; margin-top: 2svh; } .sum { font-size: 40px; } .live .list { grid-column: 1 / -1; order: 3; min-height: 2.32em; font-size: 18px; } .live .build-sum .fine { grid-column: 1 / -1; order: 4; font-size: 17px; }
 }

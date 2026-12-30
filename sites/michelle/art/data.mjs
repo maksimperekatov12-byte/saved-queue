@@ -13,7 +13,7 @@ for (const raw of read('art/menu.txt').split('\n')) {
   if (!part.subs.length) part.subs.push({ name: '', note: '', list: false, items: [] });
   const [id, name, price, size = '', ...rest] = cut(line);
   if (id === 'puzzle') { part.puzzle = { name, price: price.split('/'), size, base: rest[0], add: rest[1] }; continue; }
-  part.subs.at(-1).items.push({ id, name, price: price.split('/'), size, what: rest[0] ? rest[0][0].toUpperCase() + rest[0].slice(1) : '' });
+  part.subs.at(-1).items.push({ id, name, price: price.split('/'), size, what: rest[0] ? rest[0][0].toUpperCase() + rest[0].slice(1) : '', bare: rest[1] === 'без фото' });
 }
 export const all = parts.flatMap(p => p.subs.flatMap(s => s.items));
 
