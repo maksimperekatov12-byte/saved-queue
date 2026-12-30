@@ -24,8 +24,8 @@ if (root.classList.contains('live')) {
 
 /* ---------- шапка и нижняя полоска ---------- */
 const head = $('.head'), film = $('#day'), build = $('.build');
-let edge = 0; onResize(() => { edge = film.getBoundingClientRect().bottom + scrollY - 80; });
-onFrame(() => { const solid = view.y > (day ? edge : 60); if (head.solid !== solid) { head.solid = solid; head.classList.toggle('solid', solid); } const b = !!day && view.y < edge - view.h * .35 && day.scene() === 6; if (head.build !== b) { head.build = b; root.classList.toggle('building', b); } });
+let edge = 0, leave = 0; onResize(() => { const b = film.getBoundingClientRect().bottom + scrollY; edge = b - 80; leave = b - $('.stage').offsetHeight + 6; });
+onFrame(() => { const solid = view.y > (day ? leave : 60); if (head.solid !== solid) { head.solid = solid; head.classList.toggle('solid', solid); } const b = !!day && view.y < edge - view.h * .35 && day.scene() === 6; if (head.build !== b) { head.build = b; root.classList.toggle('building', b); } });
 
 /* ---------- ссылки на сцены внутри суток ---------- */
 const jump = id => { const i = ['top', 'obed', 'kofe-vafli', 'uzhin', 'noch', 'rassvet', 'konstruktor'].indexOf(id); if (i < 0 || !day) return false; scrollTo({ top: i ? day.step(i) : 0, behavior: reduce ? 'instant' : 'smooth' }); return true; };
