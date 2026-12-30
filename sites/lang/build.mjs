@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fit } from './fit.mjs';
+import { split } from './phrase.mjs';
 
 const HERE = fileURLToPath(new URL('./', import.meta.url)), SITES = fileURLToPath(new URL('../', import.meta.url));
 export const LANGS = ['ky', 'en', 'zh', 'tr', 'ko'];
@@ -99,7 +100,7 @@ function inner(n) {
 const SHOW = {
   olymp: { face: 'font-family:Flare;font-weight:900', tags: 'h1 h2 h3 h4 dt td legend button b', names: 'home btn title word hero__cry past seven cry deposit__big dates__nojs fin__a fin__b shard__till' },
   soulist: { face: 'font-family:"Solist Display";font-weight:900;font-style:italic', tags: 'h1 h2 h3 h4 dt th legend b', names: 'mark yours phone big word line name you num encore lead dress tick__big btn' },
-  michelle: { face: 'font-family:Marmelad;font-weight:400', tags: 'h1 h2 h3', names: 'ray shot-name bk-name bk-kilo sum fame rules price build-link plans clock' },
+  michelle: { face: 'font-family:Marmelad;font-weight:400', tags: 'h1 h2 h3', names: 'ray shot-name bk-name bk-kilo sum fame rules price build-link plans clock', heard: /^(Стол в|Торт на|Детский праздник|Сколько|кг$|.*сом$)/ },
 };
 for (const s of Object.values(SHOW)) { s.tags = new Set(s.tags.split(' ')); s.names = new Set(s.names.split(' ')); }
 export const GLYPH = { zh: /[\u2e80-\u9fff\uff00-\uffef]/, ko: /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/ }, RANGE = { zh: 'U+2E80-9FFF,U+FF00-FFEF', ko: 'U+1100-11FF,U+3130-318F,U+AC00-D7AF' };
@@ -238,7 +239,8 @@ function render(site, lang, page, html) {
       const seen = new Set();
       const body = t.replace(/<(\/?)(\d+)(\/?)>/g, (_, shut, no, solo) => { const k = tags[no - 1]; if (!k) throw Error(`${lang}: лишний номер ${no} в «${key}»`); if (!shut) seen.add(+no); return shut ? k.close : solo && k.close ? go(k) : open(k); });
       if (seen.size !== tags.length) throw Error(`${lang}: в переводе не хватает номеров <…>: «${key}» → «${t}»`);
-      const sized = fit(site, lang, n.tag + (/class="([^"]+)"/.exec(n.open)?.[1].replace(/^| /g, '.') ?? ''), body, raw);
+      const whole = lang === 'zh' && site === 'michelle' && (/^h[1-4]$/.test(n.tag) || /class="shot-name/.test(n.open)) ? split(body) : body;   // китайский заголовок переносится только между словами
+      const sized = fit(site, lang, n.tag + (/class="([^"]+)"/.exec(n.open)?.[1].replace(/^| /g, '.') ?? ''), whole, raw);
       if (sized.style) me = /\sstyle="/.test(me) ? me.replace(/(\sstyle="[^"]*?);?"/, (_, a) => `${a.replace(/--one:[^;"]*;?/, '')}${/="$/.test(a.replace(/--one:[^;"]*;?/, '')) ? '' : ';'}${sized.style}"`) : me.replace(/^<[^\s/>]+/, m => `${m} style="${sized.style}"`);
       return me + raw.match(/^\s*/)[0] + sized.body + raw.match(/\s*$/)[0] + n.close;
     }
@@ -323,7 +325,7 @@ for (const site of Object.keys(HOME)) {
     for (const lang of LANGS) if (put(`${SITES}${site}/${lang}/${page.endsWith('.html') ? page : page + 'index.html'}`, render(site, lang, page, ru))) { count++; fresh.add(`${lang}/${page}`); }
   }
   for (const k of spoken(site)) translate(site, 'ru', k, `${site}/js`);
-  if (SHOW[site] && !listing) for (const lang of Object.keys(GLYPH)) for (const k of spoken(site)) { const s = translate(site, lang, k, `${site}/js`).replace(/<[^>]+>/g, ''); if (s.length <= 22) note(site, lang, s); }     // крупные слова в форме брони короткие
+  if (SHOW[site] && !listing) for (const lang of Object.keys(GLYPH)) for (const k of spoken(site)) { const s = translate(site, lang, k, `${site}/js`).replace(/<[^>]+>/g, ''); if (SHOW[site].heard?.test(k) ?? s.length <= 22) note(site, lang, s); }     // крупные слова в форме брони короткие, у Michelle они перечислены в heard
   if (!listing && !looking) { sitemap(site, fresh); assistants(site); }
 }
 if (looking) console.log(JSON.stringify(Object.fromEntries(Object.entries(shown).map(([k, v]) => [k, [...v].sort().join('')]))));

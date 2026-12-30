@@ -23,6 +23,7 @@
 html { background: var(--wall); color: var(--green); font: 500 20px/1.36 var(--f); font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 84px; }
 body { margin: 0; overflow-x: clip; }
 :lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+:lang(zh) :is(h1, h2, h3, h4, .shot-name) { word-break: keep-all; overflow-wrap: break-word; }   /* переносы между словами ставит sites/lang/phrase.mjs */
 h1, h2, h3, p, dl, dd, ol, ul, figure { margin: 0; padding: 0; }
 h1, h2, h3 { font: 400 1em/1.02 var(--h); letter-spacing: -.012em; text-wrap: balance; }
 ol, ul { list-style: none; }

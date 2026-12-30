@@ -144,7 +144,7 @@ main > section:not(.day) { position: relative; }
 /* Снимки в овале, как лицо в логотипе */
 .oval { position: relative; width: min(78vw, 480px); margin: 0 auto; border-radius: 50%; box-shadow: 0 0 0 7px var(--wall), 0 0 0 10px var(--green), 0 0 0 18px var(--leaf); } .oval img { width: 100%; border-radius: 50%; }
 .oval.wide { width: min(88vw, 620px); box-shadow: none; } .oval.wide img { border-radius: 0; filter: drop-shadow(10px 20px 22px rgb(34 52 46 / .3)); }
-.cups { margin: 26px 0 18px; } .cups li { display: grid; grid-template-columns: 4.6em 1fr; gap: 14px; align-items: center; padding: 12px 0 14px; border-top: 1px solid var(--line); line-height: 1.22; } .cups li:last-child { border-bottom: 1px solid var(--line); } .cups b { font: 400 38px/1 var(--h); white-space: nowrap; }
+.cups { margin: 26px 0 18px; } .cups li { display: grid; grid-template-columns: 5.4em 1fr; gap: 14px; align-items: center; padding: 12px 0 14px; border-top: 1px solid var(--line); line-height: 1.22; } .cups li:last-child { border-bottom: 1px solid var(--line); } .cups b { font: 400 38px/1 var(--h); white-space: nowrap; }
 
 .nature { color: var(--cream); background: var(--deep); }
 .grow { padding-block: 24px 96px; } .face { width: 100%; height: 100%; overflow: visible; } .face .t { fill: var(--pale); } .face .g { fill: var(--leaf); } .face .l { fill: #E0637A; }

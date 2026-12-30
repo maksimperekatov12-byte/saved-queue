@@ -3,13 +3,13 @@
 // Ширина букв в metrics.json, в долях кегля. Правила: line (по самой длинной строке), one (вся фраза в одну строку), word (самое длинное слово помещается при ширине в столько кеглей), wrap (не выше русского заголовка при ширине W кеглей).
 import { readFileSync } from 'node:fs';
 const M = JSON.parse(readFileSync(new URL('./metrics.json', import.meta.url), 'utf8'));
-const HAN = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/, HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/, NB = '\u00a0';
+const HAN = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/, HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/, NB = '\u00a0', ZW = '\u200b';
 const TOP = { zh: .96, ko: .96 };                                  // иероглиф выше буквы, поэтому его не увеличиваем
 
-const text = h => h.replace(/<span class="(?:sr|vh)">.*?<\/span>/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, NB).replace(/&NoBreak;/g, '').replace(/&amp;/g, '&').trim();
+const text = h => h.replace(/<span class="(?:sr|vh)">.*?<\/span>/g, '').replace(/<wbr>/g, ZW).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, NB).replace(/&NoBreak;/g, '').replace(/&amp;/g, '&').trim();
 const rows = h => { h = h.replace(/<span class="(?:sr|vh)">.*?<\/span>/g, ''); const by = /<br>/.test(h) ? h.split(/<br>/) : /<b>/.test(h) ? h.match(/<b>.*?<\/b>/g) : /<span[ >]/.test(h) ? h.match(/<span[ >].*?<\/span>(?!<\/span>)/g) : [h]; return by.map(text).filter(Boolean); };
-const ruler = (lang, { font, upper, ls = 0 }) => s => [...(upper ? s.toLocaleUpperCase(lang) : s)].reduce((w, c) => w + (M[font][c === NB ? ' ' : c] ?? (HAN.test(c) ? 1 : HANGUL.test(c) ? .92 : c === ' ' ? .25 : .62)) + ls, 0);
-const pieces = (s, lang) => s.split(' ').flatMap(w => lang === 'zh' ? (w.match(/[\u2e80-\u9fff][，。！？、：；）”]*|[^\u2e80-\u9fff]+/g) || []).map((p, i) => [p, i > 0]) : [[w, false]]);
+const ruler = (lang, { font, upper, ls = 0 }) => s => [...(upper ? s.toLocaleUpperCase(lang) : s)].reduce((w, c) => c === ZW ? w : w + (M[font][c === NB ? ' ' : c] ?? (HAN.test(c) ? 1 : HANGUL.test(c) ? .92 : c === ' ' ? .25 : .62)) + ls, 0);
+const pieces = (s, lang) => s.split(' ').flatMap(w => lang === 'zh' ? (w.includes(ZW) ? w.split(ZW) : w.match(/[\u2e80-\u9fff][，。！？、：；）”]*|[^\u2e80-\u9fff]+/g) || []).map((p, i) => [p, i > 0]) : [[w, false]]);
 function height(list, W, size, lang) {                              // сколько строк займёт заголовок
   let n = 0;
   for (const s of list) { let x = 0; n++; for (const [p, tight] of pieces(s, lang)) { const w = size(p), gap = x && !tight ? size(' ') : 0; if (w > W) return Infinity; if (x + gap + w > W) { n++; x = w; } else x += gap + w; } }
@@ -56,6 +56,7 @@ export const FIT = {
     [/^h1$/, { when: /^Меню$/, wrap: [4.5] }],
     [/^h1$/, { wrap: [6.1] }],
     [/^a\.ray$/, { one: 'fit', max: 1 }],
+    [/^h2$/, { when: /^Коротко$/, one: 'fit', max: 1 }],
     [/^h2$/, { when: /^(Ещё|По&nbsp;дороге|Собрать|Всей|Проспали|Завтрак)/, wrap: [5.3] }],
     [/^h2$/, { wrap: [7.2] }],
   ],

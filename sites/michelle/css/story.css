@@ -80,9 +80,9 @@ html:not(.js) .slide { display: none; }
   .hour-side { grid-area: side; } .hour .clock { --c: clamp(230px, 20vw, 330px); margin-left: -10px; } .hour .clock b { font-size: calc(var(--c) * .165); } .hour-text { grid-area: text; display: block; margin-top: 26px; } .hour .shots, .hour .own { grid-area: shots; margin-top: 0; } .hour-text h2 + p { margin-top: 16px; }
   .shots { gap: 34px 22px; } .shot-name { font-size: calc(24px * var(--fit, 1)); } .shots.n2 .shot:not(.tall) { padding-bottom: 24%; }
   .price { grid-template-columns: 5fr 7fr; gap: 0 clamp(50px, 7vw, 140px); } .price dt { font-size: 24px; } .price dd { font-size: 32px; }
-  .asks { display: grid; grid-template-columns: minmax(260px, 1fr) 3fr; gap: 0 clamp(40px, 4.4vw, 84px); } .asks .qs { margin-top: 8px; } .asks .qa:first-child, .answers .qa:first-child { border-top: 0; padding-top: 0; }
+  .asks { display: grid; grid-template-columns: minmax(260px, 1fr) 3fr; gap: 0 clamp(40px, 4.4vw, 84px); } .asks h2 { font-size: calc(clamp(44px, 5.2vw, 78px) * var(--fit, 1)); } .asks .qs { margin-top: 8px; } .asks .qa:first-child, .answers .qa:first-child { border-top: 0; padding-top: 0; }
   .late { grid-template-columns: 5fr 6fr; align-items: center; min-height: min(100vh, 900px); padding-top: 100px; } .late h1 { font-size: calc(clamp(56px, 6.2vw, 112px) * var(--fit, 1)); } .clock.big { --c: min(42vw, 66vh, 620px); }
-  .open { margin-top: 20px; } .open .scale { margin-left: calc((100% - 96px) / 4.3 + 48px); width: calc((100% - 96px) * 2 / 4.3); }
+  .open { margin-top: 20px; } .open h2 { font-size: calc(clamp(27px, 2.9vw, 36px) * var(--fit, 1)); } .open .scale { margin-left: calc((100% - 96px) / 4.3 + 48px); width: calc((100% - 96px) * 2 / 4.3); }
   .open li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.3fr); gap: 0 48px; padding: 24px 0 26px; } .open .strip { height: 26px; margin-top: 6px; } .open .at { margin-top: 2px; }
   .shots.many { grid-template-columns: 4fr 3fr 3fr 4fr; gap: 34px 24px; } .shots.many .tall img { aspect-ratio: 5 / 8; }
   .watch ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 34px; } .watch li { display: block; } .watch b { display: block; margin-bottom: 26px; font-size: 44px; } .watch h3 { margin-bottom: 8px; }

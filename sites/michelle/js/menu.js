@@ -45,7 +45,7 @@ const look = $('.look'), img = $('img', look), name = $('h2', look), what = $('p
 const small = d => $('.pic img', d);
 function fill(n) {
   open = (n + dishes.length) % dishes.length; const d = dishes[open], big = $('.pic', d).href, thumb = small(d);
-  img.src = thumb.currentSrc || thumb.src; img.alt = thumb.alt; name.textContent = $('h4', d).textContent; what.textContent = $('p', d)?.textContent || ''; what.hidden = !what.textContent; cost.innerHTML = $('.cost', d).innerHTML; look.scrollTop = 0;
+  img.src = thumb.currentSrc || thumb.src; img.alt = thumb.alt; name.innerHTML = $('h4', d).innerHTML; what.textContent = $('p', d)?.textContent || ''; what.hidden = !what.textContent; cost.innerHTML = $('.cost', d).innerHTML; look.scrollTop = 0;
   const full = new Image(); full.onload = () => { if (dishes[open] === d) img.src = big; }; full.src = big;
   new Image().src = $('.pic', dishes[(open + 1) % dishes.length]).href;
 }
