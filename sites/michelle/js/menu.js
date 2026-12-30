@@ -54,6 +54,7 @@ function morph(from, to, act) {
   if (!document.startViewTransition || reduce) return act();
   if (from) from.style.viewTransitionName = 'dish';
   const t = document.startViewTransition(() => { if (from) from.style.viewTransitionName = ''; act(); if (to) to.style.viewTransitionName = 'dish'; });
+  for (const k of ['ready', 'updateCallbackDone', 'finished']) t[k].catch(() => {});   // нажали ещё раз до конца перехода: это не ошибка
   t.finished.finally(() => { if (to) to.style.viewTransitionName = ''; });
 }
 function show(n) { morph(small(dishes[n]), img, () => { fill(n); look.showModal(); document.documentElement.style.overflow = 'hidden'; }); history.pushState({ look: 1 }, ''); pushed = true; }

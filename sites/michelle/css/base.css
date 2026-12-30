@@ -17,7 +17,7 @@
   --green: #17433A; --deep: #12362D; --cream: #F8F5EA; --leaf: #5FB084; --pale: #A9D0B4; --berry: #C2415A; --wall: #E6E8E0; --line: rgb(23 67 58 / .26);
   --h: Marmelad, ZapasH, Georgia, serif; --f: 'Alegreya Sans', ZapasT, system-ui, sans-serif;
   --side: 20px; --cut: 26px 6px 26px 6px; --bar: 0px;
-  --t: max(0px, env(safe-area-inset-top)); --b: max(0px, env(safe-area-inset-bottom));
+  --t: max(0px, env(safe-area-inset-top)); --b: max(0px, env(safe-area-inset-bottom)); --e: max(0px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--wall); color: var(--green); font: 500 20px/1.36 var(--f); font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 84px; }
@@ -64,6 +64,8 @@ h2 { font-size: calc(clamp(38px, 10.6vw, 78px) * var(--fit, 1)); }
 .bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; padding: 9px 12px calc(9px + var(--b)); background: #EEF0E8; box-shadow: 0 -1px 0 var(--line); transition: transform .4s cubic-bezier(.3, 0, .1, 1), visibility .4s; }
 .bar a { display: grid; place-items: center; min-height: 54px; font-size: 20px; font-weight: 700; text-decoration: none; border-radius: var(--cut); box-shadow: inset 0 0 0 2px var(--green); }
 .bar .btn { min-height: 54px; padding-inline: 12px; box-shadow: none; }
+/* без скриптов окна заявки нет: вместо кнопок звонок и WhatsApp */
+.js .nojs { display: none !important; } html:not(.js) [data-book] { display: none; } html:not(.js) .bar:not(:has(a + a)) { grid-template-columns: 1fr; }
 @media (max-width: 899px) { :root { --bar: calc(72px + var(--b)); } }
 
 /* Подвал */
@@ -73,9 +75,9 @@ h2 { font-size: calc(clamp(38px, 10.6vw, 78px) * var(--fit, 1)); }
 .foot-links a { padding: 9px 0; font-size: 20px; }
 .wrap { width: 100%; max-width: 2000px; margin: 0 auto; padding: 0 var(--side); }
 
-@media (min-width: 600px) { :root { --side: 36px; } }
+@media (min-width: 600px) { :root { --side: max(36px, var(--e)); } }
 @media (min-width: 900px) {
-  :root { --side: clamp(44px, 5vw, 84px); }
+  :root { --side: max(clamp(44px, 5vw, 84px), var(--e)); }
   .bar { display: none; }
   .head { position: fixed; gap: 0 26px; padding: 14px var(--side); transition: color .45s, background-color .35s, box-shadow .35s; }
   .head.solid { background: rgb(238 240 232 / .96); box-shadow: 0 1px 0 var(--line); color: var(--green); }
@@ -89,3 +91,5 @@ h2 { font-size: calc(clamp(38px, 10.6vw, 78px) * var(--fit, 1)); }
   .head .head-book { display: inline-flex; min-height: 48px; padding-inline: 22px; font-size: 19px; border-radius: 20px 5px 20px 5px; box-shadow: none; }
 }
 @media (min-width: 900px) and (max-width: 1239px) { .sections { display: none; } }
+/* телефон на боку: полоска ниже */
+@media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) { :root { --bar: calc(54px + var(--b)); } .bar { padding: 5px var(--side) calc(5px + var(--b)); } .bar a, .bar .btn { min-height: 44px; font-size: 18px; } }
