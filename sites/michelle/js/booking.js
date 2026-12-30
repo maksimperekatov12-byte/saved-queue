@@ -2,7 +2,7 @@
 import { venue } from './venue.js';
 import { days, today, addDays, when, dayNumber, hhmm, plural } from './hours.js';
 import { tr, T, neat } from './tr.js';
-import { MODES, PARTY, WISHES, branch, mins, initial, canCome, cakePrice, kilos, message, waLink, copy } from './request.js';
+import { MODES, PARTY, WISHES, branch, mins, initial, canCome, cakePrice, kilos, message, foods, waLink, copy } from './request.js';
 import { createDial, minuteAt, angle } from './dial.js';
 import { reduce, tween, inOutCubic, clamp } from './core.js';
 
@@ -72,7 +72,7 @@ export function createBooking({ now }) {
     note.placeholder = s.mode === 'cake' ? tr('Например, что написать на торте') : kids ? tr('Например, имениннику пять лет') : tr('Например, приедем с\u00a0коляской');
     put($('[data-kg]'), `${kilos(s.kg)}\u00a0${tr('кг')}`); put($('[data-cakesum]'), `${tr('примерно')} ${cakePrice(s)}`); for (const b of $$('[data-kgstep]', dlg)) b.disabled = b.dataset.kgstep < 0 ? s.kg <= 1 : s.kg >= 10;
     const w = $('.wishes', dlg); if (!w.childElementCount) w.innerHTML = WISHES.map(x => `<button type="button" data-v="${x.id}"><b>${tr(x.label)}</b></button>`).join(''); for (const b of w.children) b.setAttribute('aria-pressed', picked.has(b.dataset.v));
-    const eat = $('[data-eat]'); eat.hidden = !(s.breakfast && s.mode === 'table'); if (!eat.hidden) put($('span', eat), s.breakfast.list.map(x => tr(x)).join(tr(', ')));
+    const eat = $('[data-eat]'); eat.hidden = !(s.breakfast && s.mode === 'table'); if (!eat.hidden) put($('span', eat), foods(s.breakfast.list));
     const msg = message(s), call = kids ? venue.kidsPhone : venue.phone; put(text, msg);
     const html = `<a class="btn" target="_blank" rel="noopener" href="${waLink(msg)}">${tr('Отправить в\u00a0WhatsApp')}</a><a class="btn line" href="tel:${call.tel}">${call.label.replace(/ /g, '\u00a0')}</a><button type="button" class="bk-copy" data-copy>${tr('Скопировать текст')}</button>`;
     if (go.dataset.key !== html) { go.dataset.key = html; go.innerHTML = html; }

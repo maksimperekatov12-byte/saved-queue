@@ -24,6 +24,8 @@ export function initial(ts) {
 // Можно ли прийти в это время: место открыто и час ещё не прошёл
 export const canCome = (s, ts, m) => openAt(branch(s.branch), m) && (s.date !== today(ts) || m >= minutes(ts) + 10);
 
+// Продукты в строку: «яйца пашот, малосольная сёмга, авокадо»
+export const foods = list => list.map(x => { const n = tr(x); return n[0].toLocaleLowerCase(lang) + n.slice(1); }).join(tr(', '));
 export const cakePrice = s => som(venue.cakes.perKg * s.kg);
 export const kilos = kg => String(kg).replace('.', pack() && /en|zh|ko/.test(lang) ? '.' : ',');
 
@@ -45,7 +47,7 @@ function letter(s) {
     const n = s.people, who = n === 1 ? tr('Гость один.') : n === 2 ? tr('Нас двое.') : n >= 30 ? tr('Нас 30 или больше.') : tr('Нас {n}.', { n });
     out.push((n === 1 ? tr('Хочу забронировать стол {when}.', at) : tr('Хотим забронировать стол {when}.', at)) + ' ' + who);
     out.push(tr('Место: {place}.', at));
-    if (s.breakfast) out.push(tr('Завтрак из конструктора: {list}, примерно {sum}.', { list: s.breakfast.list.map(x => tr(x)).join(tr(', ')), sum: som(s.breakfast.sum) }));
+    if (s.breakfast) out.push(tr('Завтрак из конструктора: {list}, примерно {sum}.', { list: foods(s.breakfast.list), sum: som(s.breakfast.sum) }));
     out.push(...s.wishes.map(id => WISHES.find(w => w.id === id)).filter(Boolean).map(w => tr(w.text)));
     if (s.note) out.push(tr('Пожелание: {note}', { note: s.note }));
     out.push(tr('Есть ли место?'));
